@@ -1,0 +1,394 @@
+/* ==========================================================
+   QUANTTRACK TERMINAL X
+   animations.css
+   Professional Terminal Animations
+========================================================== */
+
+/* ==========================================
+   LIVE STATUS PULSE
+========================================== */
+
+@keyframes pulse {
+
+    0%{
+        transform:scale(1);
+        opacity:1;
+    }
+
+    50%{
+        transform:scale(1.3);
+        opacity:.65;
+    }
+
+    100%{
+        transform:scale(1);
+        opacity:1;
+    }
+
+}
+
+/* ==========================================
+   MARKET TICKER
+========================================== */
+
+@keyframes tickerScroll {
+
+    0%{
+        transform:translateX(100%);
+    }
+
+    100%{
+        transform:translateX(-100%);
+    }
+
+}
+
+#tickerContent{
+
+    white-space:nowrap;
+
+    animation:tickerScroll 35s linear infinite;
+
+}
+
+/* ==========================================
+   BLINKING CURSOR
+========================================== */
+
+@keyframes blink {
+
+    0%,
+    50%{
+        opacity:1;
+    }
+
+    51%,
+    100%{
+        opacity:0;
+    }
+
+}
+
+.prompt::after{
+
+    content:"_";
+
+    margin-left:2px;
+
+    animation:blink .9s infinite;
+
+    color:#00ff66;
+
+}
+
+.consolePrompt::after{
+
+    content:"_";
+
+    animation:blink .9s infinite;
+
+    color:#00ff66;
+
+}
+
+/* ==========================================
+   WIDGET APPEAR
+========================================== */
+
+@keyframes widgetFade {
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(15px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:translateY(0);
+
+    }
+
+}
+
+.terminalWidget{
+
+    animation:widgetFade .45s ease;
+
+}
+
+/* ==========================================
+   FLASH WHEN PRICE CHANGES
+========================================== */
+
+@keyframes priceFlashGreen{
+
+    0%{
+
+        background:#004d25;
+
+    }
+
+    100%{
+
+        background:transparent;
+
+    }
+
+}
+
+@keyframes priceFlashRed{
+
+    0%{
+
+        background:#4a0000;
+
+    }
+
+    100%{
+
+        background:transparent;
+
+    }
+
+}
+
+.flashUp{
+
+    animation:priceFlashGreen .7s;
+
+}
+
+.flashDown{
+
+    animation:priceFlashRed .7s;
+
+}
+
+/* ==========================================
+   TABLE ROW
+========================================== */
+
+#portfolioTable tbody tr{
+
+    transition:
+
+        background .2s,
+
+        transform .2s;
+
+}
+
+#portfolioTable tbody tr:hover{
+
+    transform:translateX(4px);
+
+}
+
+/* ==========================================
+   BUTTON HOVER
+========================================== */
+
+button{
+
+    transition:
+
+        background .2s,
+
+        transform .15s,
+
+        box-shadow .2s;
+
+}
+
+button:hover{
+
+    transform:translateY(-1px);
+
+}
+
+button:active{
+
+    transform:scale(.98);
+
+}
+
+/* ==========================================
+   PANEL GLOW
+========================================== */
+
+.terminalWidget{
+
+    transition:
+
+        border-color .25s,
+
+        box-shadow .25s;
+
+}
+
+.terminalWidget:hover{
+
+    box-shadow:
+
+        0 0 14px rgba(255,153,0,.18);
+
+}
+
+/* ==========================================
+   NEWS FADE
+========================================== */
+
+.newsItem{
+
+    animation:widgetFade .4s;
+
+}
+
+/* ==========================================
+   ALERTS
+========================================== */
+
+@keyframes alertGlow{
+
+    0%{
+
+        box-shadow:0 0 0 rgba(255,153,0,0);
+
+    }
+
+    50%{
+
+        box-shadow:0 0 12px rgba(255,153,0,.45);
+
+    }
+
+    100%{
+
+        box-shadow:0 0 0 rgba(255,153,0,0);
+
+    }
+
+}
+
+.alertItem{
+
+    animation:alertGlow 2s infinite;
+
+}
+
+/* ==========================================
+   AI TYPING
+========================================== */
+
+@keyframes typing{
+
+    from{
+
+        width:0;
+
+    }
+
+    to{
+
+        width:100%;
+
+    }
+
+}
+
+.aiTyping{
+
+    overflow:hidden;
+
+    white-space:nowrap;
+
+    animation:typing 2s steps(40,end);
+
+}
+
+/* ==========================================
+   SPIN LOADER
+========================================== */
+
+@keyframes spin{
+
+    from{
+
+        transform:rotate(0deg);
+
+    }
+
+    to{
+
+        transform:rotate(360deg);
+
+    }
+
+}
+
+.loader{
+
+    width:24px;
+
+    height:24px;
+
+    border:3px solid #333;
+
+    border-top:3px solid #ffaa00;
+
+    border-radius:50%;
+
+    animation:spin 1s linear infinite;
+
+}
+
+/* ==========================================
+   FADE IN
+========================================== */
+
+.fadeIn{
+
+    animation:widgetFade .4s ease;
+
+}
+
+/* ==========================================
+   MARKET OPEN GLOW
+========================================== */
+
+.marketOpen{
+
+    color:#00ff66;
+
+    text-shadow:
+
+        0 0 6px #00ff66,
+
+        0 0 12px #00ff66;
+
+}
+
+.marketClosed{
+
+    color:#ff4444;
+
+    text-shadow:
+
+        0 0 6px #ff4444;
+
+}
+
+/* ==========================================
+   SMOOTH SCROLL
+========================================== */
+
+html{
+
+    scroll-behavior:smooth;
+
+}

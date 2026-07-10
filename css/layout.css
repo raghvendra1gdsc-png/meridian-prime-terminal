@@ -1,0 +1,389 @@
+/* ==========================================================
+   QUANTTRACK TERMINAL X
+   layout.css
+   Core Layout Engine
+========================================================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html,
+body{
+
+    width:100%;
+    height:100%;
+
+    overflow:hidden;
+
+    font-family:'Roboto Mono',monospace;
+
+}
+
+/* ==========================================
+   ROOT GRID
+========================================== */
+
+body{
+
+    display:grid;
+
+    grid-template-rows:
+
+        48px      /* status */
+
+        48px      /* command */
+
+        34px      /* ticker */
+
+        1fr       /* main */
+
+        42px;     /* console */
+
+}
+
+/* ==========================================
+   STATUS BAR
+========================================== */
+
+#statusBar{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    padding:0 18px;
+
+}
+
+/* 
+   COMMAND BAR
+*/
+
+#commandBar{
+
+    display:flex;
+
+    align-items:center;
+
+    padding:0 18px;
+
+    gap:12px;
+
+}
+
+#commandInput{
+
+    flex:1;
+
+    height:34px;
+
+    border:none;
+
+    outline:none;
+
+    background:transparent;
+
+    font-size:15px;
+
+}
+
+/*
+   TICKER
+ */
+
+#tickerTape{
+
+    display:flex;
+
+    align-items:center;
+
+    overflow:hidden;
+
+    white-space:nowrap;
+
+}
+
+#tickerContent{
+
+    display:inline-block;
+
+    min-width:100%;
+
+}
+
+/* ==========================================
+   MAIN GRID
+========================================== */
+
+#terminalGrid{
+
+    display:grid;
+
+    grid-template-columns:
+
+        280px
+
+        1fr
+
+        330px;
+
+    gap:12px;
+
+    padding:12px;
+
+    overflow:hidden;
+
+}
+
+/* ==========================================
+   PANELS
+========================================== */
+
+#leftPanel,
+#centerPanel,
+#rightPanel{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:12px;
+
+    overflow:hidden;
+
+}
+
+/* ==========================================
+   WIDGETS
+========================================== */
+
+.terminalWidget{
+
+    display:flex;
+
+    flex-direction:column;
+
+    flex:1;
+
+    overflow:hidden;
+
+    min-height:120px;
+
+}
+
+.largeWidget{
+
+    flex:2;
+
+}
+
+/* ==========================================
+   CHART
+========================================== */
+
+#chartContainer{
+
+    flex:1;
+
+    min-height:450px;
+
+}
+
+/* ==========================================
+   TABLE
+========================================== */
+
+#portfolioTable{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+}
+
+#portfolioTable thead{
+
+    position:sticky;
+
+    top:0;
+
+}
+
+#portfolioTable tbody{
+
+    overflow-y:auto;
+
+}
+
+/* ==========================================
+   RISK
+========================================== */
+
+#riskMetrics{
+
+    flex:1;
+
+    overflow-y:auto;
+
+}
+
+/* ==========================================
+   NEWS
+========================================== */
+
+#newsFeed{
+
+    flex:1;
+
+    overflow-y:auto;
+
+}
+
+/* ==========================================
+   WATCHLIST
+========================================== */
+
+#watchlist{
+
+    flex:1;
+
+    overflow-y:auto;
+
+}
+
+/* ==========================================
+   ORDER BOOK
+========================================== */
+
+#orderBook{
+
+    flex:1;
+
+    overflow-y:auto;
+
+}
+
+/* ==========================================
+   AI
+========================================== */
+
+#aiPanel{
+
+    flex:1;
+
+    overflow-y:auto;
+
+}
+
+/* ==========================================
+   BOTTOM CONSOLE
+========================================== */
+
+#bottomConsole{
+
+    display:flex;
+
+    align-items:center;
+
+    padding:0 18px;
+
+    gap:15px;
+
+}
+
+#consoleInput{
+
+    flex:1;
+
+    border:none;
+
+    outline:none;
+
+    background:transparent;
+
+    height:30px;
+
+}
+
+/* ==========================================
+   STATUS
+========================================== */
+
+.leftStatus,
+.centerStatus,
+.rightStatus{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media(max-width:1400px){
+
+    #terminalGrid{
+
+        grid-template-columns:
+
+            240px
+
+            1fr
+
+            290px;
+
+    }
+
+}
+
+@media(max-width:1100px){
+
+    #terminalGrid{
+
+        grid-template-columns:
+
+            1fr;
+
+        overflow:auto;
+
+    }
+
+    #leftPanel,
+    #centerPanel,
+    #rightPanel{
+
+        overflow:visible;
+
+    }
+
+}
+
+@media(max-width:700px){
+
+    body{
+
+        grid-template-rows:
+
+            44px
+
+            44px
+
+            30px
+
+            1fr
+
+            40px;
+
+    }
+
+}

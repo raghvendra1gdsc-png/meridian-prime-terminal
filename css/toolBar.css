@@ -1,0 +1,116 @@
+/* ==========================================================
+   JPMC PORTFOLIO TRACKER
+   Professional Toolbar
+========================================================== */
+
+#terminalToolbar{
+
+    height:46px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:0 16px;
+
+    background:#0b0b0b;
+
+    border-bottom:1px solid #222;
+
+    user-select:none;
+
+}
+
+.toolbar-left,
+.toolbar-center,
+.toolbar-right{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+
+}
+
+.toolbar-btn{
+
+    height:32px;
+
+    padding:0 14px;
+
+    border:1px solid #333;
+
+    background:#131313;
+
+    color:#f0f0f0;
+
+    cursor:pointer;
+
+    font-size:12px;
+
+    font-family:'Roboto Mono',monospace;
+
+    transition:
+        background .2s,
+        border-color .2s,
+        color .2s,
+        transform .15s;
+
+}
+
+.toolbar-btn:hover{
+
+    background:#1b1b1b;
+
+    border-color:#ff9900;
+
+    color:#ff9900;
+
+}
+
+.toolbar-btn:active{
+
+    transform:scale(.96);
+
+}
+
+.toolbar-btn.active{
+
+    background:#ff9900;
+
+    color:#000;
+
+    border-color:#ff9900;
+
+    font-weight:bold;
+
+}
+
+.toolbar-btn.indicator.active{
+
+    background:#00d26a;
+
+    border-color:#00d26a;
+
+    color:#000;
+
+}
+
+@media(max-width:1200px){
+
+    #terminalToolbar{
+
+        flex-wrap:wrap;
+
+        height:auto;
+
+        padding:8px;
+
+        gap:10px;
+
+    }
+
+}

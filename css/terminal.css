@@ -1,0 +1,361 @@
+/* ==========================================================
+   QUANTTRACK TERMINAL X
+   terminal.css
+   Bloomberg Professional Theme
+========================================================== */
+
+/* ===============================
+   COLORS
+================================ */
+
+:root{
+
+    --bg:#000000;
+    --panel:#070707;
+    --panel2:#111111;
+
+    --border:#262626;
+
+    --amber:#ff9900;
+    --green:#00ff66;
+    --red:#ff3d3d;
+    --cyan:#00d9ff;
+
+    --white:#f5f5f5;
+
+}
+
+/* ===============================
+   BODY
+================================ */
+
+body{
+
+    background:var(--bg);
+
+    color:var(--amber);
+
+}
+
+/* ===============================
+   STATUS BAR
+================================ */
+
+#statusBar{
+
+    background:#050505;
+
+    border-bottom:1px solid var(--border);
+
+}
+
+.liveDot{
+
+    width:10px;
+    height:10px;
+
+    border-radius:50%;
+
+    background:var(--green);
+
+    box-shadow:
+
+        0 0 5px var(--green),
+
+        0 0 15px var(--green);
+
+    animation:pulse 1s infinite;
+
+}
+
+.terminalTitle{
+
+    color:var(--amber);
+
+    font-size:16px;
+
+    font-weight:bold;
+
+    letter-spacing:1px;
+
+}
+
+#marketStatus{
+
+    color:var(--green);
+
+    font-weight:bold;
+
+}
+
+#clock{
+
+    color:var(--cyan);
+
+}
+
+/* ===============================
+   COMMAND BAR
+================================ */
+
+#commandBar{
+
+    background:#0b0b0b;
+
+    border-bottom:1px solid var(--border);
+
+}
+
+.prompt{
+
+    color:var(--green);
+
+    font-size:20px;
+
+    font-weight:bold;
+
+}
+
+#commandInput{
+
+    color:white;
+
+    font-family:inherit;
+
+}
+
+#commandInput::placeholder{
+
+    color:#666;
+
+}
+
+/* ===============================
+   TICKER
+================================ */
+
+#tickerTape{
+
+    background:#101010;
+
+    border-bottom:1px solid var(--border);
+
+}
+
+#tickerContent{
+
+    color:var(--green);
+
+    font-size:14px;
+
+    font-weight:bold;
+
+}
+
+/* ===============================
+   PANELS
+================================ */
+
+.terminalWidget{
+
+    background:var(--panel);
+
+    border:1px solid var(--border);
+
+}
+
+/* ===============================
+   WIDGET TITLES
+================================ */
+
+.terminalWidget h2{
+
+    padding:10px 15px;
+
+    font-size:13px;
+
+    color:var(--green);
+
+    background:#090909;
+
+    border-bottom:1px solid var(--border);
+
+    text-transform:uppercase;
+
+    letter-spacing:1px;
+
+}
+
+/* 
+   WIDGET BODY
+*/
+
+.terminalWidget>div{
+
+    flex:1;
+
+    padding:10px;
+
+}
+
+/* 
+   TABLE
+ */
+
+#portfolioTable{
+
+    color:white;
+
+}
+
+#portfolioTable th{
+
+    padding:10px;
+
+    text-align:left;
+
+    color:var(--cyan);
+
+    font-size:12px;
+
+    border-bottom:1px solid var(--border);
+
+}
+
+#portfolioTable td{
+
+    padding:10px;
+
+    border-bottom:1px solid #161616;
+
+    font-size:13px;
+
+}
+
+#portfolioTable tr:hover{
+
+    background:#141414;
+
+}
+
+/* 
+   CONSOLE
+*/
+
+#bottomConsole{
+
+    background:#050505;
+
+    border-top:1px solid var(--border);
+
+}
+
+.consolePrompt{
+
+    color:var(--green);
+
+    font-weight:bold;
+
+}
+
+#consoleInput{
+
+    color:white;
+
+    font-family:inherit;
+
+}
+
+#consoleInput::placeholder{
+
+    color:#666;
+
+}
+
+/* 
+   SCROLLBAR
+ */
+
+::-webkit-scrollbar{
+
+    width:7px;
+
+    height:7px;
+
+}
+
+::-webkit-scrollbar-track{
+
+    background:#050505;
+
+}
+
+::-webkit-scrollbar-thumb{
+
+    background:#444;
+
+}
+
+::-webkit-scrollbar-thumb:hover{
+
+    background:#777;
+
+}
+
+/* 
+   LINKS
+*/
+
+a{
+
+    color:var(--cyan);
+
+    text-decoration:none;
+
+}
+
+a:hover{
+
+    color:white;
+
+}
+
+/* 
+   INPUTS
+ */
+
+input{
+
+    background:transparent;
+
+    border:none;
+
+    outline:none;
+
+}
+
+/* 
+   SELECTION
+ */
+
+::selection{
+
+    background:var(--amber);
+
+    color:black;
+
+}
+
+/*
+   TERMINAL GLOW
+= */
+
+.terminalWidget:hover{
+
+    border-color:#555;
+
+    box-shadow:0 0 8px rgba(255,153,0,.15);
+
+    transition:.2s;
+
+}

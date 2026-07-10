@@ -1,0 +1,322 @@
+/* ==========================================================
+   JPMC PORTFOLIO TRACKER
+   Market Heatmap
+========================================================== */
+
+/* ==========================================================
+   CONTAINER
+========================================================== */
+
+.heatmap {
+
+    display: flex;
+
+    flex-direction: column;
+
+    width: 100%;
+
+    height: 100%;
+
+    background: var(--bg-panel);
+
+    border: 1px solid var(--border-color);
+
+    border-radius: var(--radius-md);
+
+    overflow: hidden;
+
+}
+
+.heatmap-header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    padding: 12px 16px;
+
+    background: var(--bg-secondary);
+
+    border-bottom: 1px solid var(--border-color);
+
+}
+
+.heatmap-title {
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    color: var(--text-primary);
+
+}
+
+.heatmap-actions {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+}
+
+/* ==========================================================
+   BODY
+========================================================== */
+
+.heatmap-body {
+
+    flex: 1;
+
+    display: grid;
+
+    gap: 2px;
+
+    padding: 2px;
+
+    overflow: auto;
+
+    background: var(--bg-primary);
+
+}
+
+/* ==========================================================
+   CELLS
+========================================================== */
+
+.heatmap-cell {
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    min-height: 80px;
+
+    padding: 10px;
+
+    border-radius: var(--radius-sm);
+
+    cursor: pointer;
+
+    transition:
+        transform var(--transition-fast),
+        filter var(--transition-fast);
+
+    user-select: none;
+
+}
+
+.heatmap-cell:hover {
+
+    transform: scale(1.03);
+
+    filter: brightness(1.1);
+
+    z-index: 2;
+
+}
+
+/* ==========================================================
+   PERFORMANCE COLORS
+========================================================== */
+
+.heatmap-strong-buy {
+
+    background: #006d3c;
+
+}
+
+.heatmap-buy {
+
+    background: #00a651;
+
+}
+
+.heatmap-neutral {
+
+    background: #555b66;
+
+}
+
+.heatmap-sell {
+
+    background: #d9534f;
+
+}
+
+.heatmap-strong-sell {
+
+    background: #8b0000;
+
+}
+
+/* ==========================================================
+   CONTENT
+========================================================== */
+
+.heatmap-symbol {
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    color: #fff;
+
+}
+
+.heatmap-price {
+
+    margin-top: 4px;
+
+    font-size: 12px;
+
+    color: rgba(255,255,255,.85);
+
+}
+
+.heatmap-change {
+
+    margin-top: 6px;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    color: #fff;
+
+}
+
+/* ==========================================================
+   LEGEND
+========================================================== */
+
+.heatmap-legend {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 18px;
+
+    padding: 10px;
+
+    border-top: 1px solid var(--border-color);
+
+    background: var(--bg-secondary);
+
+}
+
+.legend-box {
+
+    width: 16px;
+
+    height: 16px;
+
+    border-radius: 3px;
+
+}
+
+.legend-label {
+
+    font-size: 12px;
+
+    color: var(--text-secondary);
+
+}
+
+/* ==========================================================
+   FILTER BAR
+========================================================== */
+
+.heatmap-filters {
+
+    display: flex;
+
+    gap: 10px;
+
+    padding: 10px 14px;
+
+    background: var(--bg-secondary);
+
+    border-bottom: 1px solid var(--border-color);
+
+}
+
+/* ==========================================================
+   SECTOR LABELS
+========================================================== */
+
+.heatmap-sector {
+
+    padding: 8px 12px;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    color: var(--text-primary);
+
+    background: rgba(255,255,255,.03);
+
+    border-bottom: 1px solid var(--border-color);
+
+}
+
+/* ==========================================================
+   ANIMATION
+========================================================== */
+
+.heatmap-cell.flash {
+
+    animation: heatFlash .45s ease;
+
+}
+
+@keyframes heatFlash {
+
+    0% {
+
+        transform: scale(.96);
+
+        opacity: .8;
+
+    }
+
+    50% {
+
+        transform: scale(1.05);
+
+    }
+
+    100% {
+
+        transform: scale(1);
+
+        opacity: 1;
+
+    }
+
+}
+
+/* ==========================================================
+   RESPONSIVE
+========================================================== */
+
+@media (max-width: 768px) {
+
+    .heatmap-body {
+
+        grid-template-columns: repeat(2, 1fr);
+
+    }
+
+}

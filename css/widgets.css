@@ -1,0 +1,430 @@
+
+
+.terminalWidget{
+
+    position:relative;
+
+}
+
+.terminalWidget > div{
+
+    overflow:auto;
+
+}
+
+/* ==========================================
+   WATCHLIST
+========================================== */
+
+.watchItem{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:10px 12px;
+
+    border-bottom:1px solid #181818;
+
+    cursor:pointer;
+
+    transition:0.15s;
+
+}
+
+.watchItem:hover{
+
+    background:#111;
+
+}
+
+.watchSymbol{
+
+    color:#ffffff;
+
+    font-weight:600;
+
+}
+
+.watchPrice{
+
+    color:#00d9ff;
+
+}
+
+.watchPositive{
+
+    color:#00ff66;
+
+    font-weight:bold;
+
+}
+
+.watchNegative{
+
+    color:#ff4444;
+
+    font-weight:bold;
+
+}
+
+/* ==========================================
+   ORDER BOOK
+========================================== */
+
+.orderRow{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    padding:6px 10px;
+
+    font-size:13px;
+
+}
+
+.bid{
+
+    color:#00ff66;
+
+}
+
+.ask{
+
+    color:#ff4444;
+
+}
+
+.spread{
+
+    color:#ffaa00;
+
+    text-align:center;
+
+    padding:8px;
+
+}
+
+/* ==========================================
+   RISK METRICS
+========================================== */
+
+.metricCard{
+
+    background:#101010;
+
+    border:1px solid #222;
+
+    padding:12px;
+
+    margin-bottom:10px;
+
+}
+
+.metricTitle{
+
+    color:#00d9ff;
+
+    font-size:11px;
+
+    text-transform:uppercase;
+
+    margin-bottom:8px;
+
+}
+
+.metricValue{
+
+    color:white;
+
+    font-size:24px;
+
+    font-weight:bold;
+
+}
+
+.metricPositive{
+
+    color:#00ff66;
+
+}
+
+.metricNegative{
+
+    color:#ff4444;
+
+}
+
+.metricNeutral{
+
+    color:#ffaa00;
+
+}
+
+/* ==========================================
+   NEWS
+========================================== */
+
+.newsItem{
+
+    padding:12px;
+
+    border-bottom:1px solid #1b1b1b;
+
+    transition:0.2s;
+
+    cursor:pointer;
+
+}
+
+.newsItem:hover{
+
+    background:#111;
+
+}
+
+.newsSource{
+
+    color:#00d9ff;
+
+    font-size:11px;
+
+    margin-bottom:5px;
+
+}
+
+.newsHeadline{
+
+    color:white;
+
+    font-size:13px;
+
+    line-height:1.4;
+
+}
+
+.newsTime{
+
+    margin-top:6px;
+
+    color:#666;
+
+    font-size:11px;
+
+}
+
+/* ==========================================
+   AI PANEL
+========================================== */
+
+.aiMessage{
+
+    background:#111;
+
+    border-left:3px solid #ffaa00;
+
+    padding:12px;
+
+    margin-bottom:12px;
+
+    color:white;
+
+    line-height:1.6;
+
+}
+
+.aiTitle{
+
+    color:#00ff66;
+
+    font-weight:bold;
+
+    margin-bottom:8px;
+
+}
+
+/* ==========================================
+   ALERTS
+========================================== */
+
+.alertItem{
+
+    padding:10px;
+
+    margin-bottom:8px;
+
+    border-left:4px solid #ffaa00;
+
+    background:#111;
+
+    color:white;
+
+}
+
+.alertSuccess{
+
+    border-left-color:#00ff66;
+
+}
+
+.alertDanger{
+
+    border-left-color:#ff4444;
+
+}
+
+/* ==========================================
+   SCROLL AREAS
+========================================== */
+
+#watchlist,
+#newsFeed,
+#alertsPanel,
+#riskMetrics,
+#aiPanel,
+#orderBook{
+
+    height:100%;
+
+}
+
+/* ==========================================
+   CHART CONTAINER
+========================================== */
+
+#chartContainer{
+
+    width:100%;
+
+    height:100%;
+
+}
+
+/* ==========================================
+   TABLE
+========================================== */
+
+#portfolioTable tbody tr{
+
+    transition:0.15s;
+
+}
+
+#portfolioTable tbody tr:hover{
+
+    background:#101010;
+
+}
+
+/* ==========================================
+   PRICE COLORS
+========================================== */
+
+.priceUp{
+
+    color:#00ff66;
+
+    font-weight:bold;
+
+}
+
+.priceDown{
+
+    color:#ff4444;
+
+    font-weight:bold;
+
+}
+
+.priceNeutral{
+
+    color:#ffaa00;
+
+}
+
+/* ==========================================
+   BADGES
+========================================== */
+
+.badge{
+
+    display:inline-block;
+
+    padding:3px 8px;
+
+    font-size:10px;
+
+    border-radius:3px;
+
+    text-transform:uppercase;
+
+}
+
+.badgeGreen{
+
+    background:#003d1f;
+
+    color:#00ff66;
+
+}
+
+.badgeRed{
+
+    background:#3d0000;
+
+    color:#ff4444;
+
+}
+
+.badgeAmber{
+
+    background:#332200;
+
+    color:#ffaa00;
+
+}
+
+/* ==========================================
+   LOADING
+========================================== */
+
+.loading{
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    height:100%;
+
+    color:#ffaa00;
+
+    font-size:14px;
+
+}
+
+/* ==========================================
+   EMPTY STATE
+========================================== */
+
+.emptyState{
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    height:100%;
+
+    color:#555;
+
+    font-size:14px;
+
+    text-align:center;
+
+}

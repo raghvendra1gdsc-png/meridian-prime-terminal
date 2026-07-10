@@ -1,0 +1,423 @@
+/* ==========================================================
+   JPMC PORTFOLIO TRACKER
+   Terminal Panels
+========================================================== */
+
+/* ==========================================================
+   TERMINAL LAYOUT
+========================================================== */
+
+.terminal {
+
+    display: flex;
+
+    flex-direction: column;
+
+    width: 100%;
+
+    height: 100%;
+
+    overflow: hidden;
+
+    background: var(--bg-primary);
+
+}
+
+.terminal-workspace {
+
+    display: flex;
+
+    flex: 1;
+
+    overflow: hidden;
+
+}
+
+/* ==========================================================
+   PANELS
+========================================================== */
+
+.terminal-panel {
+
+    display: flex;
+
+    flex-direction: column;
+
+    background: var(--bg-panel);
+
+    border: 1px solid var(--border-color);
+
+    border-radius: var(--radius-md);
+
+    overflow: hidden;
+
+    min-width: 220px;
+
+    min-height: 150px;
+
+    box-shadow: var(--shadow-sm);
+
+    transition: box-shadow var(--transition-fast),
+                border-color var(--transition-fast);
+
+}
+
+.terminal-panel:hover {
+
+    border-color: var(--accent);
+
+    box-shadow: var(--shadow-md);
+
+}
+
+/* ==========================================================
+   PANEL HEADER
+========================================================== */
+
+.panel-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    height: 40px;
+
+    padding: 0 12px;
+
+    background: var(--bg-secondary);
+
+    border-bottom: 1px solid var(--border-color);
+
+    user-select: none;
+
+    cursor: move;
+
+}
+
+.panel-title {
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    color: var(--text-primary);
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+}
+
+.panel-controls {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+}
+
+.panel-control {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 24px;
+
+    height: 24px;
+
+    border-radius: 4px;
+
+    cursor: pointer;
+
+    transition: background var(--transition-fast);
+
+}
+
+.panel-control:hover {
+
+    background: rgba(255,255,255,0.08);
+
+}
+
+/* ==========================================================
+   PANEL BODY
+========================================================== */
+
+.panel-body {
+
+    flex: 1;
+
+    overflow: auto;
+
+    padding: 12px;
+
+    background: var(--bg-panel);
+
+}
+
+/* ==========================================================
+   DOCKED PANELS
+========================================================== */
+
+.dock-container {
+
+    display: flex;
+
+    flex: 1;
+
+    overflow: hidden;
+
+}
+
+.dock-left,
+.dock-right {
+
+    width: 300px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+
+}
+
+.dock-center {
+
+    flex: 1;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+
+}
+
+/* ==========================================================
+   TABS
+========================================================== */
+
+.panel-tabs {
+
+    display: flex;
+
+    background: var(--bg-secondary);
+
+    border-bottom: 1px solid var(--border-color);
+
+}
+
+.panel-tab {
+
+    padding: 10px 16px;
+
+    color: var(--text-secondary);
+
+    cursor: pointer;
+
+    border-bottom: 2px solid transparent;
+
+    transition: all var(--transition-fast);
+
+    user-select: none;
+
+}
+
+.panel-tab:hover {
+
+    color: var(--text-primary);
+
+    background: rgba(255,255,255,0.04);
+
+}
+
+.panel-tab.active {
+
+    color: var(--accent);
+
+    border-bottom-color: var(--accent);
+
+}
+
+/* ==========================================================
+   SPLITTER
+========================================================== */
+
+.splitter {
+
+    background: var(--border-color);
+
+    position: relative;
+
+    flex-shrink: 0;
+
+}
+
+.splitter.horizontal {
+
+    width: 5px;
+
+    cursor: col-resize;
+
+}
+
+.splitter.vertical {
+
+    height: 5px;
+
+    cursor: row-resize;
+
+}
+
+.splitter:hover {
+
+    background: var(--accent);
+
+}
+
+/* ==========================================================
+   FLOATING WINDOWS
+========================================================== */
+
+.floating-panel {
+
+    position: absolute;
+
+    display: flex;
+
+    flex-direction: column;
+
+    background: var(--bg-panel);
+
+    border: 1px solid var(--border-color);
+
+    border-radius: var(--radius-md);
+
+    box-shadow: var(--shadow-lg);
+
+    overflow: hidden;
+
+    z-index: 100;
+
+}
+
+/* ==========================================================
+   DRAGGING
+========================================================== */
+
+.dragging {
+
+    opacity: 0.75;
+
+    pointer-events: none;
+
+}
+
+.drag-placeholder {
+
+    border: 2px dashed var(--accent);
+
+    border-radius: var(--radius-md);
+
+    background: rgba(43,132,255,.08);
+
+}
+
+/* ==========================================================
+   RESIZE HANDLE
+========================================================== */
+
+.resize-handle {
+
+    position: absolute;
+
+    width: 12px;
+
+    height: 12px;
+
+    right: 0;
+
+    bottom: 0;
+
+    cursor: nwse-resize;
+
+}
+
+/* ==========================================================
+   STATUS BAR
+========================================================== */
+
+.status-bar {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 8px 14px;
+
+    background: var(--bg-secondary);
+
+    border-top: 1px solid var(--border-color);
+
+    font-size: 12px;
+
+}
+
+.status-item {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    color: var(--text-secondary);
+
+}
+
+/* ==========================================================
+   RESPONSIVE
+========================================================== */
+
+@media (max-width: 900px) {
+
+    .dock-left,
+    .dock-right {
+
+        width: 240px;
+
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .terminal-workspace,
+    .dock-container {
+
+        flex-direction: column;
+
+    }
+
+    .dock-left,
+    .dock-right {
+
+        width: 100%;
+
+    }
+
+}

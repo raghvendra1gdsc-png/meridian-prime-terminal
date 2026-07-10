@@ -1,117 +1,290 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QuantTrack // Algorithmic Portfolio Analyzer</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>QuantTrack Terminal X</title>
+
+    <!-- Tailwind -->
     <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- ChartJS -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="css/style.css">
+
+    <!-- TradingView Lightweight Charts -->
+    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;500;700&display=swap"
+          rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/terminal.css">
+    <link rel="stylesheet" href="css/widgets.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/toolbar.css">
+
 </head>
-<body class="bg-black text-amber-500 font-mono antialiased">
+
+<body>
+
+<!-- ===================================================== -->
+<!-- TOP STATUS BAR -->
+<!-- ===================================================== -->
+
+<header id="statusBar">
+
+    <div class="leftStatus">
+
+        <div class="liveDot"></div>
+
+        <span class="terminalTitle">
+            QUANTTRACK TERMINAL X
+        </span>
+
+    </div>
+
+    <div class="centerStatus">
+
+        <span id="marketStatus">
+            MARKET OPEN
+        </span>
+
+    </div>
+
+    <div class="rightStatus">
+
+        <span id="clock">
+            --:--:--
+        </span>
+
+    </div>
+
+</header>
+
+<!-- ===================================================== -->
+<!-- COMMAND BAR -->
+<!-- ===================================================== -->
+
+<section id="commandBar">
+
+    <span class="prompt">
+        >
+    </span>
+
+    <input
+        id="commandInput"
+        type="text"
+        autocomplete="off"
+        placeholder="Type symbol or command (AAPL, BTC, NEWS, RISK...)">
+
+</section>
+
+<!-- ===================================================== -->
+<!-- MARKET TICKER -->
+<!-- ===================================================== -->
+
+<section id="tickerTape">
+
+    <div id="tickerContent">
+
+        Loading Market Feed...
+
+    </div>
+
+</section>
+
+<!-- ===================================================== -->
+<!-- MAIN GRID -->
+<!-- ===================================================== -->
+
+<main id="terminalGrid">
+
+    <!-- ======================================= -->
+    <!-- LEFT PANEL -->
+    <!-- ======================================= -->
+
+    <aside id="leftPanel">
+
+        <section class="terminalWidget">
+
+            <h2>WATCHLIST</h2>
+
+            <div id="watchlist">
+
+            </div>
+
+        </section>
+
+        <section class="terminalWidget">
+
+            <h2>ORDER BOOK</h2>
+
+            <div id="orderBook">
+
+                Waiting...
+
+            </div>
+
+        </section>
+
+        <section class="terminalWidget">
+
+            <h2>ALERTS</h2>
+
+            <div id="alertsPanel">
+
+            </div>
+
+        </section>
+
+    </aside>
+
+    <!-- ======================================= -->
+    <!-- CENTER PANEL -->
+    <!-- ======================================= -->
+
+    <section id="centerPanel">
+
+        <section class="terminalWidget largeWidget">
+
+            <h2>LIVE MARKET</h2>
+
+            <div id="chartContainer">
+
+            </div>
+
+        </section>
+
+        <section class="terminalWidget">
+
+            <h2>PORTFOLIO</h2>
+
+            <table id="portfolioTable">
+
+                <thead>
+
+                <tr>
+
+                    <th>Asset</th>
+
+                    <th>Qty</th>
+
+                    <th>Price</th>
+
+                    <th>P/L</th>
+
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </section>
+
+    <!-- ======================================= -->
+    <!-- RIGHT PANEL -->
+    <!-- ======================================= -->
+
+    <aside id="rightPanel">
+
+        <section class="terminalWidget">
+
+            <h2>RISK ENGINE</h2>
+
+            <div id="riskMetrics">
+
+            </div>
+
+        </section>
+
+        <section class="terminalWidget">
+
+            <h2>NEWS TERMINAL</h2>
+
+            <div id="newsFeed">
+
+            </div>
+
+        </section>
+
+        <section class="terminalWidget">
+
+            <h2>AI COPILOT</h2>
+
+            <div id="aiPanel">
+
+                AI Ready
+
+            </div>
+
+        </section>
+
+    </aside>
+
+</main>
+
+<!-- ===================================================== -->
+<!-- BOTTOM TERMINAL -->
+<!-- ===================================================== -->
+
+<footer id="bottomConsole">
+
+    <span class="consolePrompt">
+
+        TERMINAL >
+
+    </span>
+
+    <input
+        id="consoleInput"
+        autocomplete="off"
+        placeholder="Enter command...">
+
+</footer>
+
+<!-- ===================================================== -->
+<!-- JAVASCRIPT -->
+<!-- ===================================================== -->
+
+<script src="js/core/eventBus.js"></script>
+<script src="js/market/liveFeed.js"></script>
+<script src="js/market/watchlist.js"></script>
+<script src="js/charts/indicators.js"></script>
+<script src="js/charts/candlestick.js"></script>
+<script src="js/history/historyEngine.js"></script>
+<script src="js/math/statistics.js"></script>
+<script src="js/math/matrix.js"></script>
+<script src="js/risk/riskEngine.js"></script>
+<script src="js/risk/volatility.js"></script>
+<script src="js/risk/drawdown.js"></script>
+<script src="js/risk/sharpe.js"></script>
+<script src="js/risk/sortino.js"></script>
+<script src="js/risk/beta.js"></script>
+<script src="js/risk/correlation.js"></script>
+<script src="js/risk/alpha.js"></script>
+<script src="js/risk/var.js"></script>
+<script src="js/risk/cvar.js"></script>
+<script src="js/risk/monteCarlo.js"></script>
+<script src="js/risk/efficientFrontier.js"></script>
+<script src="js/portfolio/portfolioEngine.js"></script>
+<script src="js/portfolio/analytics.js"></script>
+<script src="js/portfolio/transactions.js"></script>
+<script src="js/terminal/commands.js"></script>
+<script src="js/widgets/toolbar.js"></script>
+<script src="js/app.js"></script>
 
 </body>
 
-    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur px-6 py-4 flex justify-between items-center">
-        <div class="flex items-center space-x-3">
-            <div class="h-3 w-3 rounded-full bg-emerald-500 animate-pulse"></div>
-            <h1 class="text-xl font-mono font-bold tracking-wider uppercase text-emerald-400">QuantTrack v1.0</h1>
-        </div>
-        <div class="text-sm font-mono text-slate-400" id="last-updated">Status: Live Engine</div>
-    </header>
-
-    <main class="max-w-7xl mx-auto p-6 space-y-6">
-        <section class="grid grid-cols-1 md:grid-cols-5 gap-2" id="metrics-grid">
-            <div class="bg-slate-900 p-3">
-                <p class="text-xs">TOTAL PORTFOLIO VALUE</p>
-                <p class="text-2xl font-bold mt-1 text-white" id="metric-total-value">$0.00</p>
-            </div>
-            <div class="bg-slate-900 p-3">
-                <p class="text-xs">ANNUAL VOLATILITY</p>
-                <p class="text-2xl font-bold mt-1" id="metric-volatility" style="color: #ffaa00;">0.00%</p>
-            </div>
-            <div class="bg-slate-900 p-3">
-                <p class="text-xs">SHARPE RATIO</p>
-                <p class="text-2xl font-bold mt-1 text-emerald-400" id="metric-sharpe">0.00</p>
-            </div>
-            <div class="bg-slate-900 p-3">
-                <p class="text-xs">DAILY VAR (95%)</p>
-                <p class="text-2xl font-bold mt-1 text-rose-500" id="metric-var">$0.00</p>
-            </div>
-            <div class="bg-slate-900 p-3">
-                <p class="text-xs">PORTFOLIO BETA ($\beta$)</p>
-                <p class="text-2xl font-bold mt-1 text-cyan-400" id="metric-beta">1.00</p>
-            </div>
-        </section>
-
-        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-4 flex flex-col justify-between">
-                <div>
-                    <h2 class="text-lg font-semibold border-b border-slate-800 pb-2 mb-4">Position Deployment</h2>
-                    <form id="position-form" class="space-y-4">
-                        <div>
-                            <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Ticker / Asset Symbol</label>
-                            <input type="text" id="ticker" placeholder="e.g., AAPL, BTC, ETH" required class="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-white focus:outline-none focus:border-emerald-500 font-mono uppercase">
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Quantity</label>
-                                <input type="number" id="quantity" step="any" placeholder="0.00" required class="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Avg Buy Price ($)</label>
-                                <input type="number" id="buy-price" step="any" placeholder="0.00" required class="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
-                            </div>
-                        </div>
-                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 transition text-slate-950 font-bold py-2 rounded font-mono uppercase text-sm">
-                            Execute Update
-                        </button>
-                    </form>
-                </div>
-                <div class="border-t border-slate-800 pt-4 mt-4">
-                    <button onclick="runMonteCarloSimulation()" class="w-full bg-cyan-600 hover:bg-cyan-500 transition text-slate-950 font-bold py-2 rounded font-mono uppercase text-sm">
-                        🎲 Run 30D Monte Carlo Simulator
-                    </button>
-                </div>
-            </div>
-
-            <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl flex flex-col">
-                <h2 class="text-lg font-semibold border-b border-slate-800 pb-2 mb-4">Capital Allocation</h2>
-                <div class="relative flex-grow h-64">
-                    <canvas id="allocationChart"></canvas>
-                </div>
-            </div>
-
-            <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl flex flex-col">
-                <h2 class="text-lg font-semibold border-b border-slate-800 pb-2 mb-4">Monte Carlo Forecast Paths</h2>
-                <div class="relative flex-grow h-64">
-                    <canvas id="simulationChart"></canvas>
-                </div>
-            </div>
-        </section>
-
-        <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-800">
-                <h2 class="text-lg font-semibold">Current Holdings Ledger</h2>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-slate-950 border-b border-slate-800 text-slate-400 text-xs font-mono uppercase">
-                            <th class="p-4">Asset</th>
-                            <th class="p-4 text-right">Quantity</th>
-                            <th class="p-4 text-right">Avg Cost</th>
-                            <th class="p-4 text-right">Current Price</th>
-                            <th class="p-4 text-right">Market Value</th>
-                            <th class="p-4 text-right">P&L (%)</th>
-                            <th class="p-4 text-center">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="portfolio-table-body" class="divide-y divide-slate-800/50 text-sm"></tbody>
-                </table>
-            </div>
-        </section>
-    </main>
-    <script src="js/app.js"></script>
-</body>
 </html>

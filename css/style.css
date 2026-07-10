@@ -1,76 +1,134 @@
-/* --- Bloomberg Terminal Core Theme --- */
-body {
-    background-color: #000000 !important;
-    color: #ffaa00 !important; /* Classic Bloomberg Amber */
-    font-family: 'Courier New', Courier, monospace !important;
-    -webkit-font-smoothing: none;
-    -moz-osx-font-smoothing: none;
+/* ==========================================================
+   JPMC PORTFOLIO TRACKER
+   Main Stylesheet
+========================================================== */
+
+/* ==========================================================
+   IMPORTS
+========================================================== */
+
+@import url("themes.css");
+@import url("layout.css");
+@import url("terminal.css");
+@import url("dashboard.css");
+@import url("terminalPanels.css");
+@import url("charts.css");
+@import url("heatmap.css");
+@import url("risk.css");
+@import url("widgets.css");
+@import url("toolBar.css");
+@import url("animations.css");
+
+/* ==========================================================
+   GLOBAL UTILITIES
+========================================================== */
+
+.hidden {
+    display: none !important;
 }
 
-/* Panel Box Elements */
-.bg-slate-900 {
-    background-color: #000000 !important;
-    border: 1px solid #333333 !important;
-    border-radius: 0px !important; /* Terminals use sharp edges */
+.invisible {
+    visibility: hidden !important;
 }
 
-/* Borders */
-.border-slate-800, .border-b, .divide-slate-800\/50 {
-    border-color: #222222 !important;
+.flex {
+    display: flex;
 }
 
-/* Headers & Labels */
-h1, h2, th {
-    color: #00ff00 !important; /* Terminal Green */
-    font-weight: bold !important;
-    text-transform: uppercase !important;
-    letter-spacing: 1px;
+.flex-column {
+    display: flex;
+    flex-direction: column;
 }
 
-p.text-slate-400, label {
-    color: #00ffff !important; /* Cyan Command Guides */
+.flex-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
-/* Interactive Input Commands */
-input, select {
-    background-color: #111111 !important;
-    border: 1px solid #555555 !important;
-    color: #ffffff !important;
-    font-family: 'Courier New', Courier, monospace !important;
-    border-radius: 0px !important;
+.space-between {
+    justify-content: space-between;
 }
 
-input:focus {
-    border-color: #ffaa00 !important;
-    outline: none;
+.w-100 {
+    width: 100%;
 }
 
-/* Primary Execution Bricks */
-button {
-    background-color: #222222 !important;
-    color: #ffaa00 !important;
-    border: 1px solid #ffaa00 !important;
-    border-radius: 0px !important;
-    transition: all 0.1s ease;
+.h-100 {
+    height: 100%;
 }
 
-button:hover {
-    background-color: #ffaa00 !important;
-    color: #000000 !important;
+.text-center {
+    text-align: center;
 }
 
-/* Liquidate/Kill Option Override */
-button[onclick*="removePosition"] {
-    background-color: #000000 !important;
-    color: #ff0000 !important;
-    border: 1px solid #ff0000 !important;
-}
-button[onclick*="removePosition"]:hover {
-    background-color: #ff0000 !important;
-    color: #000000 !important;
+.text-right {
+    text-align: right;
 }
 
-/* Scrollbar Engineering */
-::-webkit-scrollbar { width: 4px; height: 4px; }
-::-webkit-scrollbar-track { background: #000000; }
-::-webkit-scrollbar-thumb { background: #333333; }
+.pointer {
+    cursor: pointer;
+}
+
+.no-select {
+    user-select: none;
+}
+
+.rounded {
+    border-radius: var(--radius-md);
+}
+
+.shadow {
+    box-shadow: var(--shadow-md);
+}
+
+.border {
+    border: 1px solid var(--border-color);
+}
+
+/* ==========================================================
+   SPACING
+========================================================== */
+
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+
+.mb-1 { margin-bottom: 4px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-3 { margin-bottom: 12px; }
+.mb-4 { margin-bottom: 16px; }
+
+.p-1 { padding: 4px; }
+.p-2 { padding: 8px; }
+.p-3 { padding: 12px; }
+.p-4 { padding: 16px; }
+
+/* ==========================================================
+   FOCUS
+========================================================== */
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ==========================================================
+   PRINT
+========================================================== */
+
+@media print {
+
+    body {
+        background: white;
+        color: black;
+    }
+
+    .terminal,
+    .toolbar,
+    .status-bar {
+        display: none !important;
+    }
+
+}
