@@ -1,9 +1,4 @@
-/* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   AI :: Signal Explainer
-   Explains, in plain language, why a trading signal
-   fired based on the indicator values behind it.
-========================================================== */
+
 
 "use strict";
 

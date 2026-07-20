@@ -242,13 +242,25 @@ body{
    CONSOLE
 */
 
-#bottomConsole{
-
-    background:#050505;
-
-    border-top:1px solid var(--border);
-
+#bottomConsole {
+    display: flex;
+    flex-direction: column;
+    height: auto;
 }
+
+.console-output {
+    max-height: 140px;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 4px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.console-output div {
+    padding: 1px 0;
+    color: #9fd3a8;
+} 
 
 .consolePrompt{
 

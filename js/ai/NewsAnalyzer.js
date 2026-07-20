@@ -1,8 +1,4 @@
-/* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   AI :: News Analyzer
-   Scores headline sentiment and flags market-moving events.
-========================================================== */
+
 
 "use strict";
 
@@ -99,7 +95,7 @@ class NewsAnalyzer {
 
     /* ==========================================
        ANALYZE A BATCH OF HEADLINES
-       headlines: array of strings
+ 
     ========================================== */
 
     analyze(symbol, headlines = []) {
@@ -179,7 +175,7 @@ class NewsAnalyzer {
 
     /* ==========================================
        RANK HEADLINES BY IMPORTANCE
-       (tagged events first, then by |score|)
+     
     ========================================== */
 
     rankByImportance(scoredHeadlines) {

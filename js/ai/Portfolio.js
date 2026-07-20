@@ -1,9 +1,4 @@
-/* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   AI :: Portfolio Advisor
-   Reviews allocations, diversification, and performance
-   metrics for the user's current holdings.
-========================================================== */
+
 
 "use strict";
 
@@ -19,7 +14,7 @@ class PortfolioAdvisor {
 
     /* ==========================================
        MAIN REVIEW
-       holdings: [{ symbol, sector, value, dailyReturns: [] }]
+    
     ========================================== */
 
     review(holdings = []) {

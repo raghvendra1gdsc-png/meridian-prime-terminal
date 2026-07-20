@@ -1,9 +1,4 @@
-/* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   AI :: Trade Assistant
-   Helps size orders, set stops/targets, and manage
-   open positions based on account risk parameters.
-========================================================== */
+
 
 "use strict";
 

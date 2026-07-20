@@ -1,10 +1,4 @@
-/* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   AI :: Manager
-   Central coordinator. Routes interpreted commands to the
-   correct advisor module, assembles the response through
-   PromptEngine, and keeps ContextMemory in sync.
-========================================================== */
+
 
 "use strict";
 
@@ -12,16 +6,7 @@ class AIManager {
 
     constructor(options = {}) {
 
-        /* ------------------------------
-           DATA SOURCE
-           Any object exposing:
-             getPriceSeries(symbol) -> [{close,high,low,volume}]
-             getIndicators(symbol)  -> {rsi, macd, sma50, ...}
-             getHoldings()          -> [{symbol,sector,value,dailyReturns}]
-             getNews(symbol)        -> [headline strings]
-             getAccountValue()      -> number
-             getBenchmarkReturns()  -> [returns]
-        ------------------------------ */
+     
 
         this.dataProvider = options.dataProvider || null;
 
@@ -551,7 +536,7 @@ class AIManager {
     }
 
     /* ==========================================
-       INDICATOR GLOSSARY (for EXPLAIN_INDICATOR)
+       INDICATOR GLOSSARY 
     ========================================== */
 
     indicatorGlossary() {

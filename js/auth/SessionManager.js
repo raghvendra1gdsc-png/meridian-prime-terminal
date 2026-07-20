@@ -1,5 +1,5 @@
 /* ==========================================================
-   JPMC PORTFOLIO TRACKER
+   
    Session Manager
 
    Handles:

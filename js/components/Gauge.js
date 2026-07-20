@@ -1,5 +1,5 @@
 /* ==========================================================
-   JPMC PORTFOLIO TRACKER
+   
    Gauge Component
 
    Features

@@ -1,5 +1,5 @@
 /* ==========================================================
-   JPMC PORTFOLIO TRACKER
+ 
    Monte Carlo Chart
 
    Handles:

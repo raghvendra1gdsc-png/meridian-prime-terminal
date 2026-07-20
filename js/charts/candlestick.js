@@ -1,206 +1,310 @@
 /* ==========================================================
-   JPMC Portfolio Tracker
+
    Professional Candlestick Engine
    Powered by TradingView Lightweight Charts
 ========================================================== */
 
 "use strict";
 
-let marketChart = null;
-let candleSeries = null;
+class CandlestickChart {
 
-/* ==========================================
-   INITIALIZE CHART
-========================================== */
+    constructor(options = {}) {
 
-function initializeChart(){
+        this.eventBus = options.eventBus ?? null;
+        this.marketData = options.marketData ?? null;
 
-    const container = document.getElementById("chartContainer");
+        this.container = document.getElementById("chartContainer");
 
-    if(!container) return;
+        this.chart = null;
+        this.series = null;
+        this.lastPrice = 210;
 
-    container.innerHTML = "";
+        if (!this.container) {
 
-    marketChart = LightweightCharts.createChart(container,{
+            console.warn("chartContainer not found.");
 
-        width:container.clientWidth,
-
-        height:container.clientHeight,
-
-        layout:{
-
-            background:{
-                color:"#000000"
-            },
-
-            textColor:"#ffaa00"
-
-        },
-
-        grid:{
-
-            vertLines:{
-                color:"#151515"
-            },
-
-            horzLines:{
-                color:"#151515"
-            }
-
-        },
-
-        crosshair:{
-
-            mode:1
-
-        },
-
-        rightPriceScale:{
-
-            borderColor:"#333"
-
-        },
-
-        timeScale:{
-
-            borderColor:"#333",
-
-            timeVisible:true,
-
-            secondsVisible:false
+            return;
 
         }
 
-    });
+        this.initializeChart();
 
-    candleSeries = marketChart.addCandlestickSeries({
+        if (
 
-        upColor:"#00ff66",
+            this.eventBus &&
 
-        downColor:"#ff4444",
+            typeof this.eventBus.on === "function"
 
-        borderVisible:false,
+        ) {
 
-        wickUpColor:"#00ff66",
+            this.eventBus.on(
 
-        wickDownColor:"#ff4444"
+                "market:update",
 
-    });
+                data => this.update(data)
 
-    candleSeries.setData(generateInitialCandles());
+            );
 
-}
+        }
 
-/* ==========================================
-   SAMPLE DATA
-========================================== */
+        window.addEventListener(
 
-function generateInitialCandles(){
+            "resize",
 
-    let data=[];
+            () => this.resize()
 
-    let price=210;
-
-    const start=Math.floor(Date.now()/1000)-300*60;
-
-    for(let i=0;i<300;i++){
-
-        let open=price;
-
-        let close=open+(Math.random()-0.5)*3;
-
-        let high=Math.max(open,close)+Math.random()*2;
-
-        let low=Math.min(open,close)-Math.random()*2;
-
-        data.push({
-
-            time:start+i*60,
-
-            open:Number(open.toFixed(2)),
-
-            high:Number(high.toFixed(2)),
-
-            low:Number(low.toFixed(2)),
-
-            close:Number(close.toFixed(2))
-
-        });
-
-        price=close;
+        );
 
     }
 
-    return data;
+    /* ==========================================
+       INITIALIZE CHART
+    ========================================== */
+
+    initializeChart() {
+
+        this.container.innerHTML = "";
+
+        this.chart = LightweightCharts.createChart(this.container, {
+
+            width: this.container.clientWidth,
+
+            height: this.container.clientHeight,
+
+            layout: {
+
+                background: { color: "#000000" },
+
+                textColor: "#ffaa00"
+
+            },
+
+            grid: {
+
+                vertLines: { color: "#151515" },
+
+                horzLines: { color: "#151515" }
+
+            },
+
+            crosshair: { mode: 1 },
+
+            rightPriceScale: { borderColor: "#333" },
+
+            timeScale: {
+
+                borderColor: "#333",
+
+                timeVisible: true,
+
+                secondsVisible: false
+
+            }
+
+        });
+
+        this.series = this.createCandleSeries();
+
+        if (!this.series) {
+
+            this.container.innerHTML =
+
+                "<div style='color:#ff4444;padding:12px;'>" +
+
+                "Chart library version mismatch — see console." +
+
+                "</div>";
+
+            return;
+
+        }
+
+        const initial = this.generateInitialCandles();
+
+        this.series.setData(initial);
+
+        this.lastPrice = initial[initial.length - 1].close;
+
+        this.chart.timeScale().fitContent();
+
+    }
+
+    /* ==========================================
+       CANDLE SERIES (version-safe)
+    ========================================== */
+
+    createCandleSeries() {
+
+        const seriesOptions = {
+
+            upColor: "#00ff66",
+
+            downColor: "#ff4444",
+
+            borderVisible: false,
+
+            wickUpColor: "#00ff66",
+
+            wickDownColor: "#ff4444"
+
+        };
+
+        if (typeof this.chart.addCandlestickSeries === "function") {
+
+            return this.chart.addCandlestickSeries(seriesOptions);
+
+        }
+
+        if (
+
+            typeof this.chart.addSeries === "function" &&
+
+            LightweightCharts.CandlestickSeries
+
+        ) {
+
+            return this.chart.addSeries(
+
+                LightweightCharts.CandlestickSeries,
+
+                seriesOptions
+
+            );
+
+        }
+
+        console.error(
+
+            "LightweightCharts: no compatible candlestick series method found.",
+
+            "Loaded API keys:",
+
+            Object.keys(LightweightCharts)
+
+        );
+
+        return null;
+
+    }
+
+    /* ==========================================
+       SAMPLE DATA
+    ========================================== */
+
+    generateInitialCandles() {
+
+        const data = [];
+
+        let price = this.lastPrice;
+
+        const start = Math.floor(Date.now() / 1000) - 300 * 60;
+
+        for (let i = 0; i < 300; i++) {
+
+            const open = price;
+
+            const close = open + (Math.random() - 0.5) * 3;
+
+            const high = Math.max(open, close) + Math.random() * 2;
+
+            const low = Math.min(open, close) - Math.random() * 2;
+
+            data.push({
+
+                time: start + i * 60,
+
+                open: Number(open.toFixed(2)),
+
+                high: Number(high.toFixed(2)),
+
+                low: Number(low.toFixed(2)),
+
+                close: Number(close.toFixed(2))
+
+            });
+
+            price = close;
+
+        }
+
+        return data;
+
+    }
+
+    /* ==========================================
+       LIVE UPDATE
+    ========================================== */
+
+    update(data) {
+
+        if (!this.series) return;
+
+        const price =
+
+            data?.price ??
+
+            data?.close ??
+
+            null;
+
+        const now = Math.floor(Date.now() / 1000);
+
+        const open = this.lastPrice;
+
+        const close =
+
+            price !== null
+
+                ? Number(price)
+
+                : open + (Math.random() - 0.5) * 2;
+
+        const high = Math.max(open, close) + Math.random();
+
+        const low = Math.min(open, close) - Math.random();
+
+        this.series.update({
+
+            time: now,
+
+            open: Number(open.toFixed(2)),
+
+            high: Number(high.toFixed(2)),
+
+            low: Number(low.toFixed(2)),
+
+            close: Number(close.toFixed(2))
+
+        });
+
+        this.lastPrice = close;
+
+    }
+
+    /* ==========================================
+       RENDER / RESIZE
+    ========================================== */
+
+    render() {
+
+        this.resize();
+
+    }
+
+    resize() {
+
+        if (!this.chart || !this.container) return;
+
+        this.chart.applyOptions({
+
+            width: this.container.clientWidth,
+
+            height: this.container.clientHeight
+
+        });
+
+    }
 
 }
 
-/* ==========================================
-   LIVE UPDATE
-========================================== */
-
-function updateLastCandle(){
-
-    if(!candleSeries) return;
-
-    const now=Math.floor(Date.now()/1000);
-
-    const base=210+Math.random()*10;
-
-    const open=base;
-
-    const close=open+(Math.random()-0.5)*2;
-
-    const high=Math.max(open,close)+Math.random();
-
-    const low=Math.min(open,close)-Math.random();
-
-    candleSeries.update({
-
-        time:now,
-
-        open:Number(open.toFixed(2)),
-
-        high:Number(high.toFixed(2)),
-
-        low:Number(low.toFixed(2)),
-
-        close:Number(close.toFixed(2))
-
-    });
-
-}
-
-/* ==========================================
-   RESIZE
-========================================== */
-
-window.addEventListener("resize",()=>{
-
-    if(!marketChart) return;
-
-    const container=document.getElementById("chartContainer");
-
-    marketChart.applyOptions({
-
-        width:container.clientWidth,
-
-        height:container.clientHeight
-
-    });
-
-});
-
-/* 
-   START
- */
-
-window.initializeChart=initializeChart;
-
-window.startChartFeed=function(){
-
-    initializeChart();
-
-    setInterval(updateLastCandle,1000);
-
-};
+window.CandlestickChart = CandlestickChart;

@@ -1,410 +1,351 @@
-/* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   Order Manager
 
-   Handles:
-   - Order lifecycle
-   - Order storage
-   - Status updates
-   - Order tracking
-========================================================== */
 
 "use strict";
 
 
-class OrderManager {
 
+const OrderManager = {
 
-    constructor() {
+    orders: [],
 
+    trades: [],
 
-        this.orders = new Map();
+    nextOrderId: 1
 
+};
 
-        this.sequence = 0;
+/* ==========================================
+   ENUMS
+========================================== */
 
+const ORDER_SIDE = {
 
-    }
+    BUY: "BUY",
 
+    SELL: "SELL"
 
+};
 
-    /* ======================================================
-       CREATE ORDER
-    ====================================================== */
+const ORDER_TYPE = {
 
+    MARKET: "MARKET",
 
-    create(order = {}) {
+    LIMIT: "LIMIT",
 
+    STOP: "STOP",
 
-        const id =
+    STOP_LIMIT: "STOP_LIMIT"
 
-            order.id ??
+};
 
-            this.generateId();
+const ORDER_STATUS = {
 
+    NEW: "NEW",
 
+    PENDING: "PENDING",
 
-        const newOrder = {
+    PARTIALLY_FILLED: "PARTIALLY_FILLED",
 
+    FILLED: "FILLED",
 
-            id,
+    CANCELLED: "CANCELLED",
 
+    REJECTED: "REJECTED"
 
-            symbol:
+};
 
-                order.symbol ?? null,
+/* ==========================================
+   CREATE ORDER
+========================================== */
 
+function placeOrder({
 
-            side:
+    symbol,
 
-                order.side ?? "BUY",
+    side,
 
+    type = ORDER_TYPE.MARKET,
 
-            type:
+    quantity,
 
-                order.type ?? "MARKET",
+    limitPrice = null,
 
+    stopPrice = null
 
-            quantity:
+}) {
 
-                order.quantity ?? 0,
+    if (!getAsset(symbol)) {
 
+        console.warn("Unknown Symbol");
 
-            price:
-
-                order.price ?? null,
-
-
-            status:
-
-                "PENDING",
-
-
-            createdAt:
-
-                Date.now(),
-
-
-            updatedAt:
-
-                Date.now()
-
-
-
-        };
-
-
-
-        this.orders.set(
-
-            id,
-
-            newOrder
-
-        );
-
-
-
-        return newOrder;
-
+        return null;
 
     }
 
+    if (quantity <= 0) {
 
+        console.warn("Invalid Quantity");
 
-    /* ======================================================
-       GET ORDER
-    ====================================================== */
-
-
-    get(id) {
-
-
-        return (
-
-            this.orders.get(
-
-                id
-
-            )
-
-            ??
-
-            null
-
-        );
-
+        return null;
 
     }
 
+    const order = {
 
+        id: "ORD-" +
 
-    /* ======================================================
-       UPDATE STATUS
-    ====================================================== */
+            String(OrderManager.nextOrderId++).padStart(6, "0"),
 
+        symbol,
 
-    updateStatus(
+        side,
 
-        id,
+        type,
 
-        status
+        quantity,
 
-    ) {
+        remaining: quantity,
 
+        filled: 0,
 
-        const order =
+        limitPrice,
 
-            this.get(
+        stopPrice,
 
-                id
+        status: ORDER_STATUS.NEW,
 
-            );
+        createdAt: Date.now()
 
+    };
 
+    OrderManager.orders.push(order);
 
-        if (!order) {
+    if (typeof publishEvent === "function") {
 
-
-            return false;
-
-
-        }
-
-
-
-        order.status = status;
-
-
-        order.updatedAt =
-
-            Date.now();
-
-
-
-        return true;
-
+        publishEvent("order:created", order);
 
     }
 
+    executeOrder(order);
 
-
-    /* ======================================================
-       CANCEL ORDER
-    ====================================================== */
-
-
-    cancel(id) {
-
-
-        const order =
-
-            this.get(
-
-                id
-
-            );
-
-
-
-        if (!order) {
-
-
-            return false;
-
-
-        }
-
-
-
-        if (
-
-            order.status === "FILLED"
-
-        ) {
-
-
-            return false;
-
-
-        }
-
-
-
-        order.status =
-
-            "CANCELLED";
-
-
-
-        order.updatedAt =
-
-            Date.now();
-
-
-
-        return true;
-
-
-    }
-
-
-
-    /* ======================================================
-       ACTIVE ORDERS
-    ====================================================== */
-
-
-    getActiveOrders() {
-
-
-        return Array.from(
-
-            this.orders.values()
-
-        )
-
-        .filter(
-
-            order =>
-
-                order.status === "PENDING"
-
-        );
-
-
-    }
-
-
-
-    /* ======================================================
-       ALL ORDERS
-    ====================================================== */
-
-
-    getAll() {
-
-
-        return Array.from(
-
-            this.orders.values()
-
-        );
-
-
-    }
-
-
-
-    /* ======================================================
-       SYMBOL ORDERS
-    ====================================================== */
-
-
-    getBySymbol(symbol) {
-
-
-        return Array.from(
-
-            this.orders.values()
-
-        )
-
-        .filter(
-
-            order =>
-
-                order.symbol === symbol
-
-        );
-
-
-    }
-
-
-
-    /* ======================================================
-       DELETE
-    ====================================================== */
-
-
-    remove(id) {
-
-
-        return this.orders.delete(
-
-            id
-
-        );
-
-
-    }
-
-
-
-    /* ======================================================
-       COUNT
-    ====================================================== */
-
-
-    count() {
-
-
-        return this.orders.size;
-
-
-    }
-
-
-
-    /* ======================================================
-       CLEAR
-    ====================================================== */
-
-
-    clear() {
-
-
-        this.orders.clear();
-
-
-    }
-
-
-
-    /* ======================================================
-       ID GENERATOR
-    ====================================================== */
-
-
-    generateId() {
-
-
-        this.sequence++;
-
-
-
-        return (
-
-            "ORDER_" +
-
-            Date.now()
-
-            +
-
-            "_"
-
-            +
-
-            this.sequence
-
-        );
-
-
-    }
-
+    return order;
 
 }
 
+/* ==========================================
+   EXECUTE ORDER
+========================================== */
+
+function executeOrder(order) {
+
+    const asset = getAsset(order.symbol);
+
+    if (!asset) {
+
+        order.status = ORDER_STATUS.REJECTED;
+
+        return;
+
+    }
+
+    const executionPrice = asset.price;
+
+    if (order.type === ORDER_TYPE.LIMIT) {
+
+        if (
+
+            order.side === ORDER_SIDE.BUY &&
+
+            executionPrice > order.limitPrice
+
+        ) {
+
+            order.status = ORDER_STATUS.PENDING;
+
+            return;
+
+        }
+
+        if (
+
+            order.side === ORDER_SIDE.SELL &&
+
+            executionPrice < order.limitPrice
+
+        ) {
+
+            order.status = ORDER_STATUS.PENDING;
+
+            return;
+
+        }
+
+    }
+
+    fillOrder(order, executionPrice);
+
+}
+
+/* ==========================================
+   FILL ORDER
+========================================== */
+
+function fillOrder(order, price) {
+
+    order.filled = order.quantity;
+
+    order.remaining = 0;
+
+    order.status = ORDER_STATUS.FILLED;
+
+    if (order.side === ORDER_SIDE.BUY) {
+
+        buyAsset(
+
+            order.symbol,
+
+            order.quantity,
+
+            price
+
+        );
+
+    }
+
+    if (order.side === ORDER_SIDE.SELL) {
+
+        sellAsset(
+
+            order.symbol,
+
+            order.quantity,
+
+            price
+
+        );
+
+    }
+
+    const trade = {
+
+        tradeId:
+
+            "TRD-" +
+
+            String(OrderManager.trades.length + 1).padStart(6, "0"),
+
+        orderId: order.id,
+
+        symbol: order.symbol,
+
+        side: order.side,
+
+        quantity: order.quantity,
+
+        executionPrice: price,
+
+        timestamp: Date.now()
+
+    };
+
+    OrderManager.trades.push(trade);
+
+    if (typeof publishEvent === "function") {
+
+        publishEvent("order:filled", order);
+
+        publishEvent("trade:created", trade);
+
+    }
+
+}
+
+/* ==========================================
+   CANCEL ORDER
+========================================== */
+
+function cancelOrder(orderId) {
+
+    const order = OrderManager.orders.find(
+
+        o => o.id === orderId
+
+    );
+
+    if (!order) return false;
+
+    if (order.status === ORDER_STATUS.FILLED)
+
+        return false;
+
+    order.status = ORDER_STATUS.CANCELLED;
+
+    publishEvent("order:cancelled", order);
+
+    return true;
+
+}
+
+/* ==========================================
+   OPEN ORDERS
+========================================== */
+
+function getOpenOrders() {
+
+    return OrderManager.orders.filter(order =>
+
+        order.status === ORDER_STATUS.NEW ||
+
+        order.status === ORDER_STATUS.PENDING ||
+
+        order.status === ORDER_STATUS.PARTIALLY_FILLED
+
+    );
+
+}
+
+/* ==========================================
+   FILLED ORDERS
+========================================== */
+
+function getFilledOrders() {
+
+    return OrderManager.orders.filter(order =>
+
+        order.status === ORDER_STATUS.FILLED
+
+    );
+
+}
+
+/* ==========================================
+   TRADE HISTORY
+========================================== */
+
+function getTrades() {
+
+    return OrderManager.trades;
+
+}
+
+/* ==========================================
+   EXPORTS
+========================================== */
 
 window.OrderManager = OrderManager;
+
+window.placeOrder = placeOrder;
+
+window.cancelOrder = cancelOrder;
+
+window.getOpenOrders = getOpenOrders;
+
+window.getFilledOrders = getFilledOrders;
+
+window.getTrades = getTrades;
+
+window.ORDER_SIDE = ORDER_SIDE;
+
+window.ORDER_TYPE = ORDER_TYPE;
+
+window.ORDER_STATUS = ORDER_STATUS;

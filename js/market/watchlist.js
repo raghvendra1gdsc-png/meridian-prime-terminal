@@ -10,7 +10,6 @@ let selectedSymbol = "AAPL";
 /* ==========================================
    RENDER WATCHLIST
 ========================================== */
-
 function renderWatchlist() {
 
     const container = document.getElementById("watchlist");
@@ -19,41 +18,28 @@ function renderWatchlist() {
 
     container.innerHTML = "";
 
-    const assets = getAllAssets();
-
-    assets.sort((a, b) => b.change - a.change);
+    const assets = window.marketDataService.getAllQuotes();
 
     assets.forEach(asset => {
+
+        const change = asset.change ?? 0;
 
         const row = document.createElement("div");
 
         row.className = "watchItem";
 
-        row.dataset.symbol = asset.symbol;
-
         row.innerHTML = `
-
             <div>
-
                 <div class="watchSymbol">${asset.symbol}</div>
-
-                <div class="watchPrice">$${asset.price.toFixed(2)}</div>
-
+                <div class="watchPrice">$${Number(asset.price).toFixed(2)}</div>
             </div>
 
-            <div class="${asset.change >= 0 ? "watchPositive" : "watchNegative"}">
-
-                ${asset.change >= 0 ? "+" : ""}${asset.change.toFixed(2)}%
-
+            <div class="${change >= 0 ? "watchPositive" : "watchNegative"}">
+                ${change >= 0 ? "+" : ""}${change.toFixed(2)}%
             </div>
-
         `;
 
-        row.onclick = () => {
-
-            selectSymbol(asset.symbol);
-
-        };
+        row.onclick = () => selectSymbol(asset.symbol);
 
         container.appendChild(row);
 
@@ -103,11 +89,24 @@ function filterWatchlist(keyword){
    MARKET SUBSCRIPTION
 ========================================== */
 
-subscribeMarket(()=>{
+if (typeof eventBus !== "undefined") {
 
-    renderWatchlist();
+    eventBus.on("market:update", () => {
 
-});
+        renderWatchlist();
+
+    });
+
+}
+else if (window.eventBus) {
+
+    window.eventBus.on("market:update", () => {
+
+        renderWatchlist();
+
+    });
+
+}
 
 /* ==========================================
    EXPORT

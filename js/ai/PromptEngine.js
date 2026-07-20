@@ -1,9 +1,4 @@
-/* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   AI :: Prompt Engine
-   Turns structured data from advisor modules into
-   human-readable, consistently formatted responses.
-========================================================== */
+
 
 "use strict";
 

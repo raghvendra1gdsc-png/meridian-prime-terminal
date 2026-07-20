@@ -1,9 +1,3 @@
-/* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   AI :: Risk Advisor
-   Computes and explains VaR, CVaR, drawdown, beta, Sharpe,
-   and overall risk exposure.
-========================================================== */
 
 "use strict";
 

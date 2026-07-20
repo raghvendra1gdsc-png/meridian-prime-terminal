@@ -1,88 +1,42 @@
-/* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   Historical Market Data Engine
-========================================================== */
-
 "use strict";
 
-const HistoryEngine = {
+class HistoryEngine {
 
-    candles:{},
-
-    maxHistory:5000
-
-};
-
-/* ==========================================
-   ADD CANDLE
-========================================== */
-
-function addCandle(symbol,candle){
-
-    if(!HistoryEngine.candles[symbol]){
-
-        HistoryEngine.candles[symbol]=[];
-
+    constructor() {
+        this.candles = {};
+        this.maxHistory = 5000;
     }
 
-    HistoryEngine.candles[symbol].push(candle);
+    async initialize() {
+        return true;
+    }
 
-    if(
+    addCandle(symbol, candle) {
 
-        HistoryEngine.candles[symbol].length>
+        if (!this.candles[symbol]) {
+            this.candles[symbol] = [];
+        }
 
-        HistoryEngine.maxHistory
+        this.candles[symbol].push(candle);
 
-    ){
+        if (this.candles[symbol].length > this.maxHistory) {
+            this.candles[symbol].shift();
+        }
+    }
 
-        HistoryEngine.candles[symbol].shift();
+    getHistory(symbol) {
+        return this.candles[symbol] || [];
+    }
 
+    latestCandle(symbol) {
+        const history = this.getHistory(symbol);
+        return history.length ? history[history.length - 1] : null;
+    }
+
+    clearHistory(symbol) {
+        this.candles[symbol] = [];
     }
 
 }
 
-/* ==========================================
-   GET HISTORY
-========================================== */
-
-function getHistory(symbol){
-
-    return HistoryEngine.candles[symbol]||[];
-
-}
-
-/* ==========================================
-   LATEST
-========================================== */
-
-function latestCandle(symbol){
-
-    const history=getHistory(symbol);
-
-    return history[history.length-1];
-
-}
-
-/* ==========================================
-   CLEAR
-========================================== */
-
-function clearHistory(symbol){
-
-    HistoryEngine.candles[symbol]=[];
-
-}
-
-/* ==========================================
-   EXPORT
-========================================== */
-
-window.HistoryEngine=HistoryEngine;
-
-window.addCandle=addCandle;
-
-window.getHistory=getHistory;
-
-window.latestCandle=latestCandle;
-
-window.clearHistory=clearHistory;
+window.HistoryEngine = HistoryEngine;

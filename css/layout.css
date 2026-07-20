@@ -284,30 +284,24 @@ body{
    BOTTOM CONSOLE
 ========================================== */
 
-#bottomConsole{
-
-    display:flex;
-
-    align-items:center;
-
-    padding:0 18px;
-
-    gap:15px;
-
+#bottomConsole {
+    display: flex;
+    flex-direction: column;
+    height: auto;
 }
 
-#consoleInput{
+.console-output {
+    max-height: 140px;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 4px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
 
-    flex:1;
-
-    border:none;
-
-    outline:none;
-
-    background:transparent;
-
-    height:30px;
-
+.console-output div {
+    padding: 1px 0;
+    color: #9fd3a8;
 }
 
 /* ==========================================

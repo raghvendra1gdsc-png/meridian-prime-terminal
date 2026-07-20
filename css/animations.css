@@ -27,6 +27,7 @@
 
 }
 
+
 /* ==========================================
    MARKET TICKER
 ========================================== */
@@ -92,7 +93,7 @@
 }
 
 /* ==========================================
-   WIDGET APPEAR
+   WIDGET APPEAR & PANEL INTERACTIONS
 ========================================== */
 
 @keyframes widgetFade {
@@ -120,6 +121,17 @@
     animation:widgetFade .45s ease;
 
 }
+
+/* Panel Flash Interaction */
+.panel-flash {
+    animation: panelFlash 0.6s ease;
+}
+
+@keyframes panelFlash {
+    0%   { box-shadow: 0 0 0 2px rgba(0,255,153,0.6); }
+    100% { box-shadow: 0 0 0 0 rgba(0,255,153,0); }
+}
+
 
 /* ==========================================
    FLASH WHEN PRICE CHANGES
@@ -170,8 +182,39 @@
 }
 
 /* ==========================================
-   TABLE ROW
+   TABLE ROW & ACTIVE SYMBOLS
 ========================================== */
+
+.symbol-active {
+    outline: 1px solid #00ff99;
+    background: rgba(0,255,153,0.08);
+}
+
+.panel-flash {
+    animation: panelFlash 0.7s ease;
+}
+
+@keyframes panelFlash {
+    0%   { box-shadow: 0 0 0 2px rgba(0,255,153,0.6); }
+    100% { box-shadow: 0 0 0 0 rgba(0,255,153,0); }
+} 
+
+
+.console-output {
+    max-height: 140px;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 4px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+} 
+
+
+
+
+
+
+
 
 #portfolioTable tbody tr{
 
@@ -187,6 +230,12 @@
 
     transform:translateX(4px);
 
+}
+
+/* Active Symbol State */
+.symbol-active {
+    outline: 1px solid #00ff99;
+    background: rgba(0,255,153,0.08);
 }
 
 /* ==========================================

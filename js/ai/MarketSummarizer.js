@@ -1,9 +1,4 @@
-/* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   AI :: Market Summarizer
-   Produces concise market summaries from price series
-   and indicator values.
-========================================================== */
+
 
 "use strict";
 
@@ -17,7 +12,7 @@ class MarketSummarizer {
 
     /* ==========================================
        CORE ANALYSIS
-       series: array of { close, volume, high, low } newest last
+
     ========================================== */
 
     summarize(symbol, series = [], indicators = {}) {

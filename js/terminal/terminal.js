@@ -94,68 +94,67 @@ class Terminal {
 
     execute(input = "") {
 
-        if (!this.running) {
+    if (!this.running) {
+        return;
+    }
 
-            return;
+    input = input.trim();
 
-        }
+    if (!input) {
+        return;
+    }
 
-        input = input.trim();
+    this.history.push(input);
 
-        if (!input) {
+    if (this.history.length > this.maxHistory) {
+        this.history.shift();
+    }
 
-            return;
+    this.log("> " + input);
 
-        }
+    const parts = input.split(/\s+/);
+    const command = parts.shift();
+    const args = parts;
 
-        this.history.push(input);
+    const entry = this.commands.get(command.toLowerCase());
 
-        if (this.history.length > this.maxHistory) {
-
-            this.history.shift();
-
-        }
-
-        this.log("> " + input);
-
-        const parts = input.split(/\s+/);
-
-        const command = parts.shift();
-
-        const args = parts;
-
-        const entry = this.commands.get(command);
-
-        if (!entry) {
-
-            this.error(`Unknown command: ${command}`);
-
-            return;
-
-        }
+    if (entry) {
 
         try {
 
             const result = entry.handler(args);
 
             if (result !== undefined) {
-
                 this.log(result);
-
             }
 
         }
-
         catch (e) {
 
             console.error(e);
-
             this.error(e.message);
 
         }
 
+        return;
+
     }
 
+    if (typeof window.executeCommand === "function") {
+
+        const result = window.executeCommand(input);
+
+        if (result) {
+            this.log(result);
+        }
+
+        return;
+
+    }
+
+    this.error(`Unknown command: ${command}`);
+
+}
 
     /* ======================================================
        OUTPUT

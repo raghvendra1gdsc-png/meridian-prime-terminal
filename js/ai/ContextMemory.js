@@ -1,9 +1,3 @@
-/* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   AI :: Context Memory
-   Tracks current symbol, timeframe, and recent interactions
-   so every AI module shares the same conversational context.
-========================================================== */
 
 "use strict";
 
@@ -135,7 +129,7 @@ class ContextMemory {
 
     /* ==========================================
        ARBITRARY FACTS (short-term memory slots)
-       e.g. lastRiskScore, lastStrategy, lastIntent
+
     ========================================== */
 
     remember(key, value) {

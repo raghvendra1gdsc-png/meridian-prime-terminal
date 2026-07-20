@@ -1,5 +1,5 @@
 /* ==========================================================
-   JPMC PORTFOLIO TRACKER
+ 
    P&L Dashboard
 
    Handles:

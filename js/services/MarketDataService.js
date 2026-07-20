@@ -91,6 +91,9 @@ class MarketDataService {
 
     processMessage(raw) {
 
+
+    console.log("processMessage()", raw)
+
         let message;
 
         try {
@@ -293,9 +296,9 @@ class MarketDataService {
    GLOBAL INSTANCE
 ========================================================== */
 
-const marketDataService =
 
-    new MarketDataService();
+
+    const marketDataService = new MarketDataService() ;
 
 window.MarketDataService =
 

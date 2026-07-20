@@ -1,9 +1,4 @@
-/* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   AI :: Command Interpreter
-   Parses free-text user commands into structured intents
-   that AIManager can route to the correct module.
-========================================================== */
+
 
 "use strict";
 
@@ -27,7 +22,7 @@ class CommandInterpreter {
 
     /* ==========================================
        INTENT TABLE
-       Each entry: { intent, pattern, extract }
+   
     ========================================== */
 
     buildIntentTable() {
@@ -143,7 +138,7 @@ class CommandInterpreter {
 
     /* ==========================================
        NUMERIC PARAM EXTRACTION
-       e.g. "risk 1%", "stop 5%", "150 shares"
+     
     ========================================== */
 
     extractNumbers(text) {

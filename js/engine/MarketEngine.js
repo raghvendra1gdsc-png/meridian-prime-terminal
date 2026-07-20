@@ -1,5 +1,5 @@
 /* ==========================================================
-   JPMC PORTFOLIO TRACKER
+
    Market Engine
 ========================================================== */
 
@@ -137,1005 +137,780 @@ class MarketEngine {
 
     }
 
-}
-/* ==========================================================
-   PROCESS TICK
-========================================================== */
+    /* ==========================================================
+       PROCESS TICK
+    ========================================================== */
 
-processTick(tick) ;{
+    processTick(tick) {
 
-    if (!tick || !tick.symbol) {
+        if (!tick || !tick.symbol) {
 
-        return;
-
-    }
-
-    if (!this.hasSymbol(tick.symbol)) {
-
-        this.registerSymbol(tick.symbol);
-
-    }
-
-    const symbol = this.symbols.get(tick.symbol);
-
-    symbol.lastPrice = tick.price;
-
-    symbol.updated = Date.now();
-
-    symbol.volume += tick.volume || 0;
-
-    if (symbol.open === null) {
-
-        symbol.open = tick.price;
-
-    }
-
-    symbol.close = tick.price;
-
-    if (
-
-        symbol.high === null ||
-
-        tick.price > symbol.high
-
-    ) {
-
-        symbol.high = tick.price;
-
-    }
-
-    if (
-
-        symbol.low === null ||
-
-        tick.price < symbol.low
-
-    ) {
-
-        symbol.low = tick.price;
-
-    }
-
-    if (!this.ticks.has(tick.symbol)) {
-
-        this.ticks.set(tick.symbol, []);
-
-    }
-
-    const history = this.ticks.get(tick.symbol);
-
-    history.push({
-
-        ...tick,
-
-        timestamp: tick.timestamp || Date.now()
-
-    });
-
-    if (history.length > 5000) {
-
-        history.shift();
-
-    }
-
-    this.totalTicks++;
-
-    this.updateStatistics(tick);
-
-    this.updateCandles(tick);
-
-    eventBus.emit(
-
-        "engine:tick",
-
-        tick
-
-    );
-
-}
-
-/* ==========================================================
-   UPDATE STATISTICS
-========================================================== */
-
-updateStatistics(tick) ;{
-
-    if (!this.statistics.has(tick.symbol)) {
-
-        this.statistics.set(tick.symbol, {
-
-            trades: 0,
-
-            totalVolume: 0,
-
-            lastTrade: null,
-
-            averagePrice: 0
-
-        });
-
-    }
-
-    const stats = this.statistics.get(tick.symbol);
-
-    stats.trades++;
-
-    stats.totalVolume += tick.volume || 0;
-
-    stats.lastTrade = tick.timestamp || Date.now();
-
-    const symbol = this.symbols.get(tick.symbol);
-
-    const history = this.ticks.get(tick.symbol);
-
-    if (history.length > 0) {
-
-        const total = history.reduce(
-
-            (sum, trade) => sum + trade.price,
-
-            0
-
-        );
-
-        stats.averagePrice =
-
-            total / history.length;
-
-    }
-
-}
-
-/* ==========================================================
-   TICK HISTORY
-========================================================== */
-
-getTicks(symbol); {
-
-    return this.ticks.get(symbol) || [];
-
-}
-
-/* ==========================================================
-   LATEST TICK
-========================================================== */
-
-getLastTick(symbol) ;{
-
-    const ticks = this.getTicks(symbol);
-
-    if (!ticks.length) {
-
-        return null;
-
-    }
-
-    return ticks[ticks.length - 1];
-
-}
-
-/* ==========================================================
-   CLEAR HISTORY
-========================================================== */
-
-clearTicks(symbol); {
-
-    if (symbol) {
-
-        this.ticks.delete(symbol);
-
-        return;
-
-    }
-
-    this.ticks.clear();
-
-}
-/* ==========================================================
-   UPDATE CANDLES
-========================================================== */
-
-updateCandles(tick) ;{
-
-    this.timeframes.forEach(timeframe => {
-
-        this.updateTimeframeCandle(
-
-            tick,
-
-            timeframe
-
-        );
-
-    });
-
-}
-
-/* ==========================================================
-   TIMEFRAME CANDLE
-========================================================== */
-
-updateTimeframeCandle(tick, timeframe) ;{
-
-    const key =
-
-        tick.symbol +
-
-        ":" +
-
-        timeframe;
-
-    if (!this.candles.has(key)) {
-
-        this.candles.set(key, []);
-
-    }
-
-    const candles =
-
-        this.candles.get(key);
-
-    const duration =
-
-        this.getTimeframeDuration(
-
-            timeframe
-
-        );
-
-    const now =
-
-        tick.timestamp ||
-
-        Date.now();
-
-    const bucket =
-
-        Math.floor(
-
-            now / duration
-
-        ) * duration;
-
-    let candle =
-
-        candles[candles.length - 1];
-
-    if (
-
-        !candle ||
-
-        candle.time !== bucket
-
-    ) {
-
-        candle = {
-
-            time: bucket,
-
-            open: tick.price,
-
-            high: tick.price,
-
-            low: tick.price,
-
-            close: tick.price,
-
-            volume: tick.volume || 0,
-
-            trades: 1
-
-        };
-
-        candles.push(candle);
-
-        if (candles.length > 5000) {
-
-            candles.shift();
+            return;
 
         }
 
-        return;
+        if (!this.hasSymbol(tick.symbol)) {
+
+            this.registerSymbol(tick.symbol);
+
+        }
+
+        const symbol = this.symbols.get(tick.symbol);
+
+        symbol.lastPrice = tick.price;
+
+        symbol.updated = Date.now();
+
+        symbol.volume += tick.volume || 0;
+
+        if (symbol.open === null) {
+
+            symbol.open = tick.price;
+
+        }
+
+        symbol.close = tick.price;
+
+        if (symbol.high === null || tick.price > symbol.high) {
+
+            symbol.high = tick.price;
+
+        }
+
+        if (symbol.low === null || tick.price < symbol.low) {
+
+            symbol.low = tick.price;
+
+        }
+
+        if (!this.ticks.has(tick.symbol)) {
+
+            this.ticks.set(tick.symbol, []);
+
+        }
+
+        const history = this.ticks.get(tick.symbol);
+
+        history.push({
+
+            ...tick,
+
+            timestamp: tick.timestamp || Date.now()
+
+        });
+
+        if (history.length > 5000) {
+
+            history.shift();
+
+        }
+
+        this.totalTicks++;
+
+        this.updateStatistics(tick);
+
+        this.updateCandles(tick);
+
+        eventBus.emit("engine:tick", tick);
 
     }
 
-    candle.high = Math.max(
+    /* ==========================================================
+       UPDATE STATISTICS
+    ========================================================== */
 
-        candle.high,
+    updateStatistics(tick) {
 
-        tick.price
+        if (!this.statistics.has(tick.symbol)) {
 
-    );
+            this.statistics.set(tick.symbol, {
 
-    candle.low = Math.min(
+                trades: 0,
 
-        candle.low,
+                totalVolume: 0,
 
-        tick.price
+                lastTrade: null,
 
-    );
+                averagePrice: 0
 
-    candle.close = tick.price;
+            });
 
-    candle.volume +=
+        }
 
-        tick.volume || 0;
+        const stats = this.statistics.get(tick.symbol);
 
-    candle.trades++;
+        stats.trades++;
 
-}
+        stats.totalVolume += tick.volume || 0;
 
-/* ==========================================================
-   TIMEFRAME
-========================================================== */
+        stats.lastTrade = tick.timestamp || Date.now();
 
-getTimeframeDuration(tf) ;{
+        const symbol = this.symbols.get(tick.symbol);
 
-    const map = {
+        const history = this.ticks.get(tick.symbol);
 
-        "1m": 60000,
+        if (history.length > 0) {
 
-        "5m": 300000,
+            const total = history.reduce(
 
-        "15m": 900000,
+                (sum, trade) => sum + trade.price,
 
-        "30m": 1800000,
+                0
 
-        "1h": 3600000,
+            );
 
-        "4h": 14400000,
+            stats.averagePrice = total / history.length;
 
-        "1d": 86400000
-
-    };
-
-    return map[tf] || 60000;
-
-}
-
-/* ==========================================================
-   GET CANDLES
-========================================================== */
-
-getCandles(
-
-    symbol,
-
-    timeframe = "1m"
-
-) ;{
-
-    return this.candles.get(
-
-        symbol + ":" + timeframe
-
-    ) || [];
-
-}
-
-/* ==========================================================
-   LATEST CANDLE
-========================================================== */
-
-getLatestCandle(
-
-    symbol,
-
-    timeframe = "1m"
-
-); {
-
-    const candles =
-
-        this.getCandles(
-
-            symbol,
-
-            timeframe
-
-        );
-
-    if (!candles.length) {
-
-        return null;
+        }
 
     }
 
-    return candles[candles.length - 1];
+    /* ==========================================================
+       TICK HISTORY
+    ========================================================== */
 
-}
-/* ==========================================================
-   VWAP
-========================================================== */
+    getTicks(symbol) {
 
-calculateVWAP(symbol); {
-
-    const ticks = this.getTicks(symbol);
-
-    if (!ticks.length) {
-
-        return null;
+        return this.ticks.get(symbol) || [];
 
     }
 
-    let volumePrice = 0;
+    /* ==========================================================
+       LATEST TICK
+    ========================================================== */
 
-    let totalVolume = 0;
+    getLastTick(symbol) {
 
-    ticks.forEach(tick => {
+        const ticks = this.getTicks(symbol);
 
-        const volume = tick.volume || 0;
+        if (!ticks.length) {
 
-        volumePrice += tick.price * volume;
+            return null;
 
-        totalVolume += volume;
+        }
 
-    });
-
-    return totalVolume === 0
-
-        ? null
-
-        : volumePrice / totalVolume;
-
-}
-
-/* ==========================================================
-   TWAP
-========================================================== */
-
-calculateTWAP(symbol) ;{
-
-    const ticks = this.getTicks(symbol);
-
-    if (!ticks.length) {
-
-        return null;
+        return ticks[ticks.length - 1];
 
     }
 
-    const total = ticks.reduce(
+    /* ==========================================================
+       CLEAR HISTORY
+    ========================================================== */
 
-        (sum, tick) =>
+    clearTicks(symbol) {
 
-            sum + tick.price,
+        if (symbol) {
 
-        0
+            this.ticks.delete(symbol);
 
-    );
+            return;
 
-    return total / ticks.length;
+        }
 
-}
-
-/* ==========================================================
-   SIMPLE MOVING AVERAGE
-========================================================== */
-
-calculateSMA(
-
-    symbol,
-
-    period = 20
-
-) ;{
-
-    const ticks = this.getTicks(symbol);
-
-    if (ticks.length < period) {
-
-        return null;
+        this.ticks.clear();
 
     }
 
-    const slice =
+    /* ==========================================================
+       UPDATE CANDLES
+    ========================================================== */
 
-        ticks.slice(-period);
+    updateCandles(tick) {
 
-    const total = slice.reduce(
+        this.timeframes.forEach(timeframe => {
 
-        (sum, tick) =>
-
-            sum + tick.price,
-
-        0
-
-    );
-
-    return total / period;
-
-}
-
-/* ==========================================================
-   EXPONENTIAL MOVING AVERAGE
-========================================================== */
-
-calculateEMA(
-
-    symbol,
-
-    period = 20
-
-) ;
-
-    const ticks = this.getTicks(symbol);
-
-    if (ticks.length < period) {
-
-        return null;
-
-    }
-
-    const multiplier =
-
-        2 / (period + 1);
-
-    let ema =
-
-        ticks[0].price;
-
-    ticks.forEach(tick => {
-
-        ema =
-
-            (
-
-                tick.price -
-
-                ema
-
-            ) *
-
-            multiplier +
-
-            ema;
-
-    });
-
-    return ema;
-
-
-
-/* ==========================================================
-   ANALYTICS
-========================================================== */
-
-getAnalytics(symbol); {
-
-    return {
-
-        price:
-
-            this.getSymbol(symbol)
-
-                ?.lastPrice ?? null,
-
-        vwap:
-
-            this.calculateVWAP(symbol),
-
-        twap:
-
-            this.calculateTWAP(symbol),
-
-        sma20:
-
-            this.calculateSMA(
-
-                symbol,
-
-                20
-
-            ),
-
-        ema20:
-
-            this.calculateEMA(
-
-                symbol,
-
-                20
-
-            ),
-
-        volume:
-
-            this.getSymbol(symbol)
-
-                ?.volume ?? 0
-
-    };
-
-}
-/* ==========================================================
-   ORDER BOOK
-========================================================== */
-
-updateOrderBook(symbol, book) ;{
-
-    if (!symbol || !book) {
-
-        return;
-
-    }
-
-    this.orderBooks.set(symbol, {
-
-        bids: book.bids || [],
-
-        asks: book.asks || [],
-
-        timestamp: Date.now()
-
-    });
-
-}
-
-/* ==========================================================
-   GET ORDER BOOK
-========================================================== */
-
-getOrderBook(symbol); {
-
-    return this.orderBooks.get(symbol) || {
-
-        bids: [],
-
-        asks: []
-
-    };
-
-}
-
-/* ==========================================================
-   BEST BID
-========================================================== */
-
-getBestBid(symbol) ;
-
-    const book = this.getOrderBook(symbol);
-
-    if (!book.bids.length) {
-
-        return null;
-
-    }
-
-    return book.bids[0];
-
-
-
-/* ==========================================================
-   BEST ASK
-========================================================== */
-
-getBestAsk(symbol); {
-
-    const book = this.getOrderBook(symbol);
-
-    if (!book.asks.length) {
-
-        return null;
-
-    }
-
-    return book.asks[0];
-
-}
-
-/* ==========================================================
-   BID ASK SPREAD
-========================================================== */
-
-getSpread(symbol); {
-
-    const bid = this.getBestBid(symbol);
-
-    const ask = this.getBestAsk(symbol);
-
-    if (!bid || !ask) {
-
-        return null;
-
-    }
-
-    return ask.price - bid.price;
-
-}
-
-/* ==========================================================
-   MID PRICE
-========================================================== */
-
-getMidPrice(symbol) ;
-
-    const bid = this.getBestBid(symbol);
-
-    const ask = this.getBestAsk(symbol);
-
-    if (!bid || !ask) {
-
-        return null;
-
-    }
-
-    return (bid.price + ask.price) / 2;
-
-
-
-/* ==========================================================
-   TOTAL BID VOLUME
-========================================================== */
-
-getBidVolume(symbol); {
-
-    const book = this.getOrderBook(symbol);
-
-    return book.bids.reduce(
-
-        (sum, level) =>
-
-            sum + (level.volume || 0),
-
-        0
-
-    );
-
-}
-
-/* ==========================================================
-   TOTAL ASK VOLUME
-========================================================== */
-
-getAskVolume(symbol); {
-
-    const book = this.getOrderBook(symbol);
-
-    return book.asks.reduce(
-
-        (sum, level) =>
-
-            sum + (level.volume || 0),
-
-        0
-
-    );
-
-}
-
-/* ==========================================================
-   ORDER BOOK IMBALANCE
-========================================================== */
-
-getOrderBookImbalance(symbol); {
-
-    const bidVolume =
-
-        this.getBidVolume(symbol);
-
-    const askVolume =
-
-        this.getAskVolume(symbol);
-
-    const total =
-
-        bidVolume + askVolume;
-
-    if (total === 0) {
-
-        return 0;
-
-    }
-
-    return (
-
-        bidVolume - askVolume
-
-    ) / total;
-
-}
-
-/* ==========================================================
-   MARKET DEPTH
-========================================================== */
-
-getMarketDepth(symbol) ;{
-
-    const book = this.getOrderBook(symbol);
-
-    return {
-
-        bidLevels: book.bids.length,
-
-        askLevels: book.asks.length,
-
-        totalBidVolume:
-
-            this.getBidVolume(symbol),
-
-        totalAskVolume:
-
-            this.getAskVolume(symbol),
-
-        imbalance:
-
-            this.getOrderBookImbalance(symbol)
-
-    };
-
-}
-/* ==========================================================
-   MARKET SESSION
-========================================================== */
-
-updateSession(symbol, tick) ;{
-
-    const session = this.getSessionState(symbol);
-
-    session.close = tick.price;
-
-    session.volume += tick.volume || 0;
-
-    session.lastTrade = tick.timestamp || Date.now();
-
-    if (session.open === null) {
-
-        session.open = tick.price;
-
-    }
-
-    session.high =
-
-        session.high === null
-
-            ? tick.price
-
-            : Math.max(session.high, tick.price);
-
-    session.low =
-
-        session.low === null
-
-            ? tick.price
-
-            : Math.min(session.low, tick.price);
-
-}
-
-/* ==========================================================
-   SESSION STATE
-========================================================== */
-
-getSessionState(symbol) ;{
-
-    if (!this.sessionState) {
-
-        this.sessionState = new Map();
-
-    }
-
-    if (!this.sessionState.has(symbol)) {
-
-        this.sessionState.set(symbol, {
-
-            open: null,
-
-            high: null,
-
-            low: null,
-
-            close: null,
-
-            volume: 0,
-
-            lastTrade: null
+            this.updateTimeframeCandle(tick, timeframe);
 
         });
 
     }
 
-    return this.sessionState.get(symbol);
+    /* ==========================================================
+       TIMEFRAME CANDLE
+    ========================================================== */
 
-}
+    updateTimeframeCandle(tick, timeframe) {
 
-/* ==========================================================
-   DAILY CHANGE
-========================================================== */
+        const key = tick.symbol + ":" + timeframe;
 
-getDailyChange(symbol) ;{
+        if (!this.candles.has(key)) {
 
-    const session = this.getSessionState(symbol);
+            this.candles.set(key, []);
 
-    if (
+        }
 
-        session.open === null ||
+        const candles = this.candles.get(key);
 
-        session.close === null
+        const duration = this.getTimeframeDuration(timeframe);
 
-    ) {
+        const now = tick.timestamp || Date.now();
 
-        return null;
+        const bucket = Math.floor(now / duration) * duration;
 
-    }
+        let candle = candles[candles.length - 1];
 
-    return session.close - session.open;
+        if (!candle || candle.time !== bucket) {
 
-}
+            candle = {
 
-/* ==========================================================
-   DAILY CHANGE %
-========================================================== */
+                time: bucket,
 
-getDailyChangePercent(symbol); {
+                open: tick.price,
 
-    const session = this.getSessionState(symbol);
+                high: tick.price,
 
-    if (
+                low: tick.price,
 
-        session.open === null ||
+                close: tick.price,
 
-        session.open === 0
+                volume: tick.volume || 0,
 
-    ) {
+                trades: 1
 
-        return null;
+            };
 
-    }
+            candles.push(candle);
 
-    return (
+            if (candles.length > 5000) {
 
-        (
+                candles.shift();
 
-            session.close -
+            }
 
-            session.open
+            return;
 
-        ) /
+        }
 
-        session.open
+        candle.high = Math.max(candle.high, tick.price);
 
-    ) * 100;
+        candle.low = Math.min(candle.low, tick.price);
 
-}
+        candle.close = tick.price;
 
-/* ==========================================================
-   RESET SESSION
-========================================================== */
+        candle.volume += tick.volume || 0;
 
-resetSession(symbol); {
-
-    if (!this.sessionState) {
-
-        return;
+        candle.trades++;
 
     }
 
-    this.sessionState.delete(symbol);
+    /* ==========================================================
+       TIMEFRAME
+    ========================================================== */
 
-}
+    getTimeframeDuration(tf) {
 
-/* ==========================================================
-   SESSION SUMMARY
-========================================================== */
+        const map = {
 
-getSessionSummary(symbol) ;{
+            "1m": 60000,
 
-    const session =
+            "5m": 300000,
 
-        this.getSessionState(symbol);
+            "15m": 900000,
+
+            "30m": 1800000,
+
+            "1h": 3600000,
+
+            "4h": 14400000,
+
+            "1d": 86400000
+
+        };
+
+        return map[tf] || 60000;
+
+    }
+
+    /* ==========================================================
+       GET CANDLES
+    ========================================================== */
+
+    getCandles(symbol, timeframe = "1m") {
+
+        return this.candles.get(symbol + ":" + timeframe) || [];
+
+    }
+
+    /* ==========================================================
+       LATEST CANDLE
+    ========================================================== */
+
+    getLatestCandle(symbol, timeframe = "1m") {
+
+        const candles = this.getCandles(symbol, timeframe);
+
+        if (!candles.length) {
+
+            return null;
+
+        }
+
+        return candles[candles.length - 1];
+
+    }
+
+    /* ==========================================================
+       VWAP
+    ========================================================== */
+
+    calculateVWAP(symbol) {
+
+        const ticks = this.getTicks(symbol);
+
+        if (!ticks.length) {
+
+            return null;
+
+        }
+
+        let volumePrice = 0;
+
+        let totalVolume = 0;
+
+        ticks.forEach(tick => {
+
+            const volume = tick.volume || 0;
+
+            volumePrice += tick.price * volume;
+
+            totalVolume += volume;
+
+        });
+
+        return totalVolume === 0 ? null : volumePrice / totalVolume;
+
+    }
+
+    /* ==========================================================
+       TWAP
+    ========================================================== */
+
+    calculateTWAP(symbol) {
+
+        const ticks = this.getTicks(symbol);
+
+        if (!ticks.length) {
+
+            return null;
+
+        }
+
+        const total = ticks.reduce((sum, tick) => sum + tick.price, 0);
+
+        return total / ticks.length;
+
+    }
+
+    /* ==========================================================
+       SIMPLE MOVING AVERAGE
+    ========================================================== */
+
+    calculateSMA(symbol, period = 20) {
+
+        const ticks = this.getTicks(symbol);
+
+        if (ticks.length < period) {
+
+            return null;
+
+        }
+
+        const slice = ticks.slice(-period);
+
+        const total = slice.reduce((sum, tick) => sum + tick.price, 0);
+
+        return total / period;
+
+    }
+
+    /* ==========================================================
+       EXPONENTIAL MOVING AVERAGE
+    ========================================================== */
+
+    calculateEMA(symbol, period = 20) {
+
+        const ticks = this.getTicks(symbol);
+
+        if (ticks.length < period) {
+
+            return null;
+
+        }
+
+        const multiplier = 2 / (period + 1);
+
+        let ema = ticks[0].price;
+
+        ticks.forEach(tick => {
+
+            ema = (tick.price - ema) * multiplier + ema;
+
+        });
+
+        return ema;
+
+    }
+
+    /* ==========================================================
+       ANALYTICS
+    ========================================================== */
+
+    getAnalytics(symbol) {
+
+        return {
+
+            price: this.getSymbol(symbol)?.lastPrice ?? null,
+
+            vwap: this.calculateVWAP(symbol),
+
+            twap: this.calculateTWAP(symbol),
+
+            sma20: this.calculateSMA(symbol, 20),
+
+            ema20: this.calculateEMA(symbol, 20),
+
+            volume: this.getSymbol(symbol)?.volume ?? 0
+
+        };
+
+    }
+
+    /* ==========================================================
+       ORDER BOOK
+    ========================================================== */
+
+    updateOrderBook(symbol, book) {
+
+        if (!symbol || !book) {
+
+            return;
+
+        }
+
+        this.orderBooks.set(symbol, {
+
+            bids: book.bids || [],
+
+            asks: book.asks || [],
+
+            timestamp: Date.now()
+
+        });
+
+    }
+
+    /* ==========================================================
+       GET ORDER BOOK
+    ========================================================== */
+
+    getOrderBook(symbol) {
+
+        return this.orderBooks.get(symbol) || {
+
+            bids: [],
+
+            asks: []
+
+        };
+
+    }
+
+    /* ==========================================================
+       BEST BID
+    ========================================================== */
+
+    getBestBid(symbol) {
+
+        const book = this.getOrderBook(symbol);
+
+        if (!book.bids.length) {
+
+            return null;
+
+        }
+
+        return book.bids[0];
+
+    }
+
+    /* ==========================================================
+       BEST ASK
+    ========================================================== */
+
+    getBestAsk(symbol) {
+
+        const book = this.getOrderBook(symbol);
+
+        if (!book.asks.length) {
+
+            return null;
+
+        }
+
+        return book.asks[0];
+
+    }
+
+    /* ==========================================================
+       BID ASK SPREAD
+    ========================================================== */
+
+    getSpread(symbol) {
+
+    
+    const price = this.lastPrices[symbol];
+
+    if (price == null) return null;
+
+    const spreadPct = 0.0004 + Math.random() * 0.0003;
+    const halfSpread = price * spreadPct / 2;
 
     return {
-
-        ...session,
-
-        change:
-
-            this.getDailyChange(symbol),
-
-        changePercent:
-
-            this.getDailyChangePercent(symbol)
-
+        bid: price - halfSpread,
+        ask: price + halfSpread
     };
+}
+
+    /* ==========================================================
+       MID PRICE
+    ========================================================== */
+
+    getMidPrice(symbol) {
+
+        const bid = this.getBestBid(symbol);
+
+        const ask = this.getBestAsk(symbol);
+
+        if (!bid || !ask) {
+
+            return null;
+
+        }
+
+        return (bid.price + ask.price) / 2;
+
+    }
+
+    /* ==========================================================
+       TOTAL BID VOLUME
+    ========================================================== */
+
+    getBidVolume(symbol) {
+
+        const book = this.getOrderBook(symbol);
+
+        return book.bids.reduce((sum, level) => sum + (level.volume || 0), 0);
+
+    }
+
+    /* ==========================================================
+       TOTAL ASK VOLUME
+    ========================================================== */
+
+    getAskVolume(symbol) {
+
+        const book = this.getOrderBook(symbol);
+
+        return book.asks.reduce((sum, level) => sum + (level.volume || 0), 0);
+
+    }
+
+    /* ==========================================================
+       ORDER BOOK IMBALANCE
+    ========================================================== */
+
+    getOrderBookImbalance(symbol) {
+
+        const bidVolume = this.getBidVolume(symbol);
+
+        const askVolume = this.getAskVolume(symbol);
+
+        const total = bidVolume + askVolume;
+
+        if (total === 0) {
+
+            return 0;
+
+        }
+
+        return (bidVolume - askVolume) / total;
+
+    }
+
+    /* ==========================================================
+       MARKET DEPTH
+    ========================================================== */
+
+    getMarketDepth(symbol) {
+
+        const book = this.getOrderBook(symbol);
+
+        return {
+
+            bidLevels: book.bids.length,
+
+            askLevels: book.asks.length,
+
+            totalBidVolume: this.getBidVolume(symbol),
+
+            totalAskVolume: this.getAskVolume(symbol),
+
+            imbalance: this.getOrderBookImbalance(symbol)
+
+        };
+
+    }
+
+    /* ==========================================================
+       MARKET SESSION
+    ========================================================== */
+
+    updateSession(symbol, tick) {
+
+        const session = this.getSessionState(symbol);
+
+        session.close = tick.price;
+
+        session.volume += tick.volume || 0;
+
+        session.lastTrade = tick.timestamp || Date.now();
+
+        if (session.open === null) {
+
+            session.open = tick.price;
+
+        }
+
+        session.high =
+
+            session.high === null
+
+                ? tick.price
+
+                : Math.max(session.high, tick.price);
+
+        session.low =
+
+            session.low === null
+
+                ? tick.price
+
+                : Math.min(session.low, tick.price);
+
+    }
+
+    /* ==========================================================
+       SESSION STATE
+    ========================================================== */
+
+    getSessionState(symbol) {
+
+        if (!this.sessionState) {
+
+            this.sessionState = new Map();
+
+        }
+
+        if (!this.sessionState.has(symbol)) {
+
+            this.sessionState.set(symbol, {
+
+                open: null,
+
+                high: null,
+
+                low: null,
+
+                close: null,
+
+                volume: 0,
+
+                lastTrade: null
+
+            });
+
+        }
+
+        return this.sessionState.get(symbol);
+
+    }
+
+    /* ==========================================================
+       DAILY CHANGE
+    ========================================================== */
+
+    getDailyChange(symbol) {
+
+        const session = this.getSessionState(symbol);
+
+        if (session.open === null || session.close === null) {
+
+            return null;
+
+        }
+
+        return session.close - session.open;
+
+    }
+
+    /* ==========================================================
+       DAILY CHANGE %
+    ========================================================== */
+
+    getDailyChangePercent(symbol) {
+
+        const session = this.getSessionState(symbol);
+
+        if (session.open === null || session.open === 0) {
+
+            return null;
+
+        }
+
+        return ((session.close - session.open) / session.open) * 100;
+
+    }
+
+    /* ==========================================================
+       RESET SESSION
+    ========================================================== */
+
+    resetSession(symbol) {
+
+        if (!this.sessionState) {
+
+            return;
+
+        }
+
+        this.sessionState.delete(symbol);
+
+    }
+
+    /* ==========================================================
+       SESSION SUMMARY
+    ========================================================== */
+
+    getSessionSummary(symbol) {
+
+        const session = this.getSessionState(symbol);
+
+        return {
+
+            ...session,
+
+            change: this.getDailyChange(symbol),
+
+            changePercent: this.getDailyChangePercent(symbol)
+
+        };
+
+    }
 
 }
+
+/* ==========================================================
+   EXPORTS
+========================================================== */
+
+window.MarketEngine = MarketEngine;

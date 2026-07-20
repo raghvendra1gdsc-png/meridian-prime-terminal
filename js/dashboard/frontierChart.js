@@ -1,5 +1,5 @@
 /* ==========================================================
-   JPMC PORTFOLIO TRACKER
+  
    Efficient Frontier Chart
 
    Handles:

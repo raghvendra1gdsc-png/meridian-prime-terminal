@@ -39,9 +39,10 @@ function initializeRiskEngine() {
    CALCULATE ALL RISK METRICS
 ========================================== */
 
-function calculateRisk() {
+function calculateRisk(portfolio) {
 
-    const portfolio = portfolioSummary();
+    portfolio = portfolio ||
+        (typeof portfolioSummary === "function" ? portfolioSummary() : {});
 
     const metrics = {
 
@@ -112,7 +113,56 @@ function calculateRisk() {
     return metrics;
 
 }
+function safeCalc(fn) {
 
+    if (typeof fn !== "function") return null;
+
+    try {
+        return fn();
+    }
+    catch (error) {
+        console.warn("[RiskEngine] metric calculation failed:", fn.name || "anonymous", error);
+        return null;
+    }
+
+}
+
+function calculateRisk(portfolio) {
+
+    portfolio = portfolio ||
+        (typeof portfolioSummary === "function" ? portfolioSummary() : {});
+
+    const metrics = {
+
+        timestamp: Date.now(),
+
+        portfolioValue: portfolio.totalValue,
+        invested: portfolio.invested,
+        cash: portfolio.cash,
+        unrealizedPnL: portfolio.unrealizedPnL,
+        diversification: portfolio.diversification,
+
+        volatility: safeCalc(calculateVolatility),
+        sharpe: safeCalc(calculateSharpeRatio),
+        sortino: safeCalc(calculateSortinoRatio),
+        beta: safeCalc(calculateBeta),
+        alpha: safeCalc(calculateAlpha),
+        maxDrawdown: safeCalc(calculateMaxDrawdown),
+        valueAtRisk: safeCalc(calculateVaR),
+        conditionalVaR: safeCalc(calculateCVaR)
+
+    };
+
+    RiskEngine.metrics = metrics;
+    RiskEngine.lastCalculation = Date.now();
+
+    if (typeof publishEvent === "function") {
+        publishEvent("risk:update", metrics);
+    }
+
+    return metrics;
+
+}
 /* ==========================================
    GET LAST RESULT
 ========================================== */
@@ -125,23 +175,34 @@ function getRiskMetrics() {
 
 /* ==========================================
    RECALCULATE WHEN PORTFOLIO CHANGES
+   (kept as a fallback in case something
+   outside app.js's pipeline needs it)
 ========================================== */
 
-if (typeof subscribeEvent === "function") {
+if (typeof window !== "undefined") {
 
-    subscribeEvent("portfolio:update", () => {
+    window.addEventListener("DOMContentLoaded", () => {
 
-        calculateRisk();
+        if (window.eventBus && typeof window.eventBus.on === "function") {
 
-    });
+            window.eventBus.on("portfolio:updated", portfolio => {
 
-    subscribeEvent("market:update", () => {
+                calculateRisk(portfolio);
 
-        calculateRisk();
+            });
+
+        }
 
     });
 
 }
+
+/* ==========================================
+   BRIDGE FOR app.js
+   app.js calls riskEngine.calculate(portfolio)
+========================================== */
+
+RiskEngine.calculate = calculateRisk;
 
 /* ==========================================
    EXPORTS

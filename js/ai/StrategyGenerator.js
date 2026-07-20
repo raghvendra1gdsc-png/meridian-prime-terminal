@@ -1,9 +1,4 @@
-/* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   AI :: Strategy Generator
-   Suggests or builds simple rule-based trading strategies
-   from a set of available indicators and a risk profile.
-========================================================== */
+
 
 "use strict";
 

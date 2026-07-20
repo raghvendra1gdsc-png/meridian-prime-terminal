@@ -1,345 +1,216 @@
-/* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   AI :: Copilot
-   The chat interface users interact with. Extends Panel so
-   it gets standard chrome (header, drag, resize, collapse)
-   for free, and wires its body to an AIManager instance.
-========================================================== */
+
 
 "use strict";
 
-class Copilot extends Panel {
+class Copilot {
 
     constructor(options = {}) {
 
-        super({
+        this.eventBus = options.eventBus || null;
 
-            id: options.id || "ai-copilot",
+        this.ai = options.ai || null;
 
-            title: options.title || "AI Copilot",
+        this.container =
+            options.container ||
+            document.getElementById("aiPanel");
 
-            icon: options.icon || "✦",
+        this.lastMarket = null;
+        this.lastPortfolio = null;
+        this.lastRisk = null;
 
-            width: options.width || 380,
+        this.messages = [];
 
-            height: options.height || 520,
+        if (this.container) {
+            this.mount();
+        }
 
-            minWidth: 300,
-
-            minHeight: 360,
-
-            ...options
-
-        });
-
-        this.manager = options.manager || new AIManager(options.managerOptions);
-
-        this.suggestions = options.suggestions || [
-
-            "analyze AAPL",
-
-            "portfolio summary",
-
-            "risk of TSLA",
-
-            "explain RSI",
-
-            "help"
-
-        ];
-
-        this.initializeCopilot();
+        this.registerEvents();
 
     }
 
-    /* ==========================================
-       INITIALIZE
-    ========================================== */
+    /* ======================================================
+       MOUNT
+    ====================================================== */
 
-    initializeCopilot() {
+    mount() {
 
-        this.root.classList.add("jp-copilot");
+        this.container.innerHTML = "";
 
-        this.buildChatUI();
+        this.header = document.createElement("div");
+        this.header.className = "copilot-header";
+        this.header.textContent = "AI COPILOT";
 
-        this.renderWelcome();
+        this.feed = document.createElement("div");
+        this.feed.className = "copilot-feed";
 
-    }
+        this.container.appendChild(this.header);
+        this.container.appendChild(this.feed);
 
-    /* ==========================================
-       BUILD CHAT DOM
-    ========================================== */
-
-    buildChatUI() {
-
-        this.messageList = document.createElement("div");
-
-        this.messageList.className = "jp-copilot-messages";
-
-        this.suggestionBar = document.createElement("div");
-
-        this.suggestionBar.className = "jp-copilot-suggestions";
-
-        this.renderSuggestions();
-
-        this.inputForm = document.createElement("div");
-
-        this.inputForm.className = "jp-copilot-input-row";
-
-        this.inputField = document.createElement("input");
-
-        this.inputField.type = "text";
-
-        this.inputField.className = "jp-copilot-input";
-
-        this.inputField.placeholder = "Ask about a symbol, risk, strategy...";
-
-        this.sendButton = document.createElement("button");
-
-        this.sendButton.type = "button";
-
-        this.sendButton.className = "jp-copilot-send";
-
-        this.sendButton.textContent = "Send";
-
-        this.inputForm.appendChild(this.inputField);
-
-        this.inputForm.appendChild(this.sendButton);
-
-        this.setContent(this.messageList);
-
-        this.body.appendChild(this.suggestionBar);
-
-        this.setFooter(this.inputForm);
-
-        this.attachChatEvents();
+        this.say("Copilot online. Watching market, portfolio, and risk feeds.");
 
     }
 
-    /* ==========================================
+    /* ======================================================
        EVENTS
-    ========================================== */
+    ====================================================== */
 
-    attachChatEvents() {
+    registerEvents() {
 
-        this.sendButton.addEventListener("click", () => {
+        if (!this.eventBus || !this.eventBus.on) return;
 
-            this.submitInput();
+        this.eventBus.on("market:update", data => {
+            this.lastMarket = data;
+        });
+
+        this.eventBus.on("portfolio:updated", portfolio => {
+
+            this.lastPortfolio = portfolio;
+
+            this.say(this.summarizePortfolio(portfolio));
 
         });
 
-        this.inputField.addEventListener("keydown", event => {
+        this.eventBus.on("risk:updated", risk => {
 
-            if (event.key === "Enter") {
+            this.lastRisk = risk;
 
-                this.submitInput();
+            this.say(this.summarizeRisk(risk));
 
-            }
+        });
+
+        this.eventBus.on("strategy:signals", signals => {
+
+            const list = Array.isArray(signals) ? signals : [signals];
+
+            if (!list.length || !list[0]) return;
+
+            this.say(`Signal detected: ${list.length} strategy signal(s) fired.`);
+
+        });
+
+        this.eventBus.on("order:filled", order => {
+
+            this.say(
+                `Order filled: ${order.side} ${order.quantity} ${order.symbol} @ ${order.filledPrice ?? order.limitPrice ?? "market"}.`
+            );
 
         });
 
     }
 
-    submitInput() {
+    /* ======================================================
+       SUMMARIES
+    ====================================================== */
 
-        const text = this.inputField.value.trim();
+    summarizePortfolio(portfolio) {
 
-        if (!text) return;
+        if (!portfolio) return "Portfolio update received.";
 
-        this.inputField.value = "";
+        const value =
+            portfolio.totalValue ??
+            portfolio.value ??
+            null;
 
-        this.ask(text);
+        const pnl =
+            portfolio.unrealizedPnL ??
+            portfolio.pnl ??
+            null;
+
+        let text = "Portfolio updated.";
+
+        if (value !== null) {
+            text += ` Value: $${Number(value).toLocaleString()}.`;
+        }
+
+        if (pnl !== null) {
+            const sign = pnl >= 0 ? "+" : "";
+            text += ` Unrealized P/L: ${sign}${Number(pnl).toFixed(2)}.`;
+        }
+
+        return text;
 
     }
 
-    /* ==========================================
-       SUGGESTIONS
-    ========================================== */
+    summarizeRisk(risk) {
 
-    renderSuggestions() {
+        if (!risk) return "Risk metrics updated.";
 
-        this.suggestionBar.innerHTML = "";
+        const parts = [];
 
-        this.suggestions.forEach(text => {
+        if (risk.volatility != null) parts.push(`Vol ${(risk.volatility * 100).toFixed(2)}%`);
+        if (risk.sharpe != null) parts.push(`Sharpe ${risk.sharpe.toFixed(2)}`);
+        if (risk.valueAtRisk != null) parts.push(`VaR ${risk.valueAtRisk}`);
+        if (risk.maxDrawdown != null) parts.push(`MaxDD ${(risk.maxDrawdown * 100).toFixed(2)}%`);
 
-            const chip = document.createElement("button");
+        return parts.length
+            ? `Risk snapshot — ${parts.join(", ")}.`
+            : "Risk metrics updated.";
 
-            chip.type = "button";
+    }
 
-            chip.className = "jp-copilot-chip";
+    /* ======================================================
+       MESSAGE FEED
+    ====================================================== */
 
-            chip.textContent = text;
+    say(text) {
 
-            chip.addEventListener("click", () => {
+        const entry = {
+            text,
+            timestamp: Date.now()
+        };
 
-                this.ask(text);
+        this.messages.push(entry);
 
+        if (!this.feed) return;
+
+        const line = document.createElement("div");
+        line.className = "copilot-message";
+
+        const time = document.createElement("span");
+        time.className = "copilot-time";
+        time.textContent = new Date(entry.timestamp).toLocaleTimeString();
+
+        const body = document.createElement("span");
+        body.className = "copilot-text";
+        body.textContent = " " + text;
+
+        line.appendChild(time);
+        line.appendChild(body);
+
+        this.feed.appendChild(line);
+
+        this.feed.scrollTop = this.feed.scrollHeight;
+
+    }
+
+    /* ======================================================
+       ASK (manual query support)
+    ====================================================== */
+
+    ask(prompt) {
+
+        this.say(`> ${prompt}`);
+
+        if (this.ai && typeof this.ai.ask === "function") {
+
+            const response = this.ai.ask(prompt, {
+                market: this.lastMarket,
+                portfolio: this.lastPortfolio,
+                risk: this.lastRisk
             });
 
-            this.suggestionBar.appendChild(chip);
+            this.say(response);
 
-        });
-
-    }
-
-    setSuggestions(suggestions) {
-
-        this.suggestions = suggestions;
-
-        this.renderSuggestions();
-
-    }
-
-    /* ==========================================
-       WELCOME MESSAGE
-    ========================================== */
-
-    renderWelcome() {
-
-        this.appendMessage(
-
-            "assistant",
-
-            "Hi, I'm your portfolio AI copilot. Ask me to analyze a symbol, " +
-
-            "review risk, build a strategy, or type \"help\" for a full list."
-
-        );
-
-    }
-
-    /* ==========================================
-       ASK — main entry point
-    ========================================== */
-
-    ask(text) {
-
-        this.appendMessage("user", text);
-
-        this.showThinking();
-
-        window.setTimeout(() => {
-
-            let result;
-
-            try {
-
-                result = this.manager.handle(text);
-
-            } catch (error) {
-
-                console.error("Copilot: AIManager.handle failed.", error);
-
-                result = { text: "Sorry, I hit an error processing that." };
-
-            }
-
-            this.hideThinking();
-
-            this.appendMessage("assistant", result.text);
-
-            this.emit("answered", { input: text, result });
-
-        }, 120);
-
-    }
-
-    /* ==========================================
-       MESSAGE RENDERING
-    ========================================== */
-
-    appendMessage(role, text) {
-
-        const bubble = document.createElement("div");
-
-        bubble.className = `jp-copilot-message jp-copilot-${role}`;
-
-        const content = document.createElement("div");
-
-        content.className = "jp-copilot-message-text";
-
-        content.textContent = text;
-
-        bubble.appendChild(content);
-
-        this.messageList.appendChild(bubble);
-
-        this.scrollToBottom();
-
-        return bubble;
-
-    }
-
-    showThinking() {
-
-        this.thinkingBubble =
-
-            this.appendMessage("assistant", "Thinking...");
-
-        this.thinkingBubble.classList.add("jp-copilot-thinking");
-
-    }
-
-    hideThinking() {
-
-        if (this.thinkingBubble) {
-
-            this.thinkingBubble.remove();
-
-            this.thinkingBubble = null;
+            return response;
 
         }
 
-    }
+        this.say("AI engine unavailable.");
 
-    scrollToBottom() {
-
-        this.messageList.scrollTop = this.messageList.scrollHeight;
-
-    }
-
-    /* ==========================================
-       CLEAR CHAT
-    ========================================== */
-
-    clearChat() {
-
-        this.messageList.innerHTML = "";
-
-        this.manager.context.clearHistory();
-
-        this.renderWelcome();
-
-    }
-
-    /* ==========================================
-       EXTERNAL SYMBOL SYNC
-       Call this when the user selects a symbol elsewhere
-       in the app so Copilot's context stays in sync.
-    ========================================== */
-
-    syncSymbol(symbol) {
-
-        this.manager.context.setSymbol(symbol);
-
-        this.setSuggestions([
-
-            `analyze ${symbol}`,
-
-            `risk of ${symbol}`,
-
-            `news on ${symbol}`,
-
-            `explain signal`
-
-        ]);
+        return null;
 
     }
 
 }
-
-/* ==========================================================
-   EXPORTS
-========================================================== */
 
 window.Copilot = Copilot;

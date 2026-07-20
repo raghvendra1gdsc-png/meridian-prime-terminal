@@ -88,7 +88,75 @@
     display: block;
 
 }
+#chartContainer {
+    display: flex;
+    flex-direction: column;
+}
 
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 6px 4px;
+}
+
+.chart-title {
+    font-weight: 700;
+    color: #eee;
+    font-size: 14px;
+}
+
+.chart-price {
+    font-weight: 600;
+    color: #00ff99;
+    font-size: 14px;
+}
+
+.chart-canvas {
+    width: 100%;
+}
+.chart-canvas {
+    width: 100%;
+    height: 260px;
+    display: block;
+}
+
+
+.quote-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 4px 6px 10px;
+    font-size: 11px;
+    color: #aaa;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.quote-stats strong {
+    color: #eee;
+}
+
+.qs-empty {
+    color: #555;
+}
+
+.movers-panel {
+    padding: 6px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.movers-title {
+    font-size: 11px;
+    color: #777;
+    margin-bottom: 4px;
+}
+
+.mover-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 2px 0;
+}
 /* ==========================================================
    CONTROLS
 ========================================================== */

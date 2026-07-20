@@ -23,11 +23,18 @@
           rel="stylesheet">
 
     <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/themes.css">
     <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/terminalPanels.css">
+    <link rel="stylesheet" href="css/toolBar.css">
     <link rel="stylesheet" href="css/terminal.css">
     <link rel="stylesheet" href="css/widgets.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/charts.css">
+    <link rel="stylesheet" href="css/heatmap.css">
+    <link rel="stylesheet" href="css/risk.css">
     <link rel="stylesheet" href="css/animations.css">
-    <link rel="stylesheet" href="css/toolbar.css">
 
 </head>
 
@@ -179,6 +186,8 @@
 
                     <th>P/L</th>
 
+                    <th></th>
+
                 </tr>
 
                 </thead>
@@ -258,31 +267,274 @@
 <!-- JAVASCRIPT -->
 <!-- ===================================================== -->
 
-<script src="js/core/eventBus.js"></script>
-<script src="js/market/liveFeed.js"></script>
-<script src="js/market/watchlist.js"></script>
-<script src="js/charts/indicators.js"></script>
-<script src="js/charts/candlestick.js"></script>
-<script src="js/history/historyEngine.js"></script>
+<!-- Core -->
+<script src="js/core/utils.js"></script>
+<script src="js/core/config.js"></script>
+<script src="js/core/Logger.js"></script>
+<script src="js/core/Cache.js"></script>
+<script src="js/core/EventBus.js"></script>
+<script src="js/core/DependencyContainer.js"></script>
+<script src="js/core/WorkerPool.js"></script>
+<script src="js/core/Scheduler.js"></script>
+
+<!-- Auth -->
+<script src="js/auth/user.js"></script>
+<script src="js/auth/Permission.js"></script>
+<script src="js/auth/SessionManager.js"></script>
+<script src="js/auth/AuthManager.js"></script>
+
+<!-- Math -->
 <script src="js/math/statistics.js"></script>
 <script src="js/math/matrix.js"></script>
+<script src="js/math/random.js"></script>
+<script src="js/math/optimization.js"></script>
+
+<!-- Workers -->
+<script src="js/workers/BaseWorker.js"></script>
+<script src="js/workers/WorkerFactory.js"></script>
+<script src="js/workers/WorkerManager.js"></script>
+<script src="js/workers/WorkerBootstrap.js"></script>
+<script src="js/workers/BacktestWorker.js"></script>
+<script src="js/workers/CorrelationWorker.js"></script>
+<script src="js/workers/StatisticsWorker.js"></script>
+<script src="js/workers/OptimizationWorker.js"></script>
+<script src="js/workers/MonteCarloWorker.js"></script>
+<script src="js/workers/MatrixWorker.js"></script>
+<script src="js/workers/IndicatorWorker.js"></script>
+
+<!-- Services -->
+<script src="js/services/MarketDataService.js"></script>
+<script src="js/services/NewsService.js"></script>
+<script src="js/services/WebSocketService.js"></script>
+<script src="js/services/EconomicCalendarService.js"></script>
+
+<!-- Market -->
+<script src="js/engine/MarketEngine.js"></script>
+<!-- DUPLICATE DECLARATION: liveFeed.js also declares `class MarketEngine`,
+     which collides with js/engine/MarketEngine.js above and throws
+     "Identifier 'MarketEngine' has already been declared".
+     Disabled until liveFeed.js is refactored to USE MarketEngine
+     instead of redefining it. -->
+<!-- <script src="js/market/liveFeed.js"></script> -->
+<script src="js/market/tickerTape.js"></script>
+<script src="js/market/watchlist.js"></script>
+<script src="js/market/news.js"></script>
+<script src="js/market/MarketSimulator.js"></script>
+
+<!-- History -->
+<script src="js/history/candleStore.js"></script>
+<script src="js/history/cache.js"></script>
+<script src="js/history/historyEngine.js"></script>
+<script src="js/history/replay.js"></script>
+
+<!-- Indicators -->
+<script src="js/indicators/Indicator.js"></script>
+<script src="js/indicators/IndicatorRegistry.js"></script>
+<script src="js/indicators/IndicatorFactory.js"></script>
+<script src="js/indicators/IndicatorEngine.js"></script>
+<script src="js/indicators/IndicatorUtils.js"></script>
+<script src="js/indicators/ATR.js"></script>
+<script src="js/indicators/ADX.js"></script>
+<script src="js/indicators/Aroon.js"></script>
+<script src="js/indicators/CCI.js"></script>
+<script src="js/indicators/CMF.js"></script>
+<script src="js/indicators/DEMA.js"></script>
+<script src="js/indicators/DonchianChannels.js"></script>
+<script src="js/indicators/EMA.js"></script>
+<script src="js/indicators/HMA.js"></script>
+<script src="js/indicators/Ichimoku.js"></script>
+<script src="js/indicators/KeltnerChannels.js"></script>
+<script src="js/indicators/MFI.js"></script>
+<script src="js/indicators/OBV.js"></script>
+<script src="js/indicators/ParabolicSAR.js"></script>
+<script src="js/indicators/ROC.js"></script>
+<script src="js/indicators/Stochastic.js"></script>
+<script src="js/indicators/SuperTrend.js"></script>
+<script src="js/indicators/TEMA.js"></script>
+<script src="js/indicators/VWAP.js"></script>
+<script src="js/indicators/WilliamsR.js"></script>
+
+<!-- Analytics -->
+<script src="js/analytics/MovingAverage.js"></script>
+<script src="js/analytics/RSI.js"></script>
+<script src="js/analytics/MACD.js"></script>
+<script src="js/analytics/BollingerBands.js"></script>
+<script src="js/analytics/CorrelationMatrix.js"></script>
+<script src="js/analytics/ImpliedVolatility.js"></script>
+<script src="js/analytics/Greeks.js"></script>
+<script src="js/analytics/BinomialTree.js"></script>
+<script src="js/analytics/PortfolioMetrics.js"></script>
+
+<!-- Signals -->
+<script src="signals/Signal.js"></script>
+<script src="signals/SignalRule.js"></script>
+<script src="signals/SignalCondition.js"></script>
+<script src="signals/SignalRegistry.js"></script>
+<script src="signals/SignalFactory.js"></script>
+<script src="signals/SignalEngine.js"></script>
+<script src="signals/SIgnalHistory.js"></script>
+
+<!-- Strategies -->
+<script src="Strategies/Strategy.js"></script>
+<script src="Strategies/StrategyRule.js"></script>
+<script src="Strategies/StrategyRegistry.js"></script>
+<script src="Strategies/StrategyFactory.js"></script>
+<script src="Strategies/StrategyPerformance.js"></script>
+<script src="Strategies/StrategyEngine.js"></script>
+
+<!-- Execution -->
+<script src="js/execution/Order.js"></script>
+<script src="js/execution/Trade.js"></script>
+<script src="js/execution/OrderBook.js"></script>
+<script src="js/execution/CommissionModel.js"></script>
+<script src="js/execution/SlippageModel.js"></script>
+<script src="js/execution/OrderManager.js"></script>
+<script src="js/execution/PositionManager.js"></script>
+<script src="js/execution/TradeHistory.js"></script>
+<script src="js/execution/ExecutionEngine.js"></script>
+<script src="js/execution/ExecutionSImulator.js"></script>
+
+<!-- Portfolio -->
+<script src="js/portfolio/portfolioEngine.js"></script>
+<!-- DUPLICATE DECLARATION: transactions.js also declares `const OrderManager`,
+     which collides with js/execution/OrderManager.js above and throws
+     "Identifier 'OrderManager' has already been declared".
+     Disabled until transactions.js is refactored to USE OrderManager
+     instead of redefining it. -->
+<!-- <script src="js/portfolio/transactions.js"></script> -->
+<script src="js/portfolio/analytics.js"></script>
+<script src="js/portfolio/performance.js"></script>
+<script src="js/portfolio/optimization.js"></script>
+
+<!-- Risk -->
 <script src="js/risk/riskEngine.js"></script>
 <script src="js/risk/volatility.js"></script>
 <script src="js/risk/drawdown.js"></script>
 <script src="js/risk/sharpe.js"></script>
 <script src="js/risk/sortino.js"></script>
 <script src="js/risk/beta.js"></script>
-<script src="js/risk/correlation.js"></script>
 <script src="js/risk/alpha.js"></script>
+<script src="js/risk/correlation.js"></script>
 <script src="js/risk/var.js"></script>
 <script src="js/risk/cvar.js"></script>
 <script src="js/risk/monteCarlo.js"></script>
 <script src="js/risk/efficientFrontier.js"></script>
-<script src="js/portfolio/portfolioEngine.js"></script>
-<script src="js/portfolio/analytics.js"></script>
-<script src="js/portfolio/transactions.js"></script>
+<script src="js/risk/stressTest.js"></script>
+
+<!-- Scanner -->
+<script src="js/scanner/ScannerRule.js"></script>
+<script src="js/scanner/ScannerCondition.js"></script>
+<script src="js/scanner/ScannerFilters.js"></script>
+<script src="js/scanner/ScannerTemplates.js"></script>
+<script src="js/scanner/ScannerResult.js"></script>
+<script src="js/scanner/ScannerHistory.js"></script>
+<script src="js/scanner/ScannerWatchlist.js"></script>
+<script src="js/scanner/ScannerAlerts.js"></script>
+<script src="js/scanner/ScannerScheduler.js"></script>
+<script src="js/scanner/ScannerEngine.js"></script>
+
+<!-- Notifications -->
+<script src="js/notifications/NotificationSound.js"></script>
+<script src="js/notifications/NotificationBadge.js"></script>
+<script src="js/notifications/NotificationHistory.js"></script>
+<script src="js/notifications/NotificationSettings.js"></script>
+<script src="js/notifications/NotificationCenter.js"></script>
+<script src="js/notifications/NotificationManager.js"></script>
+
+<!-- News -->
+<script src="js/news/NewsCache.js"></script>
+<script src="js/news/NewsFormatter.js"></script>
+<script src="js/news/NewsCard.js"></script>
+<script src="js/news/NewsFilter.js"></script>
+<script src="js/news/NewsSearch.js"></script>
+<script src="js/news/NewsSentiment.js"></script>
+<script src="js/news/NewsBookmark.js"></script>
+<script src="js/news/NewsAlerts.js"></script>
+<script src="js/news/NewsManager.js"></script>
+<script src="js/news/NewsSimulator.js"></script>
+<script src="js/news/NewsFeed.js"></script>
+
+<!-- Components -->
+<script src="js/components/Card.js"></script>
+<script src="js/components/Panel.js"></script>
+<script src="js/components/Modal.js"></script>
+<script src="js/components/Tabs.js"></script>
+<script src="js/components/Table.js"></script>
+<script src="js/components/Toolbar.js"></script>
+<script src="js/components/Sparkline.js"></script>
+<script src="js/components/Gauge.js"></script>
+<script src="js/components/Splitter.js"></script>
+<script src="js/components/DockPanel.js"></script>
+
+<!-- Dashboard -->
+<script src="js/dashboard/dashboard.js"></script>
+<script src="js/dashboard/portfolioDashboard.js"></script>
+<script src="js/dashboard/orderBookWidget.js"></script>
+<script src="js/dashboard/pnlDashboard.js"></script>
+<script src="js/dashboard/riskDashboard.js"></script>
+<script src="js/dashboard/performanceDashboard.js"></script>
+<script src="js/dashboard/heatmap.js"></script>
+<script src="js/dashboard/alertsDashboard.js"></script>
+<script src="js/dashboard/chartsDashboard.js"></script>
+<script src="js/dashboard/frontierChart.js"></script>
+<script src="js/dashboard/monteCarloChart.js"></script>
+
+<!-- Charts -->
+<script src="js/charts/indicators.js"></script>
+<script src="js/charts/candlestick.js"></script>
+<script src="js/charts/chartControls.js"></script>
+
+<!-- Widgets -->
+<script src="js/widgets/clock.js"></script>
+<script src="js/widgets/statusBar.js"></script>
+<script src="js/widgets/alerts.js"></script>
+<!-- DUPLICATE DECLARATION: toolBar.js also declares `class Toolbar`,
+     which collides with js/components/Toolbar.js below and throws
+     "Identifier 'Toolbar' has already been declared".
+     Disabled until toolBar.js is refactored to USE Toolbar
+     instead of redefining it. -->
+<!-- <script src="js/widgets/toolBar.js"></script> -->
+
+<!-- UI -->
+<script src="js/ui/ThemeManager.js"></script>
+<script src="js/ui/ResponsiveManager.js"></script>
+<script src="js/ui/AnimationManager.js"></script>
+<script src="js/ui/Tooltip.js"></script>
+<script src="js/ui/ContextMenu.js"></script>
+<script src="js/ui/CommandPalette.js"></script>
+<script src="js/ui/KeyboardManager.js"></script>
+<script src="js/ui/LoadingOverlay.js"></script>
+<script src="js/ui/WindowManager.js"></script>
+
+
+
+<!-- Layouts -->
+<script src="js/layouts/layoutManager.js"></script>
+<script src="js/layouts/workspaceManager.js"></script>
+<script src="js/layouts/dragManager.js"></script>
+<script src="js/layouts/resizeManager.js"></script>
+
+<!-- Terminal -->
 <script src="js/terminal/commands.js"></script>
-<script src="js/widgets/toolbar.js"></script>
+<script src="js/terminal/commandBar.js"></script>
+<script src="js/terminal/shortcuts.js"></script>
+<script src="js/terminal/terminal.js"></script>
+
+<!-- AI -->
+<script src="js/ai/PromptEngine.js"></script>
+<script src="js/ai/ContextMemory.js"></script>
+<script src="js/ai/CommandInterpreter.js"></script>
+<script src="js/ai/AIManager.js"></script>
+<script src="js/ai/Copilot.js"></script>
+<script src="js/ai/TradeAssistant.js"></script>
+<script src="js/ai/Portfolio.js"></script>
+<script src="js/ai/RiskAdvisor.js"></script>
+<script src="js/ai/NewsAnalyzer.js"></script>
+<script src="js/ai/MarketSummarizer.js"></script>
+<script src="js/ai/SignalExplainer.js"></script>
+<script src="js/ai/StrategyGenerator.js"></script>
+
+<script src="js/core/LiveDashboard.js"></script>
 <script src="js/app.js"></script>
 
 </body>
