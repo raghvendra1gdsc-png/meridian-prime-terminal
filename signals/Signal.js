@@ -1,5 +1,4 @@
 /* ==========================================================
-   JPMC PORTFOLIO TRACKER
    Base Signal Class
 
    Handles:

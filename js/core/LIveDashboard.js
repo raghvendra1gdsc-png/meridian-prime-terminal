@@ -42,7 +42,8 @@ class LiveDashboard {
     ====================================================== */
 
     init() {
-
+        
+        this.loadState();
         this.renderWatchlistShell();
         this.renderTradeTicket();
         this.renderOrderBook();
@@ -64,9 +65,11 @@ class LiveDashboard {
 
         this.startMarketPolling();
 
-        setInterval(() => this.tickClock(), 1000);
-        setInterval(() => this.renderRisk(), 4000);
-        setInterval(() => this.renderMovers(), 2000);
+    setInterval(() => this.tickClock(), 1000);
+    setInterval(() => this.renderRisk(), 4000);
+    setInterval(() => this.renderMovers(), 2000);
+    setInterval(() => this.saveState(), 5000);
+
 
     }
 
@@ -236,8 +239,7 @@ class LiveDashboard {
     /* ======================================================
        MARKET UPDATE HANDLING
     ====================================================== */
-
-    onMarketUpdate(data) {
+onMarketUpdate(data) {
 
         if (!data || !data.symbol) return;
 
@@ -245,6 +247,7 @@ class LiveDashboard {
         this.lastPrices[data.symbol] = data.price;
 
         this.updateSessionStats(data);
+        this.recordReturn(data.symbol, prev, data.price);
         this.updateWatchlistRow(data, prev);
         this.updateTicker();
         this.recordCandle(data.symbol, data.price);
@@ -254,25 +257,26 @@ class LiveDashboard {
             this.renderQuoteStats(data.symbol);
         }
 
-        if (prev != null && data.price != null) {
+    }
 
-            const pct = ((data.price - prev) / prev) * 100;
+    recordReturn(symbol, prevPrice, price) {
 
-            if (pct <= -0.12) {
-                this.pushAlert({
-                    title: `${data.symbol} ▼ Drop`,
-                    message: `${pct.toFixed(2)}% to $${data.price.toFixed(2)}`,
-                    severity: "warning"
-                });
-            }
-            else if (pct >= 0.12) {
-                this.pushAlert({
-                    title: `${data.symbol} ▲ Spike`,
-                    message: `+${pct.toFixed(2)}% to $${data.price.toFixed(2)}`,
-                    severity: "success"
-                });
-            }
+        if (prevPrice == null || !prevPrice) return;
 
+        this.returnHistory = this.returnHistory || {};
+
+        if (!this.returnHistory[symbol]) {
+            this.returnHistory[symbol] = [];
+        }
+
+        const dailyReturn = (price - prevPrice) / prevPrice;
+
+        const history = this.returnHistory[symbol];
+
+        history.push(dailyReturn);
+
+        if (history.length > 60) {
+            history.shift();
         }
 
     }
@@ -365,6 +369,57 @@ class LiveDashboard {
         }
 
     }
+
+    /*=======================================================
+    NEW METHOD 
+    =======================================================*/
+    saveState() {
+
+    try {
+
+        localStorage.setItem("jp-returnHistory", JSON.stringify(this.returnHistory || {}));
+        localStorage.setItem("jp-sessionStats", JSON.stringify(this.sessionStats || {}));
+
+    } catch (e) {
+
+        console.warn("Failed to save dashboard state.", e);
+
+    }
+
+}
+
+loadState() {
+
+    try {
+
+        const returns = localStorage.getItem("jp-returnHistory");
+        const stats = localStorage.getItem("jp-sessionStats");
+
+        if (returns) this.returnHistory = JSON.parse(returns);
+        if (stats) this.sessionStats = JSON.parse(stats);
+
+    } catch (e) {
+
+        console.warn("Failed to load dashboard state.", e);
+
+    }
+
+} /* ======================================================
+NEW METHOD 2
+===================================================== */
+
+
+resetSession() {
+
+    localStorage.removeItem("jp-orders");
+    localStorage.removeItem("jp-trades");
+    localStorage.removeItem("jp-nextOrderId");
+    localStorage.removeItem("jp-returnHistory");
+    localStorage.removeItem("jp-sessionStats");
+
+    location.reload();
+
+}
 
     /* ======================================================
        TRADE TICKET
@@ -690,6 +745,40 @@ class LiveDashboard {
     }
 
     /* ======================================================
+    ATR METHODS
+    ====================================================== */
+    calculateATR(symbol, period = 14) {
+
+    const candles = this.candleBuckets[symbol] || [];
+
+    if (candles.length < 2) return null;
+
+    const recent = candles.slice(-period);
+
+    const trueRanges = [];
+
+    for (let i = 1; i < recent.length; i++) {
+
+        const curr = recent[i];
+        const prev = recent[i - 1];
+
+        const tr = Math.max(
+            curr.high - curr.low,
+            Math.abs(curr.high - prev.close),
+            Math.abs(curr.low - prev.close)
+        );
+
+        trueRanges.push(tr);
+
+    }
+
+    if (!trueRanges.length) return null;
+
+    return trueRanges.reduce((a, b) => a + b, 0) / trueRanges.length;
+
+}
+
+    /* ======================================================
        ALERTS
     ====================================================== */
 
@@ -986,6 +1075,12 @@ class LiveDashboard {
             return;
         }
 
+        if (command === "RESET") {
+        this.aiSay("Resetting session...");
+        setTimeout(() => this.resetSession(), 500);
+        return;
+        }
+
         if (command === "PORT") {
             this.flashPanel("portfolioTable");
             return;
@@ -1005,6 +1100,31 @@ class LiveDashboard {
             this.flashPanel("alertsPanel");
             return;
         }
+        const planMatch = raw.match(/^PLAN\s+([A-Za-z]+)$/i);
+
+if (planMatch) {
+
+    const symbol = planMatch[1].toUpperCase();
+
+    const plan = window.app.buildTradePlan ? window.app.buildTradePlan(symbol) : null;
+
+    if (!plan) {
+        this.aiSay(`No data available to build a plan for ${symbol}.`);
+        return;
+    }
+
+    if (plan.error) {
+        this.aiSay(plan.error);
+        return;
+    }
+
+    this.aiSay(
+        `Trade plan ${symbol} (long): entry $${plan.entry.toFixed(2)}, stop $${plan.stop.toFixed(2)}, target $${plan.target.toFixed(2)}, size ${plan.quantity} shares (risking $${plan.riskAmount.toFixed(2)}).`
+    );
+
+    return;
+
+}
 
         const buySell = raw.match(/^(BUY|SELL)\s+([A-Za-z]+)\s+(\d+)$/i);
 
@@ -1034,6 +1154,10 @@ class LiveDashboard {
         if (typeof getAsset === "function" && getAsset(command)) {
 
             this.selectSymbol(command);
+            if (command === "HELP") {
+             this.aiSay("Commands: AAPL/MSFT/NVDA/... , PORT, RISK, NEWS, ALERTS, BUY <SYM> <QTY>, SELL <SYM> <QTY>, PLAN <SYM>, RESET");
+            return;
+             }
             this.aiSay(`${command} price: $${getAsset(command).price.toFixed(2)}`);
             return;
 

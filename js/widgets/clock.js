@@ -1,5 +1,5 @@
 /* ==========================================================
-   JPMC PORTFOLIO TRACKER
+  
    Market Clock Widget
 
    Features

@@ -1,5 +1,4 @@
 /* ==========================================================
-   JPMC PORTFOLIO TRACKER
    Signal Registry
 
    Handles:

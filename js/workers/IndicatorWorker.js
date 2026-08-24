@@ -1,12 +1,5 @@
 /* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   Indicator Worker
-
-   Handles:
-   - Background indicator calculations
-   - Multi-symbol processing
-   - Indicator engine execution
-   - Worker messaging
+ Indicator Worker
 ========================================================== */
 
 "use strict";

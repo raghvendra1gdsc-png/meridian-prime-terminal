@@ -1,6 +1,5 @@
 /* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   Signal Condition
+Signal Condition
 
    Handles:
    - Indicator comparisons

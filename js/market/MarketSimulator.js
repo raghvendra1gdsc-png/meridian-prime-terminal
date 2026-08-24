@@ -107,20 +107,25 @@ class MarketSimulator {
         ((asset.price - oldPrice) / oldPrice) * 100;
 
     const tick = {
- symbol: asset.symbol,
-
-    price: Number(asset.price.toFixed(2)),
-
-    change: Number(((Math.random() - 0.5) * 0.2).toFixed(2)),
-
-    volume: Math.floor(Math.random() * 5000) + 100,
-
-    timestamp: Date.now()
+        symbol: asset.symbol,
+        price: Number(asset.price.toFixed(2)),
+        change: Number(((Math.random() - 0.5) * 0.2).toFixed(2)),
+        volume: Math.floor(Math.random() * 5000) + 100,
+        timestamp: Date.now()
     };
 
+    // Keep existing behavior (whatever MarketDataService does with it)
     this.marketDataService.processMessage(
         JSON.stringify(tick)
     );
+
+    // Direct bridge — bypasses MarketDataService/subscribe entirely,
+    // guarantees market:update actually reaches indicators, strategies,
+    // scanner, notifications, and AI assistants regardless of whether
+    // the MarketDataService pipeline is wired correctly.
+    if (window.app && window.app.eventBus && window.app.eventBus.emit) {
+        window.app.eventBus.emit("market:update", tick);
+    }
 
 }
 

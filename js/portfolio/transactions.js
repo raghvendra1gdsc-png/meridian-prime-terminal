@@ -256,6 +256,14 @@ function fillOrder(order, price) {
 
         publishEvent("trade:created", trade);
 
+        try {
+    localStorage.setItem("jp-orders", JSON.stringify(OrderManager.orders));
+    localStorage.setItem("jp-trades", JSON.stringify(OrderManager.trades));
+    localStorage.setItem("jp-nextOrderId", String(OrderManager.nextOrderId));
+} catch (e) {
+    console.warn("Failed to persist order state.", e);
+}
+
     }
 
 }
@@ -331,6 +339,25 @@ function getTrades() {
 /* ==========================================
    EXPORTS
 ========================================== */
+(function restoreOrderState() {
+
+    try {
+
+        const orders = localStorage.getItem("jp-orders");
+        const trades = localStorage.getItem("jp-trades");
+        const nextId = localStorage.getItem("jp-nextOrderId");
+
+        if (orders) OrderManager.orders = JSON.parse(orders);
+        if (trades) OrderManager.trades = JSON.parse(trades);
+        if (nextId) OrderManager.nextOrderId = Number(nextId);
+
+    } catch (e) {
+
+        console.warn("Failed to restore order state.", e);
+
+    }
+
+})();
 
 window.OrderManager = OrderManager;
 

@@ -1,5 +1,4 @@
 /* ==========================================================
-   JPMC PORTFOLIO TRACKER
    Base Strategy Class
 
    Handles:

@@ -1,542 +1,559 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>QuantTrack Terminal X</title>
-
-    <!-- Tailwind -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- ChartJS -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meridian Prime Terminal | Institutional Financial Intelligence</title>
+    
+    <!-- Modern Google Fonts: Outfit, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
     <!-- TradingView Lightweight Charts -->
     <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
 
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;500;700&display=swap"
-          rel="stylesheet">
+    <!-- D3.js Data Visualization Library -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
 
-    <!-- CSS -->
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/themes.css">
-    <link rel="stylesheet" href="css/layout.css">
-    <link rel="stylesheet" href="css/terminalPanels.css">
-    <link rel="stylesheet" href="css/toolBar.css">
-    <link rel="stylesheet" href="css/terminal.css">
-    <link rel="stylesheet" href="css/widgets.css">
-    <link rel="stylesheet" href="css/dashboard.css">
-    <link rel="stylesheet" href="css/charts.css">
-    <link rel="stylesheet" href="css/heatmap.css">
-    <link rel="stylesheet" href="css/risk.css">
-    <link rel="stylesheet" href="css/animations.css">
+    <!-- Leaflet.js Interactive Maps for Maritime AIS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
+    <!-- Terminal Styles -->
+    <link rel="stylesheet" href="css/terminal_theme.css">
+    <link rel="stylesheet" href="css/terminal_grid.css">
+    <link rel="stylesheet" href="css/splc_graph.css">
+    <link rel="stylesheet" href="css/maritime_map.css">
 </head>
-
 <body>
 
-<!-- ===================================================== -->
-<!-- TOP STATUS BAR -->
-<!-- ===================================================== -->
-
-<header id="statusBar">
-
-    <div class="leftStatus">
-
-        <div class="liveDot"></div>
-
-        <span class="terminalTitle">
-            QUANTTRACK TERMINAL X
-        </span>
-
-    </div>
-
-    <div class="centerStatus">
-
-        <span id="marketStatus">
-            MARKET OPEN
-        </span>
-
-    </div>
-
-    <div class="rightStatus">
-
-        <span id="clock">
-            --:--:--
-        </span>
-
-    </div>
-
-</header>
-
-<!-- ===================================================== -->
-<!-- COMMAND BAR -->
-<!-- ===================================================== -->
-
-<section id="commandBar">
-
-    <span class="prompt">
-        >
-    </span>
-
-    <input
-        id="commandInput"
-        type="text"
-        autocomplete="off"
-        placeholder="Type symbol or command (AAPL, BTC, NEWS, RISK...)">
-
-</section>
-
-<!-- ===================================================== -->
-<!-- MARKET TICKER -->
-<!-- ===================================================== -->
-
-<section id="tickerTape">
-
-    <div id="tickerContent">
-
-        Loading Market Feed...
-
-    </div>
-
-</section>
-
-<!-- ===================================================== -->
-<!-- MAIN GRID -->
-<!-- ===================================================== -->
-
-<main id="terminalGrid">
-
-    <!-- ======================================= -->
-    <!-- LEFT PANEL -->
-    <!-- ======================================= -->
-
-    <aside id="leftPanel">
-
-        <section class="terminalWidget">
-
-            <h2>WATCHLIST</h2>
-
-            <div id="watchlist">
-
-            </div>
-
-        </section>
-
-        <section class="terminalWidget">
-
-            <h2>ORDER BOOK</h2>
-
-            <div id="orderBook">
-
-                Waiting...
-
-            </div>
-
-        </section>
-
-        <section class="terminalWidget">
-
-            <h2>ALERTS</h2>
-
-            <div id="alertsPanel">
-
-            </div>
-
-        </section>
-
-    </aside>
-
-    <!-- ======================================= -->
-    <!-- CENTER PANEL -->
-    <!-- ======================================= -->
-
-    <section id="centerPanel">
-
-        <section class="terminalWidget largeWidget">
-
-            <h2>LIVE MARKET</h2>
-
-            <div id="chartContainer">
-
-            </div>
-
-        </section>
-
-        <section class="terminalWidget">
-
-            <h2>PORTFOLIO</h2>
-
-            <table id="portfolioTable">
-
-                <thead>
-
-                <tr>
-
-                    <th>Asset</th>
-
-                    <th>Qty</th>
-
-                    <th>Price</th>
-
-                    <th>P/L</th>
-
-                    <th></th>
-
-                </tr>
-
-                </thead>
-
-                <tbody>
-
-                </tbody>
-
-            </table>
-
-        </section>
-
+    <!-- ===================================================== -->
+    <!-- [1] TOP HEADER & STATUS BAR                           -->
+    <!-- ===================================================== -->
+    <header id="terminalHeader">
+        <div class="brand-section">
+            <div class="live-dot"></div>
+            <span class="brand-title">MERIDIAN PRIME</span>
+            <span id="activeSymbolTitle" class="status-pill amber" style="font-size:12px; font-weight:800; padding:2px 8px;">AAPL</span>
+        </div>
+
+        <!-- Global Multi-Exchange Session Clocks -->
+        <div class="market-sessions">
+            <div id="clockNY" class="session-clock"><span>NY: --:--:--</span></div>
+            <div id="clockLDN" class="session-clock"><span>LDN: --:--:--</span></div>
+            <div id="clockTKO" class="session-clock"><span>TKO: --:--:--</span></div>
+            <div id="clockHK" class="session-clock"><span>HK: --:--:--</span></div>
+        </div>
+
+        <!-- System Telemetry Badges, Theme Selector & Settings Trigger -->
+        <div class="system-telemetry">
+            <select id="themeSelector" onchange="document.body.className = this.value" class="theme-select">
+                <option value="">⚡ Cyber Amber</option>
+                <option value="theme-navy">🔷 Stealth Navy</option>
+                <option value="theme-green">🟢 Matrix Green</option>
+                <option value="theme-neon">🟣 Tokyo Neon</option>
+            </select>
+            <span id="statusSec" class="status-pill live">SEC: LIVE</span>
+            <span id="statusEia" class="status-pill cyan">EIA: LIVE</span>
+            <span id="statusWs" class="status-pill live">WS: LIVE</span>
+            <span id="statusLatency" class="status-pill live">15ms</span>
+            <button onclick="window.terminalApp.newsWireController.openNewsDrawer()" class="fkey-btn" style="border-color:var(--accent-green); color:var(--accent-green); font-weight:700; cursor:pointer;" title="Open Live Financial News Wire (Bloomberg TOP)">
+                📰 LIVE NEWS
+            </button>
+            <button onclick="window.terminalApp.openHelpModal()" class="fkey-btn" style="border-color:var(--accent-cyan); color:var(--accent-cyan); font-weight:700; cursor:pointer;" title="Bloomberg Terminal Command &amp; Shortcut Cheat Sheet">
+                ⌨ COMMANDS
+            </button>
+            <button onclick="window.terminalApp.openSettingsModal()" class="fkey-btn" style="border-color:var(--accent-amber); color:var(--accent-amber); font-weight:700; cursor:pointer;" title="Configure API Keys &amp; Environment Settings">
+                &#9881; API KEYS
+            </button>
+        </div>
+    </header>
+
+    <!-- ===================================================== -->
+    <!-- COMMAND BAR & FAST ACTION CHIPS                       -->
+    <!-- ===================================================== -->
+    <section id="commandBarContainer">
+        <div class="command-prompt-box">
+            <span class="command-symbol">&gt;</span>
+            <input id="commandInput" type="text" placeholder="ENTER BLOOMBERG COMMAND (E.G. NVDA SPLC, TSLA FA, AAPL DES, MSFT GP, AIS, EIA, TOP, HELP) <GO>" autocomplete="off" autofocus>
+        </div>
+
+        <!-- Quick Ticker Chips -->
+        <div class="fast-chips">
+            <span class="text-dim" style="font-size:9.5px; font-weight:700;">QUICK:</span>
+            <button class="chip-btn" onclick="window.terminalApp.setSymbol('AAPL')">AAPL</button>
+            <button class="chip-btn" onclick="window.terminalApp.setSymbol('NVDA')">NVDA</button>
+            <button class="chip-btn" onclick="window.terminalApp.setSymbol('TSLA')">TSLA</button>
+            <button class="chip-btn" onclick="window.terminalApp.setSymbol('MSFT')">MSFT</button>
+            <button class="chip-btn" onclick="window.terminalApp.setSymbol('BTC-USD')">BTC</button>
+            <button class="chip-btn" onclick="window.terminalApp.setSymbol('CL=F')">WTI</button>
+        </div>
+
+        <div class="function-keys">
+            <button class="fkey-btn" data-cmd="HELP">F1 HELP</button>
+            <button class="fkey-btn active" data-cmd="QUOTE">F2 QUOTE</button>
+            <button class="fkey-btn" data-cmd="CHART">F3 CHART</button>
+            <button class="fkey-btn" data-cmd="SPLC">F4 SPLC</button>
+            <button class="fkey-btn" data-cmd="DEBT">F5 DEBT</button>
+            <button class="fkey-btn" data-cmd="EIA">F6 EIA</button>
+            <button class="fkey-btn" data-cmd="AIS">F7 AIS</button>
+            <button class="fkey-btn" data-cmd="CONFIG">F8 KEYS</button>
+            <button class="fkey-btn" data-cmd="NEWS">F9 NEWS</button>
+        </div>
     </section>
 
-    <!-- ======================================= -->
-    <!-- RIGHT PANEL -->
-    <!-- ======================================= -->
+    <!-- ===================================================== -->
+    <!-- TICKER TAPE MARQUEE                                   -->
+    <!-- ===================================================== -->
+    <section id="tickerTapeBar">
+        <div id="tapeTrack" class="tape-track">
+            <!-- Populated dynamically by TickerTapeController -->
+            <div class="tape-item"><span class="tape-symbol">CONNECTING TO LIVE MARKET STREAM...</span></div>
+        </div>
+    </section>
 
-    <aside id="rightPanel">
+    <!-- ===================================================== -->
+    <!-- MAIN 5-PANEL FINANCIAL INTELLIGENCE WORKSPACE         -->
+    <!-- ===================================================== -->
+    <main id="terminalWorkspace">
 
-        <section class="terminalWidget">
-
-            <h2>RISK ENGINE</h2>
-
-            <div id="riskMetrics">
-
+        <!-- ================================================= -->
+        <!-- [2] PANEL: LIVE CHARTING & LEVEL 2 ORDER BOOK     -->
+        <!-- ================================================= -->
+        <section id="panelChartOrderBook" class="terminal-panel">
+            <div class="panel-header">
+                <span class="panel-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                    LIVE CHART &amp; LEVEL 2 DEPTH
+                </span>
+                <div class="panel-controls">
+                    <span id="obImbalance" class="status-pill live">IMB: +12%</span>
+                    <button class="panel-btn-maximize" onclick="window.terminalApp.toggleMaximizePanel('panelChartOrderBook')" title="Maximize Card (F3)">&#9974;</button>
+                </div>
             </div>
 
+            <div class="panel-body">
+                <div class="chart-ob-split">
+                    <!-- Chart Section -->
+                    <div class="chart-wrapper">
+                        <div class="chart-toolbar">
+                            <div class="timeframe-group">
+                                <button class="tf-btn" data-tf="1D">1D</button>
+                                <button class="tf-btn" data-tf="5D">5D</button>
+                                <button class="tf-btn active" data-tf="1M">1M</button>
+                                <button class="tf-btn" data-tf="6M">6M</button>
+                                <button class="tf-btn" data-tf="1Y">1Y</button>
+                                <button class="tf-btn" data-tf="5Y">5Y</button>
+                            </div>
+                            <div class="indicator-group">
+                                <button class="ind-btn active" data-ind="sma20">SMA 20</button>
+                                <button class="ind-btn" data-ind="sma50">SMA 50</button>
+                                <button class="ind-btn" data-ind="bb">BOLL</button>
+                            </div>
+                        </div>
+                        <div id="tradingviewChart"></div>
+                    </div>
+
+                    <!-- Level 2 Order Book Depth -->
+                    <div class="orderbook-section">
+                        <div class="ob-header-stats">
+                            <span class="text-dim">LEVEL 2 ORDER BOOK</span>
+                            <span class="text-green text-bold">REAL-TIME</span>
+                        </div>
+
+                        <!-- Asks (Red) -->
+                        <table class="ob-ladder-table">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;">Ord</th>
+                                    <th>Size</th>
+                                    <th>Ask ($)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="obAsksBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+
+                        <!-- Spread Mid Badge -->
+                        <div id="obSpreadBadge" class="ob-spread-badge">
+                            MID: $---.-- | SPREAD: $0.02 (0.6 bps)
+                        </div>
+
+                        <!-- Bids (Green) -->
+                        <table class="ob-ladder-table">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;">Bid ($)</th>
+                                    <th>Size</th>
+                                    <th>Ord</th>
+                                </tr>
+                            </thead>
+                            <tbody id="obBidsBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </section>
 
-        <section class="terminalWidget">
-
-            <h2>NEWS TERMINAL</h2>
-
-            <div id="newsFeed">
-
+        <!-- ================================================= -->
+        <!-- [3] PANEL: SEC EDGAR FUNDAMENTALS & DEBT HEALTH   -->
+        <!-- ================================================= -->
+        <section id="panelFundamentals" class="terminal-panel">
+            <div class="panel-header">
+                <span class="panel-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                    SEC EDGAR XBRL FUNDAMENTALS &amp; DEBT HEALTH
+                </span>
+                <div class="panel-controls">
+                    <span class="status-pill live">US-GAAP XBRL</span>
+                    <button class="panel-btn-maximize" onclick="window.terminalApp.toggleMaximizePanel('panelFundamentals')" title="Maximize Card (F5)">&#9974;</button>
+                </div>
             </div>
 
+            <div id="fundamentalsContent" class="panel-body">
+                <!-- Populated dynamically by DebtHealthController -->
+                <div style="color:var(--text-muted); text-align:center; padding:30px;">
+                    Loading SEC EDGAR XBRL Financials...
+                </div>
+            </div>
         </section>
 
-        <section class="terminalWidget">
-
-            <h2>AI COPILOT</h2>
-
-            <div id="aiPanel">
-
-                AI Ready
-
+        <!-- ================================================= -->
+        <!-- [4] PANEL: BLOOMBERG SPLC SUPPLY CHAIN GRAPH      -->
+        <!-- ================================================= -->
+        <section id="panelSupplyChain" class="terminal-panel">
+            <div class="panel-header">
+                <span class="panel-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                    SUPPLY CHAIN &amp; COUNTERPARTIES (BLOOMBERG SPLC)
+                </span>
+                <div class="panel-controls">
+                    <span class="status-pill amber">D3 HIERARCHICAL DAG</span>
+                    <button class="panel-btn-maximize" onclick="window.terminalApp.toggleMaximizePanel('panelSupplyChain')" title="Maximize Card (F4)">&#9974;</button>
+                </div>
             </div>
 
+            <div id="splcGraphContainer" class="panel-body" style="padding:4px;">
+                <!-- Populated dynamically by SPLCGraphVisualizer -->
+                <div style="color:var(--text-muted); text-align:center; padding:30px;">
+                    Parsing 10-K Disclosures for Supply Chain Dependencies...
+                </div>
+            </div>
         </section>
 
-    </aside>
+        <!-- ================================================= -->
+        <!-- [5] PANEL: GLOBAL COMMODITIES & MARITIME AIS MAP  -->
+        <!-- ================================================= -->
+        <section id="panelCommoditiesMacro" class="terminal-panel">
+            <div class="panel-header">
+                <span class="panel-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    EIA ENERGY &amp; MARITIME AIS COMMODITY TRACKER
+                </span>
+                <div class="panel-controls">
+                    <span class="status-pill cyan">U.S. EIA + AIS</span>
+                    <button class="panel-btn-maximize" onclick="window.terminalApp.toggleMaximizePanel('panelCommoditiesMacro')" title="Maximize Card (F6)">&#9974;</button>
+                </div>
+            </div>
 
-</main>
+            <div id="commoditiesContent" class="panel-body">
+                <!-- Populated dynamically by CommoditiesMacroController -->
+                <div style="color:var(--text-muted); text-align:center; padding:30px;">
+                    Loading EIA crude and global maritime intelligence...
+                </div>
+            </div>
+        </section>
 
-<!-- ===================================================== -->
-<!-- BOTTOM TERMINAL -->
-<!-- ===================================================== -->
+    </main>
 
-<footer id="bottomConsole">
+    <!-- ===================================================== -->
+    <!-- SEC EDGAR 10-K FILING SLIDING DRAWER MODAL            -->
+    <!-- ===================================================== -->
+    <div id="secFilingDrawer" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.88); backdrop-filter:blur(12px); z-index:10000; align-items:center; justify-content:center;">
+        <div style="background:var(--bg-surface); border:1px solid var(--border-card); box-shadow:0 14px 44px rgba(0,0,0,0.9); width:94%; max-width:920px; height:85vh; max-height:720px; border-radius:8px; padding:18px; display:flex; flex-direction:column; gap:10px;">
+            <!-- Header -->
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="live-dot"></span>
+                    <span id="secDrawerTitle" class="text-amber text-bold font-display" style="font-size:14px; letter-spacing:0.5px;">
+                        SEC 10-K OFFICIAL FILING DISCLOSURES
+                    </span>
+                </div>
+                <button onclick="window.terminalApp.debtHealthController.closeSecFilingDrawer()" style="background:transparent; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">&times;</button>
+            </div>
 
-    <span class="consolePrompt">
+            <!-- Filing Metadata Ribbon -->
+            <div id="secDrawerMeta" style="display:flex; gap:14px; font-size:10.5px; color:var(--text-secondary); background:rgba(255,255,255,0.02); padding:6px 10px; border-radius:4px; border:1px solid var(--border-subtle);">
+                <!-- Dynamic Meta -->
+            </div>
 
-        TERMINAL >
+            <!-- Section Tabs -->
+            <div style="display:flex; gap:6px; flex-wrap:wrap; border-bottom:1px solid var(--border-subtle); padding-bottom:6px;">
+                <button class="fkey-btn sec-drawer-tab-btn active" data-sec="item1" onclick="window.terminalApp.debtHealthController.setDrawerSection('item1')">
+                    🏢 ITEM 1. BUSINESS
+                </button>
+                <button class="fkey-btn sec-drawer-tab-btn" data-sec="item1a" onclick="window.terminalApp.debtHealthController.setDrawerSection('item1a')">
+                    ⚠️ ITEM 1A. RISK FACTORS
+                </button>
+                <button class="fkey-btn sec-drawer-tab-btn" data-sec="item7" onclick="window.terminalApp.debtHealthController.setDrawerSection('item7')">
+                    📊 ITEM 7. MD&amp;A
+                </button>
+                <button class="fkey-btn sec-drawer-tab-btn" data-sec="debt" onclick="window.terminalApp.debtHealthController.setDrawerSection('debt')">
+                    📜 DEBT COVENANTS &amp; NOTES
+                </button>
+            </div>
 
-    </span>
+            <!-- Drawer Text Scroll Container -->
+            <div id="secDrawerContent" style="flex:1; overflow-y:auto; padding-right:8px; background:rgba(0,0,0,0.3); padding:12px; border-radius:4px; border:1px solid var(--border-subtle);">
+                <!-- Populated dynamically -->
+            </div>
 
-    <input
-        id="consoleInput"
-        autocomplete="off"
-        placeholder="Enter command...">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-subtle); padding-top:8px; font-size:10px; color:var(--text-dim);">
+                <span>Official SEC EDGAR XBRL Submission | US GAAP ASC 280 Disclosures</span>
+                <button onclick="window.terminalApp.debtHealthController.closeSecFilingDrawer()" class="fkey-btn" style="padding:4px 14px; cursor:pointer;">Close Filing</button>
+            </div>
+        </div>
+    </div>
 
-</footer>
+    <!-- ===================================================== -->
+    <!-- BLOOMBERG COMMAND MATRIX & SHORTCUT CHEAT SHEET MODAL -->
+    <!-- ===================================================== -->
+    <div id="helpModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.88); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); z-index:10000; align-items:center; justify-content:center;">
+        <div style="background:var(--bg-surface); border:1px solid var(--accent-amber); box-shadow:0 16px 48px rgba(0,0,0,0.95), 0 0 20px rgba(255,170,0,0.2); width:92%; max-width:720px; border-radius:8px; padding:18px; display:flex; flex-direction:column; gap:12px; max-height:85vh; overflow-y:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="live-dot"></span>
+                    <span class="text-amber text-bold font-display" style="font-size:14px; letter-spacing:0.5px;">⌨ MERIDIAN PRIME BLOOMBERG COMMAND &amp; SHORTCUT MATRIX</span>
+                </div>
+                <button onclick="window.terminalApp.closeHelpModal()" style="background:transparent; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">&times;</button>
+            </div>
 
-<!-- ===================================================== -->
-<!-- JAVASCRIPT -->
-<!-- ===================================================== -->
+            <!-- Quick Jump Chips -->
+            <div style="display:flex; gap:6px; flex-wrap:wrap; font-size:10px; font-family:var(--font-mono); margin-bottom:4px;">
+                <span class="text-dim" style="font-weight:700;">PRO-TIPS:</span>
+                <span class="text-secondary">Type <kbd class="terminal-kbd">?</kbd> anywhere for help</span>
+                <span class="text-secondary">| Press <kbd class="terminal-kbd">ESC</kbd> to restore 4-quadrant layout</span>
+            </div>
 
-<!-- Core -->
-<script src="js/core/utils.js"></script>
-<script src="js/core/config.js"></script>
-<script src="js/core/Logger.js"></script>
-<script src="js/core/Cache.js"></script>
-<script src="js/core/EventBus.js"></script>
-<script src="js/core/DependencyContainer.js"></script>
-<script src="js/core/WorkerPool.js"></script>
-<script src="js/core/Scheduler.js"></script>
+            <table class="macro-table" style="font-size:11px; width:100%;">
+                <thead>
+                    <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-subtle);">
+                        <th style="text-align:left; padding:4px;">Bloomberg Shortcut</th>
+                        <th style="text-align:left;">Action / Workflow Description</th>
+                        <th>Target View</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><kbd class="terminal-kbd">&lt;TICKER&gt; &lt;GO&gt;</kbd></td>
+                        <td>Load asset across all 4 quadrants concurrently (e.g. <code>NVDA &lt;GO&gt;</code>)</td>
+                        <td><span class="status-pill live">Global</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">&lt;TICKER&gt; SPLC &lt;GO&gt;</kbd></td>
+                        <td>Focus &amp; Maximize Bloomberg SPLC Supply Chain Network DAG</td>
+                        <td><span class="status-pill amber">Panel 3</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">&lt;TICKER&gt; GP &lt;GO&gt;</kbd></td>
+                        <td>Graph Price: Focus &amp; Maximize Candlestick Chart &amp; Depth</td>
+                        <td><span class="status-pill cyan">Panel 1</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">&lt;TICKER&gt; DES &lt;GO&gt;</kbd></td>
+                        <td>Security Description, Corporate Profile &amp; Valuation Multiples</td>
+                        <td><span class="status-pill amber">Panel 2</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">&lt;TICKER&gt; FA &lt;GO&gt;</kbd></td>
+                        <td>Financial Analysis (Official SEC EDGAR XBRL Balance Sheet)</td>
+                        <td><span class="status-pill amber">Panel 2</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">&lt;TICKER&gt; DEBT &lt;GO&gt;</kbd></td>
+                        <td>Solvency Analysis, Credit Health &amp; Altman Z-Score</td>
+                        <td><span class="status-pill live">Panel 2</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">AIS &lt;GO&gt;</kbd> / <kbd class="terminal-kbd">F7</kbd></td>
+                        <td>Real-Time Maritime AIS Commodity Map (Hormuz, Malacca, Suez)</td>
+                        <td><span class="status-pill cyan">Panel 4</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">EIA &lt;GO&gt;</kbd> / <kbd class="terminal-kbd">F6</kbd></td>
+                        <td>U.S. EIA Energy Intelligence, WTI/Brent, &amp; Yield Curve Matrix</td>
+                        <td><span class="status-pill cyan">Panel 4</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">TOP</kbd> / <kbd class="terminal-kbd">F9</kbd></td>
+                        <td>Open Live Financial &amp; Breaking Market-Moving News Wire</td>
+                        <td><span class="status-pill live">Drawer</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">F3</kbd> / <kbd class="terminal-kbd">F4</kbd> / <kbd class="terminal-kbd">F5</kbd></td>
+                        <td>Maximize Chart (F3), SPLC Graph (F4), or Fundamentals (F5)</td>
+                        <td><span class="status-pill live">Focus</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">ESC</kbd> / <kbd class="terminal-kbd">RESET</kbd></td>
+                        <td>Restore standard 4-quadrant layout / close all open drawers</td>
+                        <td><span class="status-pill">Restore</span></td>
+                    </tr>
+                </tbody>
+            </table>
 
-<!-- Auth -->
-<script src="js/auth/user.js"></script>
-<script src="js/auth/Permission.js"></script>
-<script src="js/auth/SessionManager.js"></script>
-<script src="js/auth/AuthManager.js"></script>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-subtle); padding-top:10px;">
+                <span class="text-dim" style="font-size:10px;">Meridian Prime Terminal v2.0 • Bloomberg Institutional Architecture</span>
+                <button onclick="window.terminalApp.closeHelpModal()" class="fkey-btn active" style="padding:6px 18px; cursor:pointer; font-weight:700;">Got It (ESC)</button>
+            </div>
+        </div>
+    </div>
 
-<!-- Math -->
-<script src="js/math/statistics.js"></script>
-<script src="js/math/matrix.js"></script>
-<script src="js/math/random.js"></script>
-<script src="js/math/optimization.js"></script>
+    <!-- ===================================================== -->
+    <!-- SETTINGS & API KEYS MODAL                             -->
+    <!-- ===================================================== -->
+    <div id="settingsModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(10px); z-index:10000; align-items:center; justify-content:center;">
+        <div style="background:var(--bg-surface); border:1px solid var(--border-card); box-shadow:0 12px 36px rgba(0,0,0,0.8); width:92%; max-width:580px; border-radius:8px; padding:18px; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:8px;">
+                <span class="text-amber text-bold font-display" style="font-size:14px; letter-spacing:0.5px;">&#9881; API CONFIGURATION &amp; CREDENTIALS</span>
+                <button onclick="window.terminalApp.closeSettingsModal()" style="background:transparent; border:none; color:var(--text-muted); font-size:18px; cursor:pointer;">&times;</button>
+            </div>
 
-<!-- Workers -->
-<script src="js/workers/BaseWorker.js"></script>
-<script src="js/workers/WorkerFactory.js"></script>
-<script src="js/workers/WorkerManager.js"></script>
-<script src="js/workers/WorkerBootstrap.js"></script>
-<script src="js/workers/BacktestWorker.js"></script>
-<script src="js/workers/CorrelationWorker.js"></script>
-<script src="js/workers/StatisticsWorker.js"></script>
-<script src="js/workers/OptimizationWorker.js"></script>
-<script src="js/workers/MonteCarloWorker.js"></script>
-<script src="js/workers/MatrixWorker.js"></script>
-<script src="js/workers/IndicatorWorker.js"></script>
+            <div style="background:rgba(255,170,0,0.06); border-left:3px solid var(--accent-amber); padding:8px 12px; border-radius:4px; font-size:11px; color:var(--text-primary); line-height:1.4;">
+                <b>Security &amp; Sharing Notice:</b> API keys are stored in your local <code>.env</code> file. When sharing this repository, <code>.env</code> is protected by <code>.gitignore</code> so your private credentials are never committed or exposed. Zero-Config Guest mode automatically caches benchmark data when keys are omitted.
+            </div>
 
-<!-- Services -->
-<script src="js/services/MarketDataService.js"></script>
-<script src="js/services/NewsService.js"></script>
-<script src="js/services/WebSocketService.js"></script>
-<script src="js/services/EconomicCalendarService.js"></script>
+            <!-- Key Input 1: SEC User Agent -->
+            <div style="display:flex; flex-direction:column; gap:3px;">
+                <div style="display:flex; justify-content:space-between; font-size:11px;">
+                    <label class="text-bold text-green">1. SEC EDGAR User-Agent (Free / Required by SEC)</label>
+                    <span class="text-dim">Format: AppName contact@domain.com</span>
+                </div>
+                <input id="cfgSecUserAgent" type="text" style="background:var(--bg-base); border:1px solid var(--border-subtle); color:#fff; font-family:var(--font-mono); font-size:11px; padding:6px; border-radius:4px;" placeholder="MeridianPrimeTerminal admin@meridiancapital.com">
+                <span class="text-dim" style="font-size:9.5px;">Powers official SEC EDGAR live XBRL balance sheets, debt ratios, and SPLC 10-K extraction.</span>
+            </div>
 
-<!-- Market -->
-<script src="js/engine/MarketEngine.js"></script>
-<!-- DUPLICATE DECLARATION: liveFeed.js also declares `class MarketEngine`,
-     which collides with js/engine/MarketEngine.js above and throws
-     "Identifier 'MarketEngine' has already been declared".
-     Disabled until liveFeed.js is refactored to USE MarketEngine
-     instead of redefining it. -->
-<!-- <script src="js/market/liveFeed.js"></script> -->
-<script src="js/market/tickerTape.js"></script>
-<script src="js/market/watchlist.js"></script>
-<script src="js/market/news.js"></script>
-<script src="js/market/MarketSimulator.js"></script>
+            <!-- Key Input 2: Finnhub -->
+            <div style="display:flex; flex-direction:column; gap:3px;">
+                <div style="display:flex; justify-content:space-between; font-size:11px;">
+                    <label class="text-bold text-green">2. Finnhub Stock API Key</label>
+                    <a href="https://finnhub.io/" target="_blank" class="text-amber" style="text-decoration:underline;">Finnhub ↗</a>
+                </div>
+                <input id="cfgFinnhubKey" type="text" style="background:var(--bg-base); border:1px solid var(--border-subtle); color:#fff; font-family:var(--font-mono); font-size:11px; padding:6px; border-radius:4px;" placeholder="Paste Finnhub Key">
+            </div>
 
-<!-- History -->
-<script src="js/history/candleStore.js"></script>
-<script src="js/history/cache.js"></script>
-<script src="js/history/historyEngine.js"></script>
-<script src="js/history/replay.js"></script>
+            <!-- Key Input 3: Alpha Vantage -->
+            <div style="display:flex; flex-direction:column; gap:3px;">
+                <div style="display:flex; justify-content:space-between; font-size:11px;">
+                    <label class="text-bold text-cyan">3. Alpha Vantage API Key</label>
+                    <a href="https://www.alphavantage.co/support/#api-key" target="_blank" class="text-amber" style="text-decoration:underline;">Alpha Vantage ↗</a>
+                </div>
+                <input id="cfgAlphaVantageKey" type="text" style="background:var(--bg-base); border:1px solid var(--border-subtle); color:#fff; font-family:var(--font-mono); font-size:11px; padding:6px; border-radius:4px;" placeholder="Paste Alpha Vantage Key">
+            </div>
 
-<!-- Indicators -->
-<script src="js/indicators/Indicator.js"></script>
-<script src="js/indicators/IndicatorRegistry.js"></script>
-<script src="js/indicators/IndicatorFactory.js"></script>
-<script src="js/indicators/IndicatorEngine.js"></script>
-<script src="js/indicators/IndicatorUtils.js"></script>
-<script src="js/indicators/ATR.js"></script>
-<script src="js/indicators/ADX.js"></script>
-<script src="js/indicators/Aroon.js"></script>
-<script src="js/indicators/CCI.js"></script>
-<script src="js/indicators/CMF.js"></script>
-<script src="js/indicators/DEMA.js"></script>
-<script src="js/indicators/DonchianChannels.js"></script>
-<script src="js/indicators/EMA.js"></script>
-<script src="js/indicators/HMA.js"></script>
-<script src="js/indicators/Ichimoku.js"></script>
-<script src="js/indicators/KeltnerChannels.js"></script>
-<script src="js/indicators/MFI.js"></script>
-<script src="js/indicators/OBV.js"></script>
-<script src="js/indicators/ParabolicSAR.js"></script>
-<script src="js/indicators/ROC.js"></script>
-<script src="js/indicators/Stochastic.js"></script>
-<script src="js/indicators/SuperTrend.js"></script>
-<script src="js/indicators/TEMA.js"></script>
-<script src="js/indicators/VWAP.js"></script>
-<script src="js/indicators/WilliamsR.js"></script>
+            <!-- Key Input 4: Massive -->
+            <div style="display:flex; flex-direction:column; gap:3px;">
+                <div style="display:flex; justify-content:space-between; font-size:11px;">
+                    <label class="text-bold">4. Massive API Key</label>
+                    <span class="text-dim">Market Intelligence</span>
+                </div>
+                <input id="cfgMassiveKey" type="text" style="background:var(--bg-base); border:1px solid var(--border-subtle); color:#fff; font-family:var(--font-mono); font-size:11px; padding:6px; border-radius:4px;" placeholder="Paste Massive API Key">
+            </div>
 
-<!-- Analytics -->
-<script src="js/analytics/MovingAverage.js"></script>
-<script src="js/analytics/RSI.js"></script>
-<script src="js/analytics/MACD.js"></script>
-<script src="js/analytics/BollingerBands.js"></script>
-<script src="js/analytics/CorrelationMatrix.js"></script>
-<script src="js/analytics/ImpliedVolatility.js"></script>
-<script src="js/analytics/Greeks.js"></script>
-<script src="js/analytics/BinomialTree.js"></script>
-<script src="js/analytics/PortfolioMetrics.js"></script>
+            <!-- Key Input 5: EIA API Key -->
+            <div style="display:flex; flex-direction:column; gap:3px;">
+                <div style="display:flex; justify-content:space-between; font-size:11px;">
+                    <label class="text-bold text-amber">5. U.S. EIA API v2 Key (Energy Intelligence)</label>
+                    <a href="https://www.eia.gov/opendata/register.php" target="_blank" class="text-amber" style="text-decoration:underline;">U.S. EIA ↗</a>
+                </div>
+                <input id="cfgEiaApiKey" type="text" style="background:var(--bg-base); border:1px solid var(--border-subtle); color:#fff; font-family:var(--font-mono); font-size:11px; padding:6px; border-radius:4px;" placeholder="Paste EIA API Key">
+            </div>
 
-<!-- Signals -->
-<script src="signals/Signal.js"></script>
-<script src="signals/SignalRule.js"></script>
-<script src="signals/SignalCondition.js"></script>
-<script src="signals/SignalRegistry.js"></script>
-<script src="signals/SignalFactory.js"></script>
-<script src="signals/SignalEngine.js"></script>
-<script src="signals/SIgnalHistory.js"></script>
+            <!-- Key Input 6: FRED API Key -->
+            <div style="display:flex; flex-direction:column; gap:3px;">
+                <div style="display:flex; justify-content:space-between; font-size:11px;">
+                    <label class="text-bold text-purple">6. Federal Reserve Economic Data (FRED) API Key</label>
+                    <a href="https://fred.stlouisfed.org/docs/api/api_key.html" target="_blank" class="text-amber" style="text-decoration:underline;">St. Louis Fed ↗</a>
+                </div>
+                <input id="cfgFredKey" type="text" style="background:var(--bg-base); border:1px solid var(--border-subtle); color:#fff; font-family:var(--font-mono); font-size:11px; padding:6px; border-radius:4px;" placeholder="Paste FRED API Key">
+            </div>
 
-<!-- Strategies -->
-<script src="Strategies/Strategy.js"></script>
-<script src="Strategies/StrategyRule.js"></script>
-<script src="Strategies/StrategyRegistry.js"></script>
-<script src="Strategies/StrategyFactory.js"></script>
-<script src="Strategies/StrategyPerformance.js"></script>
-<script src="Strategies/StrategyEngine.js"></script>
+            <!-- Key Input 7: UN Comtrade Key -->
+            <div style="display:flex; flex-direction:column; gap:3px;">
+                <div style="display:flex; justify-content:space-between; font-size:11px;">
+                    <label class="text-bold">7. UN Comtrade Global Trade Data Key</label>
+                    <a href="https://comtradeapi.un.org/" target="_blank" class="text-amber" style="text-decoration:underline;">UN Comtrade ↗</a>
+                </div>
+                <input id="cfgUnComtradeKey" type="text" style="background:var(--bg-base); border:1px solid var(--border-subtle); color:#fff; font-family:var(--font-mono); font-size:11px; padding:6px; border-radius:4px;" placeholder="Paste UN Comtrade Key">
+            </div>
 
-<!-- Execution -->
-<script src="js/execution/Order.js"></script>
-<script src="js/execution/Trade.js"></script>
-<script src="js/execution/OrderBook.js"></script>
-<script src="js/execution/CommissionModel.js"></script>
-<script src="js/execution/SlippageModel.js"></script>
-<script src="js/execution/OrderManager.js"></script>
-<script src="js/execution/PositionManager.js"></script>
-<script src="js/execution/TradeHistory.js"></script>
-<script src="js/execution/ExecutionEngine.js"></script>
-<script src="js/execution/ExecutionSImulator.js"></script>
+            <div id="settingsFeedback" style="display:none; padding:7px; border-radius:4px; font-size:11px; text-align:center;"></div>
 
-<!-- Portfolio -->
-<script src="js/portfolio/portfolioEngine.js"></script>
-<!-- DUPLICATE DECLARATION: transactions.js also declares `const OrderManager`,
-     which collides with js/execution/OrderManager.js above and throws
-     "Identifier 'OrderManager' has already been declared".
-     Disabled until transactions.js is refactored to USE OrderManager
-     instead of redefining it. -->
-<!-- <script src="js/portfolio/transactions.js"></script> -->
-<script src="js/portfolio/analytics.js"></script>
-<script src="js/portfolio/performance.js"></script>
-<script src="js/portfolio/optimization.js"></script>
+            <div style="display:flex; justify-content:flex-end; gap:8px; border-top:1px solid var(--border-subtle); padding-top:10px;">
+                <button onclick="window.terminalApp.closeSettingsModal()" class="fkey-btn" style="padding:6px 12px; cursor:pointer;">Cancel</button>
+                <button onclick="window.terminalApp.saveApiKeys()" class="fkey-btn active" style="padding:6px 16px; cursor:pointer; font-weight:700;">
+                    SAVE &amp; APPLY LIVE
+                </button>
+            </div>
+        </div>
+    </div>
 
-<!-- Risk -->
-<script src="js/risk/riskEngine.js"></script>
-<script src="js/risk/volatility.js"></script>
-<script src="js/risk/drawdown.js"></script>
-<script src="js/risk/sharpe.js"></script>
-<script src="js/risk/sortino.js"></script>
-<script src="js/risk/beta.js"></script>
-<script src="js/risk/alpha.js"></script>
-<script src="js/risk/correlation.js"></script>
-<script src="js/risk/var.js"></script>
-<script src="js/risk/cvar.js"></script>
-<script src="js/risk/monteCarlo.js"></script>
-<script src="js/risk/efficientFrontier.js"></script>
-<script src="js/risk/stressTest.js"></script>
+    <!-- ===================================================== -->
+    <!-- LIVE FINANCIAL NEWS WIRE DRAWER (BLOOMBERG TOP / N)   -->
+    <!-- ===================================================== -->
+    <div id="newsWireDrawer" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(10px); z-index:10000; align-items:center; justify-content:center;">
+        <div style="background:var(--bg-surface); border:1px solid var(--border-card); box-shadow:0 12px 36px rgba(0,0,0,0.85); width:94%; max-width:860px; height:80vh; max-height:680px; border-radius:8px; padding:16px; display:flex; flex-direction:column; gap:10px;">
+            <!-- Header -->
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="live-dot"></span>
+                    <span class="text-amber text-bold font-display" style="font-size:14px; letter-spacing:0.5px;">📰 LIVE FINANCIAL &amp; MARKET-MOVING NEWS WIRE (BLOOMBERG TOP)</span>
+                </div>
+                <button onclick="window.terminalApp.newsWireController.closeNewsDrawer()" style="background:transparent; border:none; color:var(--text-muted); font-size:18px; cursor:pointer;">&times;</button>
+            </div>
 
-<!-- Scanner -->
-<script src="js/scanner/ScannerRule.js"></script>
-<script src="js/scanner/ScannerCondition.js"></script>
-<script src="js/scanner/ScannerFilters.js"></script>
-<script src="js/scanner/ScannerTemplates.js"></script>
-<script src="js/scanner/ScannerResult.js"></script>
-<script src="js/scanner/ScannerHistory.js"></script>
-<script src="js/scanner/ScannerWatchlist.js"></script>
-<script src="js/scanner/ScannerAlerts.js"></script>
-<script src="js/scanner/ScannerScheduler.js"></script>
-<script src="js/scanner/ScannerEngine.js"></script>
+            <!-- Category Filters -->
+            <div style="display:flex; gap:6px; flex-wrap:wrap; border-bottom:1px solid var(--border-subtle); padding-bottom:6px;">
+                <button class="fkey-btn news-cat-btn active" data-category="general">⚡ ALL TOP STORIES</button>
+                <button class="fkey-btn news-cat-btn" data-category="general">🏢 EQUITIES &amp; CORPORATE</button>
+                <button class="fkey-btn news-cat-btn" data-category="forex">💱 FOREX &amp; CENTRAL BANKS</button>
+                <button class="fkey-btn news-cat-btn" data-category="crypto">₿ CRYPTO &amp; DIGITAL ASSETS</button>
+                <button class="fkey-btn news-cat-btn" data-category="merger">🤝 M&amp;A &amp; DEALS</button>
+            </div>
 
-<!-- Notifications -->
-<script src="js/notifications/NotificationSound.js"></script>
-<script src="js/notifications/NotificationBadge.js"></script>
-<script src="js/notifications/NotificationHistory.js"></script>
-<script src="js/notifications/NotificationSettings.js"></script>
-<script src="js/notifications/NotificationCenter.js"></script>
-<script src="js/notifications/NotificationManager.js"></script>
+            <!-- News List Scroll Container -->
+            <div id="newsWireContent" style="flex:1; overflow-y:auto; padding-right:4px;">
+                <div style="color:var(--text-muted); padding:30px; text-align:center;">
+                    <span class="live-dot" style="margin-right:6px;"></span> Loading live financial news wire...
+                </div>
+            </div>
 
-<!-- News -->
-<script src="js/news/NewsCache.js"></script>
-<script src="js/news/NewsFormatter.js"></script>
-<script src="js/news/NewsCard.js"></script>
-<script src="js/news/NewsFilter.js"></script>
-<script src="js/news/NewsSearch.js"></script>
-<script src="js/news/NewsSentiment.js"></script>
-<script src="js/news/NewsBookmark.js"></script>
-<script src="js/news/NewsAlerts.js"></script>
-<script src="js/news/NewsManager.js"></script>
-<script src="js/news/NewsSimulator.js"></script>
-<script src="js/news/NewsFeed.js"></script>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-subtle); padding-top:8px; font-size:10px; color:var(--text-dim);">
+                <span>Feed: Finnhub Institutional News Wire | Real-Time Global Feeds</span>
+                <button onclick="window.terminalApp.newsWireController.closeNewsDrawer()" class="fkey-btn" style="padding:4px 12px; cursor:pointer;">Close Wire</button>
+            </div>
+        </div>
+    </div>
 
-<!-- Components -->
-<script src="js/components/Card.js"></script>
-<script src="js/components/Panel.js"></script>
-<script src="js/components/Modal.js"></script>
-<script src="js/components/Tabs.js"></script>
-<script src="js/components/Table.js"></script>
-<script src="js/components/Toolbar.js"></script>
-<script src="js/components/Sparkline.js"></script>
-<script src="js/components/Gauge.js"></script>
-<script src="js/components/Splitter.js"></script>
-<script src="js/components/DockPanel.js"></script>
-
-<!-- Dashboard -->
-<script src="js/dashboard/dashboard.js"></script>
-<script src="js/dashboard/portfolioDashboard.js"></script>
-<script src="js/dashboard/orderBookWidget.js"></script>
-<script src="js/dashboard/pnlDashboard.js"></script>
-<script src="js/dashboard/riskDashboard.js"></script>
-<script src="js/dashboard/performanceDashboard.js"></script>
-<script src="js/dashboard/heatmap.js"></script>
-<script src="js/dashboard/alertsDashboard.js"></script>
-<script src="js/dashboard/chartsDashboard.js"></script>
-<script src="js/dashboard/frontierChart.js"></script>
-<script src="js/dashboard/monteCarloChart.js"></script>
-
-<!-- Charts -->
-<script src="js/charts/indicators.js"></script>
-<script src="js/charts/candlestick.js"></script>
-<script src="js/charts/chartControls.js"></script>
-
-<!-- Widgets -->
-<script src="js/widgets/clock.js"></script>
-<script src="js/widgets/statusBar.js"></script>
-<script src="js/widgets/alerts.js"></script>
-<!-- DUPLICATE DECLARATION: toolBar.js also declares `class Toolbar`,
-     which collides with js/components/Toolbar.js below and throws
-     "Identifier 'Toolbar' has already been declared".
-     Disabled until toolBar.js is refactored to USE Toolbar
-     instead of redefining it. -->
-<!-- <script src="js/widgets/toolBar.js"></script> -->
-
-<!-- UI -->
-<script src="js/ui/ThemeManager.js"></script>
-<script src="js/ui/ResponsiveManager.js"></script>
-<script src="js/ui/AnimationManager.js"></script>
-<script src="js/ui/Tooltip.js"></script>
-<script src="js/ui/ContextMenu.js"></script>
-<script src="js/ui/CommandPalette.js"></script>
-<script src="js/ui/KeyboardManager.js"></script>
-<script src="js/ui/LoadingOverlay.js"></script>
-<script src="js/ui/WindowManager.js"></script>
-
-
-
-<!-- Layouts -->
-<script src="js/layouts/layoutManager.js"></script>
-<script src="js/layouts/workspaceManager.js"></script>
-<script src="js/layouts/dragManager.js"></script>
-<script src="js/layouts/resizeManager.js"></script>
-
-<!-- Terminal -->
-<script src="js/terminal/commands.js"></script>
-<script src="js/terminal/commandBar.js"></script>
-<script src="js/terminal/shortcuts.js"></script>
-<script src="js/terminal/terminal.js"></script>
-
-<!-- AI -->
-<script src="js/ai/PromptEngine.js"></script>
-<script src="js/ai/ContextMemory.js"></script>
-<script src="js/ai/CommandInterpreter.js"></script>
-<script src="js/ai/AIManager.js"></script>
-<script src="js/ai/Copilot.js"></script>
-<script src="js/ai/TradeAssistant.js"></script>
-<script src="js/ai/Portfolio.js"></script>
-<script src="js/ai/RiskAdvisor.js"></script>
-<script src="js/ai/NewsAnalyzer.js"></script>
-<script src="js/ai/MarketSummarizer.js"></script>
-<script src="js/ai/SignalExplainer.js"></script>
-<script src="js/ai/StrategyGenerator.js"></script>
-
-<script src="js/core/LiveDashboard.js"></script>
-<script src="js/app.js"></script>
+    <!-- ===================================================== -->
+    <!-- TERMINAL JAVASCRIPT MODULES                           -->
+    <!-- ===================================================== -->
+    <script src="js/mock_snapshot_cache.js"></script>
+    <script src="js/api_client.js"></script>
+    <script src="js/ticker_tape.js"></script>
+    <script src="js/chart_engine.js"></script>
+    <script src="js/orderbook.js"></script>
+    <script src="js/debt_health.js"></script>
+    <script src="js/splc_graph.js"></script>
+    <script src="js/maritime_map.js"></script>
+    <script src="js/commodities_macro.js"></script>
+    <script src="js/news_wire.js"></script>
+    <script src="js/command_bar.js"></script>
+    <script src="js/terminal_app.js"></script>
 
 </body>
-
 </html>

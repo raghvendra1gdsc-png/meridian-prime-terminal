@@ -1,0 +1,657 @@
+/* ==========================================================
+   Meridian Prime Terminal - High-Density Institutional Layout
+   ========================================================== */
+
+/* ==========================================================
+   [1] TOP HEADER & STATUS BAR
+   ========================================================== */
+#terminalHeader {
+    background: var(--bg-header);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 100;
+}
+
+.brand-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    background: linear-gradient(135deg, var(--accent-amber), #fff 80%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.market-sessions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.session-clock {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.session-clock .clock-badge {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    letter-spacing: 0.3px;
+}
+
+.clock-open {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--accent-green);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.clock-closed {
+    background: rgba(100, 116, 139, 0.15);
+    color: var(--text-dim);
+    border: 1px solid var(--border-subtle);
+}
+
+.system-telemetry {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.theme-select {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+}
+
+.theme-select:hover {
+    border-color: var(--accent-amber);
+    color: var(--text-primary);
+}
+
+/* ==========================================================
+   COMMAND BAR & FAST ACTION CHIPS
+   ========================================================== */
+#commandBarContainer {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.command-prompt-box {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border-accent);
+    box-shadow: 0 0 10px var(--accent-amber-glow);
+    padding: 4px 10px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.command-prompt-box:focus-within {
+    border-color: var(--accent-amber);
+    box-shadow: 0 0 16px var(--accent-amber-glow);
+}
+
+.command-symbol {
+    color: var(--accent-amber);
+    font-weight: 800;
+    margin-right: 8px;
+    font-size: 13px;
+}
+
+#commandInput {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--accent-amber);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+#commandInput::placeholder {
+    color: var(--text-dim);
+    font-weight: 400;
+}
+
+.function-keys {
+    display: flex;
+    gap: 4px;
+}
+
+.fkey-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 8px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.15s ease;
+}
+
+.fkey-btn:hover {
+    border-color: var(--accent-amber);
+    color: var(--accent-amber);
+    background: rgba(255, 170, 0, 0.08);
+}
+
+.fkey-btn.active {
+    background: var(--accent-amber);
+    color: #000;
+    font-weight: 800;
+    border-color: var(--accent-amber);
+}
+
+/* Fast Ticker Chips */
+.fast-chips {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.chip-btn {
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.chip-btn:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+}
+
+/* ==========================================================
+   TICKER TAPE MARQUEE
+   ========================================================== */
+#tickerTapeBar {
+    background: rgba(0, 0, 0, 0.6);
+    border-bottom: 1px solid var(--border-subtle);
+    height: 30px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.tape-track {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    animation: marquee-scroll 40s linear infinite;
+}
+
+.tape-track:hover {
+    animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+.tape-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    border-right: 1px solid var(--border-subtle);
+    cursor: pointer;
+    font-size: 11.5px;
+    transition: background 0.15s ease;
+}
+
+.tape-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.tape-symbol {
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+/* ==========================================================
+   MAIN 5-PANEL WORKSPACE GRID
+   ========================================================== */
+#terminalWorkspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 2.2fr 1.8fr;
+    grid-template-rows: 1.15fr 1.0fr;
+    gap: 8px;
+    padding: 8px;
+    background: var(--bg-base);
+    overflow: hidden;
+}
+
+/* Panel Glass Containers */
+.terminal-panel {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-card);
+    border-radius: 6px;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.terminal-panel:hover {
+    border-color: var(--border-accent);
+}
+
+.panel-header {
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 30px;
+}
+
+.panel-title {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: var(--accent-amber);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.panel-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.panel-body {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    position: relative;
+}
+
+/* ==========================================================
+   [2] PANEL: LIVE CHARTING & LEVEL 2 ORDER BOOK
+   ========================================================== */
+#panelChartOrderBook {
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
+}
+
+.chart-ob-split {
+    display: grid;
+    grid-template-columns: 1fr 310px;
+    height: 100%;
+    gap: 10px;
+}
+
+.chart-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+}
+
+.chart-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 6px;
+}
+
+.timeframe-group, .indicator-group {
+    display: flex;
+    gap: 3px;
+}
+
+.tf-btn, .ind-btn {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.15s ease;
+}
+
+.tf-btn.active, .ind-btn.active {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    background: rgba(6, 182, 212, 0.12);
+    font-weight: 700;
+    box-shadow: 0 0 8px var(--accent-cyan-glow);
+}
+
+#tradingviewChart {
+    flex: 1;
+    min-height: 200px;
+    width: 100%;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+/* Order Book Section */
+.orderbook-section {
+    border-left: 1px solid var(--border-subtle);
+    padding-left: 10px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.ob-header-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 5px;
+}
+
+.ob-ladder-table {
+    width: 100%;
+    font-size: 10.5px;
+    border-collapse: collapse;
+}
+
+.ob-ladder-table th {
+    color: var(--text-muted);
+    font-weight: 600;
+    text-align: right;
+    padding: 2px 4px;
+}
+
+.ob-ladder-table td {
+    padding: 2px 4px;
+    text-align: right;
+}
+
+.ob-bid-row { color: var(--accent-green); position: relative; }
+.ob-ask-row { color: var(--accent-red); position: relative; }
+
+.depth-bar {
+    position: absolute;
+    top: 0; bottom: 0;
+    opacity: 0.2;
+    z-index: 0;
+    border-radius: 2px;
+}
+.depth-bar.bid { right: 0; background: var(--accent-green); }
+.depth-bar.ask { left: 0; background: var(--accent-red); }
+
+.ob-spread-badge {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px dashed var(--border-card);
+    text-align: center;
+    padding: 4px 0;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--accent-amber);
+    margin: 4px 0;
+    border-radius: 3px;
+}
+
+/* ==========================================================
+   [3] PANEL: SEC EDGAR FUNDAMENTALS & DEBT HEALTH
+   ========================================================== */
+#panelFundamentals {
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+}
+
+.fundamentals-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.metrics-box {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-subtle);
+    border-radius: 5px;
+    padding: 9px;
+}
+
+.metrics-box h4 {
+    font-family: var(--font-display);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent-amber);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 3px;
+}
+
+.metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    font-size: 11px;
+}
+
+.metric-label { color: var(--text-secondary); }
+.metric-value { font-weight: 600; }
+
+/* Altman Z-Score Dial Card */
+.altman-meter-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    padding: 10px;
+    border-radius: 5px;
+    margin-top: 8px;
+}
+
+.altman-bar-container {
+    height: 9px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 5px;
+    position: relative;
+    margin: 8px 0 5px 0;
+    overflow: hidden;
+}
+
+.altman-bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================================
+   [4] PANEL: SPLC SUPPLY CHAIN GRAPH
+   ========================================================== */
+#panelSupplyChain {
+    grid-column: 1 / 2;
+    grid-row: 2 / 3;
+}
+
+#splcGraphContainer {
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+    background: #040508;
+    position: relative;
+    border-radius: 4px;
+    border: 1px solid var(--border-subtle);
+}
+
+/* ==========================================================
+   [5] PANEL: EIA COMMODITIES & GLOBAL MACRO MATRIX
+   ========================================================== */
+#panelCommoditiesMacro {
+    grid-column: 2 / 3;
+    grid-row: 2 / 3;
+}
+
+.commodities-macro-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    height: 100%;
+}
+
+.commodities-table, .macro-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+
+.commodities-table td, .macro-table td {
+    padding: 3px 4px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.commodities-table tr:hover, .macro-table tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.yield-inversion-alert {
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* ==========================================================
+   PANEL MAXIMIZATION & FULLSCREEN DRILL-DOWN MODES
+   ========================================================== */
+.terminal-panel.maximized {
+    position: fixed !important;
+    top: 38px !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: 8px !important;
+    width: calc(100vw - 16px) !important;
+    height: calc(100vh - 46px) !important;
+    z-index: 500 !important;
+    border-color: var(--accent-amber) !important;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.95), 0 0 20px rgba(255, 170, 0, 0.3) !important;
+    animation: panel-zoom-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes panel-zoom-in {
+    from { transform: scale(0.97); opacity: 0.8; }
+    to { transform: scale(1.0); opacity: 1.0; }
+}
+
+.panel-btn-maximize {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: var(--font-mono);
+}
+
+.panel-btn-maximize:hover {
+    border-color: var(--accent-amber);
+    color: var(--accent-amber);
+    background: rgba(255, 170, 0, 0.1);
+}
+
+/* ==========================================================
+   COMMAND BAR AUTOCOMPLETE POPUP
+   ========================================================== */
+.command-autocomplete-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: rgba(10, 14, 20, 0.98);
+    border: 1px solid var(--accent-amber);
+    border-radius: 4px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.95), 0 0 15px rgba(255, 170, 0, 0.2);
+    z-index: 10000;
+    max-height: 250px;
+    overflow-y: auto;
+    backdrop-filter: blur(16px);
+}
+
+.command-autocomplete-item {
+    padding: 7px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    transition: background 0.15s ease;
+}
+
+.command-autocomplete-item:hover, .command-autocomplete-item.active {
+    background: rgba(255, 170, 0, 0.14);
+    color: var(--accent-amber);
+}
+
+/* Flash Animations on OrderBook Live Updates */
+.flash-bid { animation: flash-green 0.35s ease; }
+.flash-ask { animation: flash-red 0.35s ease; }
+
+@keyframes flash-green {
+    0% { background-color: rgba(0, 255, 102, 0.3); }
+    100% { background-color: transparent; }
+}
+
+@keyframes flash-red {
+    0% { background-color: rgba(255, 51, 51, 0.3); }
+    100% { background-color: transparent; }
+}
+

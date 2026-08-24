@@ -1,6 +1,5 @@
 /* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   Monte Carlo Worker
+ Monte Carlo Worker
 ========================================================== */
 
 "use strict";

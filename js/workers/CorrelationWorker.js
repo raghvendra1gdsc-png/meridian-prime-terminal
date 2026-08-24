@@ -1,6 +1,5 @@
 /* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   Correlation Worker
+  Correlation Worker
 ========================================================== */
 
 "use strict";

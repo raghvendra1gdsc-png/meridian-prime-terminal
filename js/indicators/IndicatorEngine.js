@@ -1,7 +1,4 @@
 /* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   Indicator Engine
-
    Responsibilities:
    - Manage indicator lifecycle
    - Register active indicators

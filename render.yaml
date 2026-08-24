@@ -1,0 +1,33 @@
+# ==========================================================
+# QuantTrack Bloomberg Terminal X - Render Blueprint Deploy Config
+# ==========================================================
+
+services:
+  - type: web
+    name: meridian-prime-terminal
+    runtime: python
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "uvicorn src.main:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: ENVIRONMENT
+        value: production
+      - key: SEC_USER_AGENT
+        value: "MeridianPrimeTerminal admin@meridiancapital.com"
+      - key: FINNHUB_API_KEY
+        sync: false
+      - key: ALPHA_VANTAGE_API_KEY
+        sync: false
+      - key: MASSIVE_API_KEY
+        sync: false
+      - key: EIA_API_KEY
+        sync: false
+      - key: FRED_API_KEY
+        sync: false
+      - key: UN_COMTRADE_API_KEY
+        sync: false
+      - key: CACHE_DEFAULT_TTL_SECONDS
+        value: "3600"

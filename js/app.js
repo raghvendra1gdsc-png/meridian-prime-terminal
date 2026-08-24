@@ -1,6 +1,5 @@
 /* ==========================================================
-   JPMC PORTFOLIO TRACKER
-   Application Bootstrap
+Application Bootstrap
 ========================================================== */
 
 "use strict";
@@ -839,47 +838,192 @@ class Application {
 
     async initializeIndicatorEngine() {
 
-        console.log("Loading IndicatorEngine...");
+    console.log("Loading IndicatorEngine...");
 
-        if (typeof IndicatorEngine !== "undefined") {
-            this.indicatorEngine = new IndicatorEngine({
-                registry: this.indicatorRegistry,
-                factory: this.indicatorFactory,
-                candleStore: this.candleStore,
-                eventBus: this.eventBus
-            });
-        }
-        else if (window.IndicatorEngine) {
-            this.indicatorEngine = new window.IndicatorEngine({
-                registry: this.indicatorRegistry,
-                factory: this.indicatorFactory,
-                candleStore: this.candleStore,
-                eventBus: this.eventBus
-            });
-        }
-        else {
-            this.indicatorEngine = { calculate() { return {}; } };
-        }
+    if (typeof IndicatorEngine !== "undefined") {
 
-        this.registerModule("indicatorEngine", this.indicatorEngine);
+        this.indicatorEngine = new IndicatorEngine({
+            registry: this.indicatorRegistry,
+            factory: this.indicatorFactory,
+            eventBus: null // app.js owns the emit; avoid double-firing indicator:update
+        });
+
+    }
+    else if (window.IndicatorEngine) {
+
+        this.indicatorEngine = new window.IndicatorEngine({
+            registry: this.indicatorRegistry,
+            factory: this.indicatorFactory,
+            eventBus: null
+        });
+
+    }
+    else {
+
+        this.indicatorEngine = { calculate() { return {}; } };
 
     }
 
+    this.registerDefaultIndicator();
+
+    this.registerModule("indicatorEngine", this.indicatorEngine);
+
+}
+
+registerDefaultIndicator() {
+
+    if (!this.indicatorEngine || !this.indicatorEngine.addIndicator) return;
+
+    const sma = {
+
+        period: 10,
+        enabled: true,
+
+        isEnabled() {
+            return this.enabled;
+        },
+
+        calculate(candles) {
+
+            if (!Array.isArray(candles) || candles.length === 0) return null;
+
+            const closes = candles
+                .slice(-this.period)
+                .map(c => c.close)
+                .filter(v => typeof v === "number");
+
+            if (!closes.length) return null;
+
+            const sma = closes.reduce((a, b) => a + b, 0) / closes.length;
+            const lastPrice = closes[closes.length - 1];
+
+            return {
+                sma: Number(sma.toFixed(4)),
+                lastPrice,
+                aboveSma: lastPrice > sma
+            };
+
+        }
+
+    };
+
+    const rsi = {
+
+        period: 14,
+        enabled: true,
+
+        isEnabled() {
+            return this.enabled;
+        },
+
+        calculate(candles) {
+
+            if (!Array.isArray(candles) || candles.length < this.period + 1) return null;
+
+            const closes = candles
+                .slice(-(this.period + 1))
+                .map(c => c.close)
+                .filter(v => typeof v === "number");
+
+            if (closes.length < this.period + 1) return null;
+
+            let gains = 0;
+            let losses = 0;
+
+            for (let i = 1; i < closes.length; i++) {
+
+                const diff = closes[i] - closes[i - 1];
+
+                if (diff >= 0) gains += diff;
+                else losses += Math.abs(diff);
+
+            }
+
+            const avgGain = gains / this.period;
+            const avgLoss = losses / this.period;
+
+            if (avgLoss === 0) {
+                return { rsi: 100 };
+            }
+
+            const rs = avgGain / avgLoss;
+            const rsiValue = 100 - (100 / (1 + rs));
+
+            return { rsi: Number(rsiValue.toFixed(2)) };
+
+        }
+
+    };
+
+    this.indicatorEngine.addIndicator("sma-10", sma);
+    this.indicatorEngine.addIndicator("rsi-14", rsi);
+
+}
     /* ======================================================
        STRATEGIES
     ====================================================== */
 
     async initializeStrategies() {
 
-        console.group("Strategies");
-        await this.initializeStrategyRegistry();
-        await this.initializeStrategyFactory();
-        await this.initializeStrategyEngine();
-        await this.connectIndicatorPipeline();
-        await this.connectStrategyPipeline();
-        console.groupEnd();
+    console.group("Strategies");
+    await this.initializeStrategyRegistry();
+    await this.initializeStrategyFactory();
+    await this.initializeStrategyEngine();
+    await this.registerDefaultStrategy();
+    await this.connectIndicatorPipeline();
+    await this.connectStrategyPipeline();
+    console.groupEnd();
 
-    }
+}
+
+async registerDefaultStrategy() {
+
+    if (!this.strategyEngine || !this.strategyEngine.addStrategy) return;
+
+    const momentumStrategy = {
+
+        name: "MomentumWatch",
+        enabled: true,
+
+        isEnabled() {
+            return this.enabled;
+        },
+
+        analyze({ data }) {
+
+            if (!data || typeof data.price !== "number" || !data.symbol) return null;
+
+            const symbol = data.symbol;
+
+            this._lastPrices = this._lastPrices || {};
+
+            const prev = this._lastPrices[symbol];
+            this._lastPrices[symbol] = data.price;
+
+            if (prev == null) return null;
+
+            const pctChange = ((data.price - prev) / prev) * 100;
+
+            if (Math.abs(pctChange) < 0.1) return null;
+
+            const sma = data.indicators?.["sma-10"];
+
+            return {
+                symbol,
+                direction: pctChange > 0 ? "BUY" : "SELL",
+                strength: Math.abs(pctChange),
+                price: data.price,
+                pctChange: Number(pctChange.toFixed(3)),
+                aboveSma: sma?.aboveSma ?? null
+            };
+
+        }
+
+    };
+
+    this.strategyEngine.addStrategy("momentum-watch", momentumStrategy);
+
+} 
 
     async initializeStrategyRegistry() {
 
@@ -954,37 +1098,54 @@ class Application {
 
     async connectIndicatorPipeline() {
 
-        if (!this.eventBus) return;
+    if (!this.eventBus) return;
 
-        this.eventBus.on("market:update", marketData => {
+    this.eventBus.on("market:update", marketData => {
 
-            if (this.candleStore && this.candleStore.add) {
-                this.candleStore.add(marketData);
-            }
+        if (!marketData || !marketData.symbol) return;
 
-            if (this.indicatorEngine && this.indicatorEngine.calculate) {
-                const indicators = this.indicatorEngine.calculate(marketData);
-                this.eventBus.emit("indicator:update", indicators);
-            }
+        const candle = {
+            time: marketData.timestamp,
+            open: marketData.price,
+            high: marketData.price,
+            low: marketData.price,
+            close: marketData.price,
+            volume: marketData.volume
+        };
 
-        });
+        if (this.candleStore && this.candleStore.add) {
+            this.candleStore.add(marketData.symbol, "tick", candle);
+        }
 
-    }
+        
+    });
 
+}
     async connectStrategyPipeline() {
 
-        if (!this.eventBus) return;
+    if (!this.eventBus) return;
 
-        this.eventBus.on("indicator:update", indicators => {
+    this.eventBus.on("indicator:update", indicators => {
 
-            if (!this.strategyEngine || !this.strategyEngine.evaluate) return;
+        if (!this.strategyEngine || !this.strategyEngine.process) return;
 
-            const signals = this.strategyEngine.evaluate(indicators);
-            this.eventBus.emit("strategy:signals", signals);
+        const results = this.strategyEngine.process(indicators);
 
-        });
+        if (results && results.length) {
 
-    }
+            const signals = results
+                .map(r => r.output)
+                .filter(Boolean);
+
+            if (signals.length) {
+                this.eventBus.emit("strategy:signals", signals);
+            }
+
+        }
+
+    });
+
+}
 
     checkAnalyticsHealth() {
         return {
@@ -1121,26 +1282,54 @@ class Application {
 
     async connectExecutionPipeline() {
 
-        if (!this.eventBus) return;
+    if (!this.eventBus) return;
 
-        this.eventBus.on("strategy:signals", signals => {
+    this._lastAutoTrade = this._lastAutoTrade || {};
+    const cooldownMs = 8000;
 
-            if (!signals) return;
+    this.eventBus.on("strategy:signals", signals => {
 
-            const list = Array.isArray(signals) ? signals : [signals];
+        if (!signals) return;
 
-            list.forEach(signal => {
+        const list = Array.isArray(signals) ? signals : [signals];
 
-                if (this.executionEngine && this.executionEngine.execute) {
-                    const order = this.executionEngine.execute(signal);
-                    this.eventBus.emit("execution:order", order);
+        list.forEach(signal => {
+
+            if (!signal || !signal.symbol || !signal.direction) return;
+
+            const now = Date.now();
+            const last = this._lastAutoTrade[signal.symbol] || 0;
+
+            if (now - last < cooldownMs) return;
+
+            if (typeof placeOrder !== "function") return;
+
+            const order = placeOrder({
+                symbol: signal.symbol,
+                side: signal.direction,
+                type: "MARKET",
+                quantity: 1
+            });
+
+            if (order) {
+
+                this._lastAutoTrade[signal.symbol] = now;
+
+                this.eventBus.emit("execution:order", order);
+
+                if (this.liveDashboard && this.liveDashboard.aiSay) {
+                    this.liveDashboard.aiSay(
+                        `Strategy signal: ${signal.direction} ${signal.symbol} (${signal.pctChange}% move) — auto-order placed.`
+                    );
                 }
 
-            });
+            }
 
         });
 
-    }
+    });
+
+}
 
     checkExecutionHealth() {
         return {
@@ -1368,51 +1557,92 @@ class Application {
 
     async initializeScanner() {
 
-        console.group("Scanner");
-        await this.initializeScannerEngine();
-        await this.connectScannerPipeline();
-        console.groupEnd();
+    console.group("Scanner");
+    await this.initializeScannerEngine();
+    await this.connectScannerPipeline();
+    console.groupEnd();
 
+}
+
+async initializeScannerEngine() {
+
+    console.log("Loading ScannerEngine...");
+
+    if (typeof ScannerEngine !== "undefined") {
+        this.scannerEngine = new ScannerEngine({
+            eventBus: this.eventBus,
+            marketDataService: this.marketDataService
+        });
+    }
+    else if (window.ScannerEngine) {
+        this.scannerEngine = new window.ScannerEngine({
+            eventBus: this.eventBus,
+            marketDataService: this.marketDataService
+        });
+    }
+    else {
+        this.scannerEngine = { scan() { return []; } };
     }
 
-    async initializeScannerEngine() {
+    if (this.scannerEngine.addRule) {
 
-        console.log("Loading ScannerEngine...");
+        this._scannerLastPrices = this._scannerLastPrices || {};
 
-        if (typeof ScannerEngine !== "undefined") {
-            this.scannerEngine = new ScannerEngine({
-                eventBus: this.eventBus,
-                marketData: this.marketDataService
-            });
-        }
-        else if (window.ScannerEngine) {
-            this.scannerEngine = new window.ScannerEngine({
-                eventBus: this.eventBus,
-                marketData: this.marketDataService
-            });
-        }
-        else {
-            this.scannerEngine = { scan() { return []; } };
-        }
+        this.scannerEngine.addRule({
+            id: "momentum-scan",
+            name: "Momentum Scan",
+            evaluate: data => {
 
-        this.registerModule("scannerEngine", this.scannerEngine);
+                if (!data || !data.symbol || typeof data.price !== "number") return false;
 
-    }
+                const prev = this._scannerLastPrices[data.symbol];
+                this._scannerLastPrices[data.symbol] = data.price;
 
-    async connectScannerPipeline() {
+                if (prev == null) return false;
 
-        if (!this.eventBus) return;
+                const pct = Math.abs(((data.price - prev) / prev) * 100);
 
-        this.eventBus.on("market:update", market => {
+                return pct >= 0.1;
 
-            if (this.scannerEngine && this.scannerEngine.scan) {
-                const results = this.scannerEngine.scan(market);
-                this.eventBus.emit("scanner:updated", results);
             }
-
         });
 
     }
+
+    this.registerModule("scannerEngine", this.scannerEngine);
+
+}
+
+async connectScannerPipeline()  {
+
+    if (!this.eventBus) return;
+
+    this._scannerSymbols = this.watchSymbols || ["AAPL","MSFT","NVDA","AMZN","GOOGL","META","TSLA","BTCUSD"];
+
+    this.eventBus.on("market:update", async market => {
+
+        if (!this.scannerEngine || !this.scannerEngine.scan) return;
+
+        if (this.scannerEngine.running) return; // avoid overlapping scans
+
+        try {
+
+            const results = await this.scannerEngine.scan(this._scannerSymbols);
+
+            if (results && results.length) {
+                this.eventBus.emit("scanner:updated", results);
+            }
+
+        }
+        catch (error) {
+
+            console.warn("[Scanner] scan failed:", error);
+
+        }
+
+    });
+
+}
 
     /* ======================================================
        NOTIFICATIONS
@@ -2314,30 +2544,201 @@ this.eventBus.on("market:update", data => {
 
     async connectAIAssistants() {
 
-        if (!this.eventBus) return;
+    if (!this.eventBus) return;
 
-        this.eventBus.on("strategy:signals", signals => {
-            this.signalExplainer?.analyze?.(signals);
+    this._lastFlatIndicators = this._lastFlatIndicators || {};
+
+    this.eventBus.on("indicator:update", payload => {
+        if (payload?.symbol) {
+            this._lastFlatIndicators[payload.symbol] = payload.flat;
+        }
+    });
+
+    this.buildTradePlan = (symbol, riskPercent = 1) => {
+
+    if (!this.tradeAssistant || !this.tradeAssistant.buildTradePlan) return null;
+
+    const asset = typeof getAsset === "function" ? getAsset(symbol) : null;
+
+    if (!asset) return null;
+
+    const atr = this.liveDashboard?.calculateATR?.(symbol);
+
+    if (!atr) return { error: "Not enough price history yet for ATR." };
+
+    // Rough account value: total portfolio value + a flat notional cash base
+    const orders = typeof getFilledOrders === "function" ? getFilledOrders() : [];
+
+    let portfolioValue = 100000; // notional starting equity for sizing purposes
+
+    const plan = this.tradeAssistant.buildTradePlan({
+        symbol,
+        accountValue: portfolioValue,
+        entry: asset.price,
+        atr,
+        direction: "long",
+        riskPercent
+    });
+
+    return plan;
+
+};
+
+    this.eventBus.on("strategy:signals", signals => {
+
+        if (!this.signalExplainer || !this.signalExplainer.explain) return;
+
+        const list = Array.isArray(signals) ? signals : [signals];
+
+        list.forEach(signal => {
+
+            if (!signal || !signal.symbol) return;
+
+            const indicatorContext =
+                this._lastFlatIndicators[signal.symbol] || { price: signal.price };
+
+            const explanation = this.signalExplainer.explain(
+                signal.symbol,
+                signal.direction,
+                indicatorContext
+            );
+
+            if (this.liveDashboard && this.liveDashboard.aiSay) {
+                this.liveDashboard.aiSay(explanation.summary);
+            }
+
         });
 
-        this.eventBus.on("portfolio:updated", portfolio => {
-            this.portfolioAdvisor?.analyze?.(portfolio);
+    });
+
+    this.eventBus.on("portfolio:updated", () => {
+
+    if (!this.portfolioAdvisor || !this.portfolioAdvisor.review) return;
+
+    const orders = typeof getFilledOrders === "function" ? getFilledOrders() : [];
+
+    const positions = {};
+
+    orders.forEach(order => {
+
+        if (!positions[order.symbol]) {
+            positions[order.symbol] = { symbol: order.symbol, qty: 0, cost: 0 };
+        }
+
+        const pos = positions[order.symbol];
+        const sign = order.side === "BUY" ? 1 : -1;
+
+        pos.qty += sign * order.quantity;
+        pos.cost += sign * order.quantity * (order.limitPrice || 0);
+
+    });
+
+    const holdings = Object.values(positions)
+
+        .filter(p => p.qty !== 0)
+
+        .map(p => {
+
+            const currentPrice =
+                (typeof getAsset === "function" ? getAsset(p.symbol)?.price : null) ?? 0;
+
+            return {
+                symbol: p.symbol,
+                value: p.qty * currentPrice,
+                sector: "Unclassified",
+                dailyReturns: []
+            };
+
         });
 
-        this.eventBus.on("risk:updated", risk => {
-            this.riskAdvisor?.analyze?.(risk);
-        });
+    if (!holdings.length) return;
 
-        this.eventBus.on("market:update", market => {
-            this.marketSummarizer?.summarize?.(market);
-        });
+    const result = this.portfolioAdvisor.review(holdings);
 
-        this.eventBus.on("news:update", news => {
-            this.newsAnalyzer?.analyze?.(news);
-        });
+    if (result.recommendations && result.recommendations.length && this.liveDashboard) {
+
+        const topRec = result.recommendations[0];
+
+        this.liveDashboard.aiSay(
+            `Portfolio review: ${topRec} (diversification score: ${result.diversificationScore.toFixed(0)}/100)`
+        );
 
     }
 
+});
+
+    this.eventBus.on("risk:updated", risk => {
+        this._lastRiskAdvisorRun = this._lastRiskAdvisorRun || {};
+
+this.eventBus.on("indicator:update", payload => {
+
+    if (!this.riskAdvisor || !this.riskAdvisor.analyze) return;
+    if (!payload || !payload.symbol) return;
+
+    const now = Date.now();
+    const last = this._lastRiskAdvisorRun[payload.symbol] || 0;
+
+    if (now - last < 15000) return; // throttle: once per 15s per symbol
+
+    const returns =
+        (this.liveDashboard?.returnHistory?.[payload.symbol]) || [];
+
+    if (returns.length < 10) return; // need enough history to be meaningful
+
+    this._lastRiskAdvisorRun[payload.symbol] = now;
+
+    const result = this.riskAdvisor.analyze(payload.symbol, returns);
+
+    if (this.liveDashboard && this.liveDashboard.aiSay) {
+        this.liveDashboard.aiSay(
+            `Risk (${payload.symbol}, ${result.riskRating}): ${result.commentary}`
+        );
+    }
+
+});
+    });
+
+    this.eventBus.on("market:update", market => {
+        this._lastSummaryRun = this._lastSummaryRun || {};
+
+this.eventBus.on("indicator:update", payload => {
+
+    if (!this.marketSummarizer || !this.marketSummarizer.summarize) return;
+    if (!payload || !payload.symbol) return;
+
+    const now = Date.now();
+    const last = this._lastSummaryRun[payload.symbol] || 0;
+
+    if (now - last < 12000) return; // throttle: once per 12s per symbol
+
+    const series = this.candleStore?.get?.(payload.symbol, "tick") ?? [];
+
+    if (series.length < 10) return; // need enough bars to summarize meaningfully
+
+    this._lastSummaryRun[payload.symbol] = now;
+
+    const indicators = payload.flat || {};
+
+    const result = this.marketSummarizer.summarize(payload.symbol, series, indicators);
+
+    if (this.liveDashboard && this.liveDashboard.aiSay) {
+
+        const note = result.notes[0];
+
+        this.liveDashboard.aiSay(
+            `${payload.symbol}: ${result.trend}, vol ${result.volatility}. ${note}`
+        );
+
+    }
+
+});
+    });
+
+    this.eventBus.on("news:update", news => {
+        this.newsAnalyzer?.analyze?.(news);
+    });
+
+}
     /* ======================================================
        STARTUP
     ====================================================== */

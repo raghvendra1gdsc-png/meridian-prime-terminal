@@ -1,0 +1,222 @@
+/* ==========================================================
+   QuantTrack Bloomberg Terminal X - D3 SPLC Supply Chain Styling
+   Zero-Overlap Hierarchical Layout, Glowing Bezier Curves & HUD Tooltips
+   ========================================================== */
+
+.splc-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+    user-select: none;
+}
+
+.splc-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.splc-stats {
+    display: flex;
+    gap: 12px;
+    font-size: 10.5px;
+    font-family: var(--font-mono);
+}
+
+.splc-svg {
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    background: radial-gradient(circle at center, rgba(13, 17, 23, 0.6) 0%, rgba(4, 5, 8, 0.95) 100%);
+    border-radius: 4px;
+}
+
+.splc-svg:active {
+    cursor: grabbing;
+}
+
+/* SPLC SVG Bezier Links */
+.splc-link {
+    fill: none;
+    stroke-opacity: 0.65;
+    stroke-width: 1.8px;
+    transition: stroke-width 0.2s ease, stroke-opacity 0.2s ease;
+}
+
+.splc-link:hover {
+    stroke-opacity: 1.0;
+    stroke-width: 3.5px;
+    filter: drop-shadow(0 0 8px currentColor);
+}
+
+.splc-link-critical {
+    stroke: #f43f5e;
+    stroke-dasharray: 6, 4;
+    animation: splc-dash 1.0s linear infinite;
+    stroke-width: 2.2px;
+}
+
+.splc-link-high {
+    stroke: #ffaa00;
+    stroke-dasharray: 8, 4;
+    animation: splc-dash 1.6s linear infinite;
+}
+
+.splc-link-low {
+    stroke: #10b981;
+}
+
+@keyframes splc-dash {
+    to { stroke-dashoffset: -12; }
+}
+
+/* SPLC Node Containers & Shapes */
+.splc-node-container {
+    cursor: pointer;
+}
+
+.splc-node-container:hover .splc-card-rect {
+    stroke-width: 2.2px;
+    filter: drop-shadow(0 0 10px currentColor);
+    fill: rgba(22, 27, 34, 0.98);
+}
+
+.splc-hub-title {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 800;
+    fill: #ffaa00;
+    letter-spacing: 0.6px;
+    pointer-events: none;
+}
+
+.splc-hub-subtitle {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    font-weight: 700;
+    fill: var(--text-muted);
+    letter-spacing: 0.5px;
+    pointer-events: none;
+}
+
+.splc-node-card-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    fill: #ffffff;
+    pointer-events: none;
+    letter-spacing: 0.2px;
+}
+
+.splc-node-card-sub {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 500;
+    fill: var(--text-muted);
+    pointer-events: none;
+}
+
+/* SPLC Glassmorphism HUD Hover Tooltip */
+.splc-hud-tooltip {
+    position: absolute;
+    display: none;
+    background: rgba(10, 14, 20, 0.97);
+    border: 1px solid var(--accent-amber);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.95), 0 0 18px rgba(255, 170, 0, 0.25);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-primary);
+    pointer-events: none;
+    z-index: 10000;
+    min-width: 290px;
+    max-width: 380px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    transition: opacity 0.15s ease;
+}
+
+.splc-tt-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+}
+
+.splc-tt-title {
+    font-weight: 800;
+    color: var(--accent-amber);
+    font-family: var(--font-display);
+    font-size: 12px;
+}
+
+.splc-tt-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 10.5px;
+}
+
+.splc-tt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.splc-tt-footer {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 5px;
+    margin-top: 6px;
+    font-size: 9px;
+    color: var(--text-dim);
+    font-style: italic;
+}
+
+/* SPLC Inspector Drawer (Bottom Sheet) */
+.splc-inspector-drawer {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    right: 6px;
+    background: rgba(14, 18, 26, 0.97);
+    border: 1px solid var(--accent-amber);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    display: none;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.9);
+    z-index: 20;
+    animation: drawer-slide-up 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.splc-inspector-drawer.active {
+    display: block;
+}
+
+@keyframes drawer-slide-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.splc-snippets-box {
+    margin-top: 8px;
+    padding: 7px 10px;
+    background: rgba(0, 0, 0, 0.6);
+    border-left: 3px solid var(--accent-amber);
+    border-radius: 3px;
+    font-size: 10px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    max-height: 56px;
+    overflow-y: auto;
+}
