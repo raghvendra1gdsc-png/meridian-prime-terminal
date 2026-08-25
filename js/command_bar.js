@@ -1,48 +1,51 @@
 /* ==========================================================
    Meridian Prime Terminal - Command Bar & Bloomberg Parser
-   Supports: <TICKER> DES, <TICKER> FA, <TICKER> SPLC, <TICKER> GP,
-   <TICKER> CRPR, <TICKER> OWN, <TICKER> N, ASKB <QUERY>, EQS, BQL,
-   AIS, EIA, TOP, CONFIG, HELP with interactive live autocomplete.
+   Supports: <TICKER> US <Equity> DES, <TICKER> US <Equity> SPLC,
+   <TICKER> US <Equity> GP, <TICKER> CRPR, <TICKER> OWN, <TICKER> N,
+   COMP <GO>, ASKB <QUERY>, EQS, BQL, AIS, EIA, TOP, CONFIG, HELP
+   with interactive live Bloomberg-syntax autocomplete & hotkeys.
    ========================================================== */
 
 "use strict";
 
 const BLOOMBERG_MNEMONICS = [
-    { cmd: "ASKB", desc: "Bloomberg Conversational AI Market Assistant (e.g. ASKB Why did NVDA surge?)" },
-    { cmd: "EQS", desc: "Institutional Equity & Multi-Factor Screener" },
-    { cmd: "BQL", desc: "Bloomberg Query Language (BQL) Execution Console" },
-    { cmd: "CRPR", desc: "Credit Profile, Altman Z-Score & Piotroski F-Score" },
-    { cmd: "OWN", desc: "Institutional 13F Holdings & Form 4 Insider Trades" },
-    { cmd: "HDS", desc: "Top 10 Institutional Holders & Ownership Concentration" },
-    { cmd: "DES", desc: "Security Description & Operational Overview" },
-    { cmd: "FA", desc: "Financial Analysis (SEC EDGAR Balance Sheet)" },
-    { cmd: "SPLC", desc: "Supply Chain & Counterparty Concentration Graph" },
-    { cmd: "GP", desc: "Graph Price & Candlestick Technical Analysis" },
-    { cmd: "DEBT", desc: "Debt Solvency, Credit Ratios & Altman Z-Score" },
-    { cmd: "TOP", desc: "Live Breaking Financial News Wire Stream" },
-    { cmd: "N", desc: "Ticker-Specific News & AI Takeaways (e.g. AAPL N)" },
-    { cmd: "AIS", desc: "Real-Time Maritime AIS Commodity Tracker" },
-    { cmd: "EIA", desc: "U.S. EIA Petroleum Intelligence & WPSR" },
-    { cmd: "CONFIG", desc: "API Credentials & Environment Settings" },
-    { cmd: "HELP", desc: "Bloomberg Terminal Command Matrix & Shortcut Guide" },
-    { cmd: "RESET", desc: "Restore Standard 4-Quadrant Layout" }
+    { cmd: "ASKB", syntax: "ASKB <QUERY>", desc: "Bloomberg Conversational AI Market Assistant (e.g. ASKB Why did NVDA surge?)" },
+    { cmd: "EQS", syntax: "EQS <GO>", desc: "Institutional Equity & Multi-Factor Screener" },
+    { cmd: "BQL", syntax: "BQL <GO>", desc: "Bloomberg Query Language (BQL) Execution Console" },
+    { cmd: "COMP", syntax: "COMP <GO>", desc: "Multi-Asset Benchmark Overlay (SPY / QQQ relative %)" },
+    { cmd: "CRPR", syntax: "CRPR <GO>", desc: "Credit Profile, Altman Z-Score & Piotroski F-Score" },
+    { cmd: "OWN", syntax: "OWN <GO>", desc: "Institutional 13F Holdings & Form 4 Insider Trades" },
+    { cmd: "HDS", syntax: "HDS <GO>", desc: "Top 10 Institutional Holders & Ownership Concentration" },
+    { cmd: "DES", syntax: "DES <GO>", desc: "Security Description & Operational Overview" },
+    { cmd: "FA", syntax: "FA <GO>", desc: "Financial Analysis (SEC EDGAR Balance Sheet)" },
+    { cmd: "SPLC", syntax: "SPLC <GO>", desc: "Supply Chain & Counterparty Concentration Graph" },
+    { cmd: "GP", syntax: "GP <GO>", desc: "Graph Price & Candlestick Technical Analysis" },
+    { cmd: "DEBT", syntax: "DEBT <GO>", desc: "Debt Solvency, Credit Ratios & Altman Z-Score" },
+    { cmd: "TOP", syntax: "TOP <GO>", desc: "Live Breaking Financial News Wire Stream" },
+    { cmd: "N", syntax: "N <GO>", desc: "Ticker-Specific News & AI Takeaways (e.g. AAPL N)" },
+    { cmd: "AIS", syntax: "AIS <GO>", desc: "Real-Time Maritime AIS Commodity Tracker" },
+    { cmd: "EIA", syntax: "EIA <GO>", desc: "U.S. EIA Petroleum Intelligence & WPSR" },
+    { cmd: "CONFIG", syntax: "CONFIG <GO>", desc: "API Credentials & Environment Settings" },
+    { cmd: "HELP", syntax: "HELP <GO>", desc: "Bloomberg Terminal Command Matrix & Shortcut Guide" },
+    { cmd: "RESET", syntax: "RESET <GO>", desc: "Restore Standard 4-Quadrant Layout" }
 ];
 
 const POPULAR_TICKERS = [
-    { symbol: "AAPL", name: "Apple Inc." },
-    { symbol: "NVDA", name: "NVIDIA Corporation" },
-    { symbol: "TSLA", name: "Tesla, Inc." },
-    { symbol: "MSFT", name: "Microsoft Corporation" },
-    { symbol: "AMZN", name: "Amazon.com, Inc." },
-    { symbol: "GOOGL", name: "Alphabet Inc." },
-    { symbol: "META", name: "Meta Platforms, Inc." },
-    { symbol: "XOM", name: "Exxon Mobil Corp." },
-    { symbol: "JPM", name: "JPMorgan Chase & Co." },
-    { symbol: "LLY", name: "Eli Lilly and Co." },
-    { symbol: "BA", name: "The Boeing Company" },
-    { symbol: "CL=F", name: "Crude Oil (WTI Futures)" },
-    { symbol: "BZ=F", name: "Brent Crude Oil Futures" },
-    { symbol: "BTC-USD", name: "Bitcoin USD Spot" }
+    { symbol: "AAPL", name: "Apple Inc.", sec: "US <Equity>" },
+    { symbol: "NVDA", name: "NVIDIA Corporation", sec: "US <Equity>" },
+    { symbol: "TSLA", name: "Tesla, Inc.", sec: "US <Equity>" },
+    { symbol: "MSFT", name: "Microsoft Corporation", sec: "US <Equity>" },
+    { symbol: "AMZN", name: "Amazon.com, Inc.", sec: "US <Equity>" },
+    { symbol: "GOOGL", name: "Alphabet Inc.", sec: "US <Equity>" },
+    { symbol: "META", name: "Meta Platforms, Inc.", sec: "US <Equity>" },
+    { symbol: "XOM", name: "Exxon Mobil Corp.", sec: "US <Equity>" },
+    { symbol: "JPM", name: "JPMorgan Chase & Co.", sec: "US <Equity>" },
+    { symbol: "LLY", name: "Eli Lilly and Co.", sec: "US <Equity>" },
+    { symbol: "BA", name: "The Boeing Company", sec: "US <Equity>" },
+    { symbol: "TSM", name: "Taiwan Semiconductor", sec: "US <Equity>" },
+    { symbol: "CL=F", name: "Crude Oil WTI", sec: "CL1 <Cmdty>" },
+    { symbol: "BZ=F", name: "Brent Crude Oil", sec: "CO1 <Cmdty>" },
+    { symbol: "BTC-USD", name: "Bitcoin USD", sec: "XBT <Curncy>" }
 ];
 
 class TerminalCommandBar {
@@ -112,6 +115,7 @@ class TerminalCommandBar {
                 window.terminalApp.bqlScreenerController.closeScreener();
                 window.terminalApp.closeSettingsModal();
                 window.terminalApp.closeHelpModal();
+                this.input?.focus();
             }
         });
 
@@ -156,49 +160,49 @@ class TerminalCommandBar {
             }
         });
 
-        // 2. Check Ticker + Mnemonic combinations
+        // 2. Check Ticker + Bloomberg Yellow-Key syntax combinations
         POPULAR_TICKERS.forEach(t => {
             if (t.symbol.startsWith(val) || t.name.toUpperCase().includes(val)) {
                 matches.push({
-                    text: `${t.symbol} <GO>`,
+                    text: `${t.symbol} ${t.sec} <GO>`,
                     desc: `Load all panels for ${t.name}`,
                     exec: t.symbol
                 });
                 matches.push({
-                    text: `${t.symbol} CRPR <GO>`,
-                    desc: `${t.symbol} Credit Ratings & Altman Z-Score`,
-                    exec: `${t.symbol} CRPR`
-                });
-                matches.push({
-                    text: `${t.symbol} OWN <GO>`,
-                    desc: `${t.symbol} Institutional Holdings (13F) & Insiders`,
-                    exec: `${t.symbol} OWN`
-                });
-                matches.push({
-                    text: `${t.symbol} N <GO>`,
-                    desc: `${t.symbol} News Wire & AI Summaries`,
-                    exec: `${t.symbol} N`
-                });
-                matches.push({
-                    text: `${t.symbol} SPLC <GO>`,
-                    desc: `${t.symbol} Supply Chain Network Graph`,
+                    text: `${t.symbol} ${t.sec} SPLC <GO>`,
+                    desc: `${t.symbol} Supply Chain Network DAG & Risk Blast Radius`,
                     exec: `${t.symbol} SPLC`
                 });
                 matches.push({
-                    text: `${t.symbol} GP <GO>`,
-                    desc: `${t.symbol} Candlestick Price Graph & Depth`,
+                    text: `${t.symbol} ${t.sec} GP <GO>`,
+                    desc: `${t.symbol} Graph Price, RSI, MACD & Depth`,
                     exec: `${t.symbol} GP`
                 });
                 matches.push({
-                    text: `${t.symbol} FA <GO>`,
-                    desc: `${t.symbol} SEC EDGAR Balance Sheet & Solvency`,
-                    exec: `${t.symbol} FA`
+                    text: `${t.symbol} ${t.sec} CRPR <GO>`,
+                    desc: `${t.symbol} Credit Solvency, Altman Z & Piotroski F`,
+                    exec: `${t.symbol} CRPR`
+                });
+                matches.push({
+                    text: `${t.symbol} ${t.sec} OWN <GO>`,
+                    desc: `${t.symbol} Institutional 13F Holders & Form 4 Insiders`,
+                    exec: `${t.symbol} OWN`
+                });
+                matches.push({
+                    text: `${t.symbol} ${t.sec} COMP <GO>`,
+                    desc: `${t.symbol} Relative % Performance vs SPY/QQQ Benchmark`,
+                    exec: `${t.symbol} COMP`
+                });
+                matches.push({
+                    text: `${t.symbol} ${t.sec} DES <GO>`,
+                    desc: `${t.symbol} Corporate Overview & Valuation Multiples`,
+                    exec: `${t.symbol} DES`
                 });
             }
         });
 
         if (matches.length > 0) {
-            this.autocompleteDropdown.innerHTML = matches.slice(0, 8).map(m => `
+            this.autocompleteDropdown.innerHTML = matches.slice(0, 9).map(m => `
                 <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('${m.exec}')">
                     <span class="text-amber text-bold">${m.text}</span>
                     <span class="text-dim" style="font-size:10px;">${m.desc}</span>
@@ -214,23 +218,27 @@ class TerminalCommandBar {
         if (!this.autocompleteDropdown) return;
         this.autocompleteDropdown.innerHTML = `
             <div style="padding:4px 10px; font-size:9.5px; color:var(--text-dim); border-bottom:1px solid rgba(255,255,255,0.06); font-weight:700;">
-                BLOOMBERG MNEMONICS &amp; ASSETS (TYPE OR CLICK):
+                BLOOMBERG PROFESSIONAL COMMANDS &amp; ASSETS (TYPE OR CLICK):
             </div>
             <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('ASKB')">
                 <span class="text-amber text-bold">✨ ASKB &lt;GO&gt;</span>
-                <span class="text-dim" style="font-size:10px;">Conversational AI Agent (e.g. ASKB Why did JPM move today?)</span>
+                <span class="text-dim" style="font-size:10px;">Conversational AI Agent (e.g. ASKB Why did NVDA surge?)</span>
             </div>
             <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('EQS')">
-                <span class="text-green text-bold">📊 EQS &lt;GO&gt;</span>
+                <span class="text-cyan text-bold">📊 EQS &lt;GO&gt;</span>
                 <span class="text-dim" style="font-size:10px;">Institutional Equity Screener &amp; BQL Engine</span>
             </div>
+            <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('NVDA SPLC')">
+                <span class="text-green text-bold">NVDA US &lt;Equity&gt; SPLC &lt;GO&gt;</span>
+                <span class="text-dim" style="font-size:10px;">NVIDIA Supply Chain DAG &amp; Disruption Shock Simulation</span>
+            </div>
             <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('AAPL CRPR')">
-                <span class="text-cyan text-bold">AAPL CRPR &lt;GO&gt;</span>
+                <span class="text-cyan text-bold">AAPL US &lt;Equity&gt; CRPR &lt;GO&gt;</span>
                 <span class="text-dim" style="font-size:10px;">Apple Credit Solvency, Altman Z &amp; Piotroski F</span>
             </div>
-            <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('NVDA OWN')">
-                <span class="text-amber text-bold">NVDA OWN &lt;GO&gt;</span>
-                <span class="text-dim" style="font-size:10px;">NVIDIA Top 10 Institutional 13F Holders &amp; Insiders</span>
+            <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('COMP')">
+                <span class="text-purple text-bold">COMP &lt;GO&gt;</span>
+                <span class="text-dim" style="font-size:10px;">Multi-Asset Benchmark Performance Overlay (SPY / QQQ)</span>
             </div>
             <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('AIS')">
                 <span class="text-cyan text-bold">AIS &lt;GO&gt;</span>
@@ -238,7 +246,7 @@ class TerminalCommandBar {
             </div>
             <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('TOP')">
                 <span class="text-green text-bold">TOP &lt;GO&gt;</span>
-                <span class="text-dim" style="font-size:10px;">Live Breaking Financial News Wire</span>
+                <span class="text-dim" style="font-size:10px;">Live Breaking Financial News Wire Stream</span>
             </div>
         `;
         this.autocompleteDropdown.style.display = "block";
@@ -258,7 +266,7 @@ class TerminalCommandBar {
 
     executeCommand(rawText) {
         if (!rawText) return;
-        const cleanRaw = rawText.trim().replace(/<GO>/i, "").trim();
+        let cleanRaw = rawText.trim().replace(/<GO>/i, "").replace(/<EQUITY>/i, "").replace(/<CMDTY>/i, "").replace(/<CURNCY>/i, "").replace(/\bUS\b/i, "").trim();
         this.input.value = "";
         this.hideAutocomplete();
 
@@ -283,8 +291,16 @@ class TerminalCommandBar {
             return;
         }
 
+        // Check for COMP (Multi-Asset Comparison)
+        if (cleanRaw.toUpperCase().startsWith("COMP")) {
+            const parts = cleanRaw.toUpperCase().split(/\s+/);
+            const bench = parts[1] || "SPY";
+            window.terminalApp.chartEngine.toggleCompMode(bench);
+            return;
+        }
+
         const text = cleanRaw.toUpperCase();
-        const parts = text.split(/\s+/);
+        const parts = text.split(/\s+/).filter(Boolean);
         let p1 = parts[0];
         let p2 = parts[1];
 
@@ -330,7 +346,7 @@ class TerminalCommandBar {
         }
 
         // 7. Compound Bloomberg syntax: "<TICKER> <MNEMONIC>" or "<MNEMONIC> <TICKER>"
-        const isKnownMnemonic = (str) => ["DES", "FA", "BS", "SPLC", "GP", "CHART", "DEBT", "SOLV", "CRPR", "CREDIT", "OWN", "HDS", "NEWS", "N", "CN", "QUOTE"].includes(str);
+        const isKnownMnemonic = (str) => ["DES", "FA", "BS", "SPLC", "GP", "CHART", "DEBT", "SOLV", "CRPR", "CREDIT", "OWN", "HDS", "COMP", "NEWS", "N", "CN", "QUOTE"].includes(str);
         
         let ticker = null;
         let mnemonic = null;
@@ -358,6 +374,8 @@ class TerminalCommandBar {
                 window.terminalApp.toggleMaximizePanel("panelSupplyChain");
             } else if (mnemonic === "GP" || mnemonic === "CHART") {
                 window.terminalApp.toggleMaximizePanel("panelChartOrderBook");
+            } else if (mnemonic === "COMP") {
+                window.terminalApp.chartEngine.toggleCompMode("SPY");
             } else if (mnemonic === "DEBT" || mnemonic === "SOLV" || mnemonic === "CRPR" || mnemonic === "CREDIT") {
                 window.terminalApp.debtHealthController.setTab("solvency");
                 window.terminalApp.toggleMaximizePanel("panelFundamentals");
@@ -388,6 +406,10 @@ class TerminalCommandBar {
         }
         if (p1 === "OWN" || p1 === "HDS") {
             window.terminalApp.debtHealthController.setTab("ownership");
+            return;
+        }
+        if (p1 === "COMP") {
+            window.terminalApp.chartEngine.toggleCompMode("SPY");
             return;
         }
         if (p1 === "QUOTE") {
