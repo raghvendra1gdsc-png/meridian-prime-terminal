@@ -4,7 +4,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB.svg?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 [![Tests](https://img.shields.io/badge/Tests-19%20Passed-brightgreen.svg?style=flat&logo=pytest&logoColor=white)](https://pytest.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Theme: Bloomberg](https://img.shields.io/badge/UI-Bloomberg%20Terminal%20Theme-orange.svg)](https://github.com/raghvendra1gdsc-png/jpmc-portfolio-tracker)
+[![Theme: Bloomberg](https://img.shields.io/badge/UI-Bloomberg%20Terminal%20Theme-orange.svg)](https://github.com/raghvendra1gdsc-png/meridian-prime-terminal)
 
 **Meridian Prime Terminal** is a high-performance, institutional-grade Bloomberg Terminal replica and quantitative intelligence platform. It fuses real-time market data streaming, SEC EDGAR XBRL financial statement extraction, multi-tier supply chain network mapping (SPLC), global maritime AIS vessel telemetry, macro yield curve modeling, and real-time portfolio risk analytics into a unified dark-mode trading workstation.
 
@@ -81,8 +81,8 @@
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/raghvendra1gdsc-png/jpmc-portfolio-tracker.git
-cd jpmc-portfolio-tracker
+git clone https://github.com/raghvendra1gdsc-png/meridian-prime-terminal.git
+cd meridian-prime-terminal
 ```
 
 ### 2. Setup Python Environment
