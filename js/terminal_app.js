@@ -20,6 +20,8 @@ class MeridianTerminalApp {
         this.splcVisualizer = null;
         this.commoditiesController = null;
         this.newsWireController = null;
+        this.askbController = null;
+        this.bqlScreenerController = null;
         this.commandBar = null;
 
         this.init();
@@ -38,6 +40,8 @@ class MeridianTerminalApp {
         this.splcVisualizer = window.splcVisualizer || new SPLCGraphVisualizer();
         this.commoditiesController = new CommoditiesMacroController();
         this.newsWireController = new NewsWireController();
+        this.askbController = new ASKBController();
+        this.bqlScreenerController = new BQLScreenerController();
         this.commandBar = new TerminalCommandBar();
 
         // 2. Connect Live WebSocket Feed

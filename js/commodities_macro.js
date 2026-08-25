@@ -69,9 +69,11 @@ class CommoditiesMacroController {
                             <button class="chip-btn" onclick="window.terminalApp.commoditiesController.maritimeController.jumpToChokePoint('HORMUZ')" style="border-color:#f43f5e; color:#f43f5e;" title="Strait of Hormuz (Persian Gulf)">HORMUZ</button>
                             <button class="chip-btn" onclick="window.terminalApp.commoditiesController.maritimeController.jumpToChokePoint('MALACCA')" style="border-color:#ffaa00; color:#ffaa00;" title="Strait of Malacca (Singapore)">MALACCA</button>
                             <button class="chip-btn" onclick="window.terminalApp.commoditiesController.maritimeController.jumpToChokePoint('SUEZ')" style="border-color:#f43f5e; color:#f43f5e;" title="Suez Canal (Red Sea)">SUEZ</button>
+                            <button class="chip-btn" onclick="window.terminalApp.commoditiesController.maritimeController.jumpToChokePoint('ROTTERDAM')" style="border-color:#06b6d4; color:#06b6d4;" title="English Channel & Rotterdam">ROTTERDAM</button>
                             <button class="chip-btn" onclick="window.terminalApp.commoditiesController.maritimeController.jumpToChokePoint('BAB_EL_MANDEB')" style="border-color:#f43f5e; color:#f43f5e;" title="Bab el-Mandeb (Gulf of Aden)">BAB EL-MANDEB</button>
                             <button class="chip-btn" onclick="window.terminalApp.commoditiesController.maritimeController.jumpToChokePoint('PANAMA')" style="border-color:#06b6d4; color:#06b6d4;" title="Panama Canal">PANAMA</button>
                             <button class="chip-btn" onclick="window.terminalApp.commoditiesController.maritimeController.jumpToChokePoint('GIBRALTAR')" title="Strait of Gibraltar">GIBRALTAR</button>
+                            <button class="chip-btn" onclick="window.terminalApp.commoditiesController.maritimeController.jumpToChokePoint('BOSPHORUS')" title="Turkish Straits (Bosphorus)">BOSPHORUS</button>
                         </div>
                     </div>
 

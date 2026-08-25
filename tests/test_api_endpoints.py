@@ -68,3 +68,64 @@ async def test_commodities_endpoint():
         data = response.json()
         assert "energyIntelligence" in data
         assert "macroMatrix" in data
+
+
+@pytest.mark.asyncio
+async def test_askb_endpoint():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.post("/api/ai/askb", json={"query": "Why did NVDA surge?", "context_symbol": "NVDA"})
+        assert response.status_code == 200
+        data = response.json()
+        assert "bulletTakeaways" in data
+        assert "bqlQuery" in data
+
+
+@pytest.mark.asyncio
+async def test_screener_and_bql_endpoints():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        # Criteria
+        crit_res = await client.get("/api/screener/criteria")
+        assert crit_res.status_code == 200
+        assert "sectors" in crit_res.json()
+
+        # Screener query
+        screen_res = await client.post("/api/screener/query", json={"min_market_cap_bn": 100})
+        assert screen_res.status_code == 200
+        assert "securities" in screen_res.json()
+
+        # BQL execute
+        bql_res = await client.post("/api/bql/execute", json={"bql": "BQL(\"MEMBERS('SPX') WHERE ROE > 20\")"})
+        assert bql_res.status_code == 200
+        assert "securities" in bql_res.json()
+
+
+@pytest.mark.asyncio
+async def test_credit_and_ownership_endpoints():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        # CRPR Credit
+        cr_res = await client.get("/api/credit/AAPL")
+        assert cr_res.status_code == 200
+        cr_data = cr_res.json()
+        assert "altmanZScore" in cr_data
+        assert "piotroskiFScore" in cr_data
+
+        # OWN Ownership
+        own_res = await client.get("/api/ownership/AAPL")
+        assert own_res.status_code == 200
+        own_data = own_res.json()
+        assert "topHolders" in own_data
+        assert "insiderTransactions" in own_data
+
+
+@pytest.mark.asyncio
+async def test_news_summary_endpoint():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.get("/api/news/summary", params={"headline": "Apple Unveils New AI Chips and Record Buyback"})
+        assert response.status_code == 200
+        data = response.json()
+        assert "takeaways" in data
+        assert len(data["takeaways"]) == 3

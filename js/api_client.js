@@ -1,7 +1,7 @@
 /* ==========================================================
-   QuantTrack Bloomberg Terminal X - API & WebSocket Client
+   Meridian Prime Terminal - API & WebSocket Client
    Manages REST calls, caching telemetry, real-time WebSocket feed,
-   and Zero-Config Guest Mode Fallbacks.
+   ASKB AI queries, BQL/EQS screening, CRPR credit, and OWN holdings.
    ========================================================== */
 
 "use strict";
@@ -39,6 +39,28 @@ class TerminalApiClient {
             console.warn(`[API] Fallback activated for [${endpoint}]:`, err.message);
             this.setGuestMode(true);
             return this.getMockFallback(endpoint);
+        }
+    }
+
+    async postJson(endpoint, body) {
+        const start = performance.now();
+        try {
+            const res = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body)
+            });
+            this.latencyMs = Math.round(performance.now() - start);
+            this.updateLatencyBadge(this.latencyMs);
+
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+            }
+            return await res.json();
+        } catch (err) {
+            console.warn(`[API] POST fallback for [${endpoint}]:`, err.message);
+            this.setGuestMode(true);
+            return this.getPostMockFallback(endpoint, body);
         }
     }
 
@@ -87,6 +109,67 @@ class TerminalApiClient {
             const sym = endpoint.split("/").pop().toUpperCase();
             return cache.getSupplyChain(sym);
         }
+        if (endpoint.includes("/api/credit/")) {
+            const sym = endpoint.split("/").pop().toUpperCase();
+            return {
+                symbol: sym,
+                altmanZScore: { score: 3.45, zone: "SAFE ZONE", zoneColor: "var(--accent-green)", impliedDefaultProb1Y: 0.05, factors: [] },
+                piotroskiFScore: { score: 8, maxScore: 9, assessment: "HIGH FINANCIAL STRENGTH", breakdown: [] },
+                creditRating: { rating: "AA+", outlook: "STABLE", impliedCdsSpreadBps: 35, description: "Prime Solvency" },
+                maturitySchedule: []
+            };
+        }
+        if (endpoint.includes("/api/ownership/")) {
+            const sym = endpoint.split("/").pop().toUpperCase();
+            return {
+                symbol: sym,
+                totalInstitutionalOwnershipPct: 62.8,
+                insiderOwnershipPct: 8.5,
+                retailOwnershipPct: 28.7,
+                topHolders: [],
+                insiderTransactions: []
+            };
+        }
+        return {};
+    }
+
+    getPostMockFallback(endpoint, body) {
+        if (endpoint.includes("/api/ai/askb")) {
+            const q = body.query || "Market analysis";
+            return {
+                query: q,
+                intent: "FINANCIAL_SYNTHESIS",
+                executiveSummary: `Synthesis for "${q}": Capital structure and valuation multiples remain aligned with institutional investment grade parameters.`,
+                analysisSteps: [
+                    { step: 1, title: "Macro Context", detail: "Equity indices reflect steady institutional accumulation with low spread volatility." },
+                    { step: 2, title: "Fundamental Health", detail: "Balance sheet leverage and interest coverage meet core solvency benchmarks." },
+                    { step: 3, title: "Actionable Catalysts", detail: "Watch forthcoming quarterly disclosures and supply chain dependencies." }
+                ],
+                bulletTakeaways: [
+                    "Solvency and interest coverage remain in safe investment-grade tiers.",
+                    "Price action is well-supported by Level-2 depth ladders.",
+                    "BQL query generated for multi-factor peer evaluation."
+                ],
+                bqlQuery: `BQL("GET(NAME, PX_LAST, PE_RATIO, ROE, DEBT_TO_EQUITY) FOR '${body.context_symbol || 'AAPL'}'")`,
+                bqlDescription: "Query valuation and solvency metrics.",
+                suggestedCommands: [
+                    { cmd: `${body.context_symbol || 'AAPL'} FA <GO>`, desc: "View Balance Sheet" },
+                    { cmd: `${body.context_symbol || 'AAPL'} CRPR <GO>`, desc: "View Solvency Profile" }
+                ]
+            };
+        }
+        if (endpoint.includes("/api/screener/query") || endpoint.includes("/api/bql/execute")) {
+            return {
+                bqlExpression: body.bql || "BQL(\"MEMBERS('SPX')\")",
+                totalMatches: 4,
+                securities: [
+                    { symbol: "AAPL", name: "Apple Inc.", sector: "Technology", price: 228.45, marketCap: 3480000000000, peRatio: 33.4, debtToEquity: 1.42, roe: 147.2, return1Y: 28.5, altmanZScore: 8.4, creditRating: "AAA" },
+                    { symbol: "NVDA", name: "NVIDIA Corporation", sector: "Technology", price: 128.90, marketCap: 3160000000000, peRatio: 46.2, debtToEquity: 0.18, roe: 115.6, return1Y: 154.2, altmanZScore: 22.8, creditRating: "AAA" },
+                    { symbol: "MSFT", name: "Microsoft Corporation", sector: "Technology", price: 448.20, marketCap: 3330000000000, peRatio: 36.8, debtToEquity: 0.41, roe: 38.5, return1Y: 34.1, altmanZScore: 9.2, creditRating: "AAA" },
+                    { symbol: "GOOGL", name: "Alphabet Inc.", sector: "Communication Services", price: 178.60, marketCap: 2240000000000, peRatio: 24.5, debtToEquity: 0.11, roe: 29.8, return1Y: 38.9, altmanZScore: 11.5, creditRating: "AA+" }
+                ]
+            };
+        }
         return {};
     }
 
@@ -130,8 +213,37 @@ class TerminalApiClient {
         return this.fetchJson(`/api/news/company/${symbol}`);
     }
 
+    async getArticleSummary(headline, summary = "", symbol = null) {
+        const symQuery = symbol ? `&symbol=${symbol}` : "";
+        return this.fetchJson(`/api/news/summary?headline=${encodeURIComponent(headline)}&summary=${encodeURIComponent(summary)}${symQuery}`);
+    }
+
     async searchSymbols(query) {
         return this.fetchJson(`/api/search?q=${encodeURIComponent(query)}`);
+    }
+
+    async askbQuery(query, contextSymbol = "AAPL") {
+        return this.postJson(`/api/ai/askb`, { query, context_symbol: contextSymbol });
+    }
+
+    async getScreenerCriteria() {
+        return this.fetchJson(`/api/screener/criteria`);
+    }
+
+    async queryScreener(filters) {
+        return this.postJson(`/api/screener/query`, filters);
+    }
+
+    async executeBql(bql) {
+        return this.postJson(`/api/bql/execute`, { bql });
+    }
+
+    async getCreditData(symbol) {
+        return this.fetchJson(`/api/credit/${symbol}`);
+    }
+
+    async getOwnershipData(symbol) {
+        return this.fetchJson(`/api/ownership/${symbol}`);
     }
 
     /* ======================================================
@@ -227,13 +339,13 @@ class TerminalApiClient {
     }
 
     updateTelemetryPills(data) {
-        if (data.source && data.source.includes("SEC EDGAR")) {
+        if (data && data.source && data.source.includes("SEC EDGAR")) {
             this.updateStatusPill("statusSec", "SEC EDGAR: LIVE", "live");
         }
-        if (data.eiaSourceBadge) {
+        if (data && data.eiaSourceBadge) {
             this.updateStatusPill("statusEia", data.eiaSourceBadge, "cyan");
         }
-        if (data.cached) {
+        if (data && data.cached) {
             this.updateStatusPill("statusCache", "CACHE: HIT", "amber");
         }
     }

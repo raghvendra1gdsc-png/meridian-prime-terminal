@@ -58,14 +58,20 @@
             <span id="statusEia" class="status-pill cyan">EIA: LIVE</span>
             <span id="statusWs" class="status-pill live">WS: LIVE</span>
             <span id="statusLatency" class="status-pill live">15ms</span>
+            <button onclick="window.terminalApp.askbController.openAssistant()" class="fkey-btn" style="border-color:var(--accent-amber); color:var(--accent-amber); font-weight:800; cursor:pointer;" title="Bloomberg Conversational AI Market Assistant (ASKB <GO>)">
+                ✨ ASKB AI
+            </button>
+            <button onclick="window.terminalApp.bqlScreenerController.openScreener()" class="fkey-btn" style="border-color:var(--accent-cyan); color:var(--accent-cyan); font-weight:700; cursor:pointer;" title="Institutional Equity Screener & BQL Engine (EQS <GO>)">
+                📊 EQS SCREENER
+            </button>
             <button onclick="window.terminalApp.newsWireController.openNewsDrawer()" class="fkey-btn" style="border-color:var(--accent-green); color:var(--accent-green); font-weight:700; cursor:pointer;" title="Open Live Financial News Wire (Bloomberg TOP)">
                 📰 LIVE NEWS
             </button>
-            <button onclick="window.terminalApp.openHelpModal()" class="fkey-btn" style="border-color:var(--accent-cyan); color:var(--accent-cyan); font-weight:700; cursor:pointer;" title="Bloomberg Terminal Command &amp; Shortcut Cheat Sheet">
-                ⌨ COMMANDS
+            <button onclick="window.terminalApp.openHelpModal()" class="fkey-btn" style="border-color:var(--text-muted); color:var(--text-primary); font-weight:700; cursor:pointer;" title="Bloomberg Terminal Command &amp; Shortcut Cheat Sheet">
+                ⌨ HELP
             </button>
-            <button onclick="window.terminalApp.openSettingsModal()" class="fkey-btn" style="border-color:var(--accent-amber); color:var(--accent-amber); font-weight:700; cursor:pointer;" title="Configure API Keys &amp; Environment Settings">
-                &#9881; API KEYS
+            <button onclick="window.terminalApp.openSettingsModal()" class="fkey-btn" style="border-color:var(--border-card); color:var(--text-secondary); font-weight:700; cursor:pointer;" title="Configure API Keys &amp; Environment Settings">
+                &#9881; KEYS
             </button>
         </div>
     </header>
@@ -76,7 +82,7 @@
     <section id="commandBarContainer">
         <div class="command-prompt-box">
             <span class="command-symbol">&gt;</span>
-            <input id="commandInput" type="text" placeholder="ENTER BLOOMBERG COMMAND (E.G. NVDA SPLC, TSLA FA, AAPL DES, MSFT GP, AIS, EIA, TOP, HELP) <GO>" autocomplete="off" autofocus>
+            <input id="commandInput" type="text" placeholder="ENTER BLOOMBERG COMMAND (E.G. ASKB Why did NVDA surge?, AAPL CRPR, NVDA OWN, EQS, TOP, HELP) <GO>" autocomplete="off" autofocus>
         </div>
 
         <!-- Quick Ticker Chips -->
@@ -100,6 +106,8 @@
             <button class="fkey-btn" data-cmd="AIS">F7 AIS</button>
             <button class="fkey-btn" data-cmd="CONFIG">F8 KEYS</button>
             <button class="fkey-btn" data-cmd="NEWS">F9 NEWS</button>
+            <button class="fkey-btn" data-cmd="EQS">F10 EQS</button>
+            <button class="fkey-btn" data-cmd="ASKB">F11 ASKB</button>
         </div>
     </section>
 
@@ -349,6 +357,31 @@
                 </thead>
                 <tbody>
                     <tr>
+                        <td><kbd class="terminal-kbd">ASKB &lt;QUERY&gt;</kbd> / <kbd class="terminal-kbd">F11</kbd></td>
+                        <td>Ask AI market assistant (e.g. <code>ASKB Why did NVDA surge? &lt;GO&gt;</code>)</td>
+                        <td><span class="status-pill amber">AI Drawer</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">EQS &lt;GO&gt;</kbd> / <kbd class="terminal-kbd">BQL &lt;GO&gt;</kbd> / <kbd class="terminal-kbd">F10</kbd></td>
+                        <td>Institutional Equity Screener &amp; Custom BQL Query Engine</td>
+                        <td><span class="status-pill cyan">Screener</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">&lt;TICKER&gt; CRPR &lt;GO&gt;</kbd></td>
+                        <td>Credit Profile: Altman Z-Score 5-factor, Piotroski F-Score &amp; Debt Ladder</td>
+                        <td><span class="status-pill live">Panel 2</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">&lt;TICKER&gt; OWN &lt;GO&gt;</kbd> / <kbd class="terminal-kbd">HDS</kbd></td>
+                        <td>Institutional Ownership (Top 10 13F Holders &amp; Form 4 Insiders)</td>
+                        <td><span class="status-pill live">Panel 2</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">&lt;TICKER&gt; N &lt;GO&gt;</kbd></td>
+                        <td>Ticker-Specific Breaking News Wire &amp; AI 3-Bullet Takeaways</td>
+                        <td><span class="status-pill live">News Wire</span></td>
+                    </tr>
+                    <tr>
                         <td><kbd class="terminal-kbd">&lt;TICKER&gt; &lt;GO&gt;</kbd></td>
                         <td>Load asset across all 4 quadrants concurrently (e.g. <code>NVDA &lt;GO&gt;</code>)</td>
                         <td><span class="status-pill live">Global</span></td>
@@ -374,13 +407,8 @@
                         <td><span class="status-pill amber">Panel 2</span></td>
                     </tr>
                     <tr>
-                        <td><kbd class="terminal-kbd">&lt;TICKER&gt; DEBT &lt;GO&gt;</kbd></td>
-                        <td>Solvency Analysis, Credit Health &amp; Altman Z-Score</td>
-                        <td><span class="status-pill live">Panel 2</span></td>
-                    </tr>
-                    <tr>
                         <td><kbd class="terminal-kbd">AIS &lt;GO&gt;</kbd> / <kbd class="terminal-kbd">F7</kbd></td>
-                        <td>Real-Time Maritime AIS Commodity Map (Hormuz, Malacca, Suez)</td>
+                        <td>Real-Time Maritime AIS Commodity Map (100+ Global Vessels)</td>
                         <td><span class="status-pill cyan">Panel 4</span></td>
                     </tr>
                     <tr>
@@ -394,11 +422,6 @@
                         <td><span class="status-pill live">Drawer</span></td>
                     </tr>
                     <tr>
-                        <td><kbd class="terminal-kbd">F3</kbd> / <kbd class="terminal-kbd">F4</kbd> / <kbd class="terminal-kbd">F5</kbd></td>
-                        <td>Maximize Chart (F3), SPLC Graph (F4), or Fundamentals (F5)</td>
-                        <td><span class="status-pill live">Focus</span></td>
-                    </tr>
-                    <tr>
                         <td><kbd class="terminal-kbd">ESC</kbd> / <kbd class="terminal-kbd">RESET</kbd></td>
                         <td>Restore standard 4-quadrant layout / close all open drawers</td>
                         <td><span class="status-pill">Restore</span></td>
@@ -407,7 +430,7 @@
             </table>
 
             <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-subtle); padding-top:10px;">
-                <span class="text-dim" style="font-size:10px;">Meridian Prime Terminal v2.0 • Bloomberg Institutional Architecture</span>
+                <span class="text-dim" style="font-size:10px;">Meridian Prime Terminal v2.0 • Bloomberg Professional Full-Stack Architecture</span>
                 <button onclick="window.terminalApp.closeHelpModal()" class="fkey-btn active" style="padding:6px 18px; cursor:pointer; font-weight:700;">Got It (ESC)</button>
             </div>
         </div>
@@ -540,6 +563,150 @@
     </div>
 
     <!-- ===================================================== -->
+    <!-- ASKB CONVERSATIONAL AI ASSISTANT DRAWER (ASKB <GO>)   -->
+    <!-- ===================================================== -->
+    <div id="askbDrawer" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.88); backdrop-filter:blur(14px); z-index:10000; align-items:center; justify-content:center;">
+        <div style="background:var(--bg-surface); border:1px solid var(--accent-amber); box-shadow:0 16px 48px rgba(0,0,0,0.95), 0 0 24px rgba(255,170,0,0.2); width:94%; max-width:880px; height:85vh; max-height:740px; border-radius:8px; padding:18px; display:flex; flex-direction:column; gap:10px;">
+            <!-- Header -->
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <div class="live-dot"></div>
+                    <span class="text-amber text-bold font-display" style="font-size:14px; letter-spacing:0.5px;">
+                        ✨ ASKB // BLOOMBERG PROFESSIONAL CONVERSATIONAL AGENT
+                    </span>
+                    <span class="status-pill live" style="font-size:8.5px;">MULTI-FACTOR BQL ENGINE</span>
+                </div>
+                <button onclick="window.terminalApp.askbController.closeAssistant()" style="background:transparent; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">&times;</button>
+            </div>
+
+            <!-- Chat Scroll Container -->
+            <div id="askbChatContainer" style="flex:1; overflow-y:auto; padding-right:6px; display:flex; flex-direction:column;">
+                <!-- Dynamically populated by ASKBController -->
+            </div>
+
+            <!-- Input Bar -->
+            <div style="display:flex; gap:8px; border-top:1px solid var(--border-subtle); padding-top:10px;">
+                <input id="askbInput" type="text" placeholder="Ask ASKB: e.g. Why did JPM move today? Compare TSLA and NVDA debt levels. Show AAPL supply risks."
+                       style="flex:1; background:var(--bg-base); border:1px solid var(--border-subtle); color:#fff; font-family:var(--font-mono); font-size:11.5px; padding:8px 12px; border-radius:4px;" autocomplete="off">
+                <button onclick="window.terminalApp.askbController.submitQuery(document.getElementById('askbInput').value)" class="fkey-btn active" style="padding:6px 18px; font-weight:700; cursor:pointer;">
+                    ASK &lt;GO&gt;
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- INSTITUTIONAL STOCK SCREENER & BQL DRAWER (EQS <GO>)  -->
+    <!-- ===================================================== -->
+    <div id="eqsScreenerDrawer" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.9); backdrop-filter:blur(14px); z-index:10000; align-items:center; justify-content:center;">
+        <div style="background:var(--bg-surface); border:1px solid var(--accent-cyan); box-shadow:0 16px 48px rgba(0,0,0,0.95), 0 0 24px rgba(6,182,212,0.2); width:96%; max-width:1100px; height:88vh; max-height:780px; border-radius:8px; padding:18px; display:flex; flex-direction:column; gap:10px;">
+            <!-- Header -->
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <div class="live-dot"></div>
+                    <span class="text-cyan text-bold font-display" style="font-size:14px; letter-spacing:0.5px;">
+                        📊 EQS // INSTITUTIONAL EQUITY SCREENER &amp; BQL CONSOLE
+                    </span>
+                    <span id="eqsStatsHeader" class="status-pill cyan" style="font-size:9px;">S&amp;P 500 &amp; GLOBAL UNIVERSE</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button onclick="window.terminalApp.bqlScreenerController.exportCsv()" class="chip-btn" style="border-color:var(--accent-green); color:var(--accent-green);">📥 EXPORT CSV</button>
+                    <button onclick="window.terminalApp.bqlScreenerController.closeScreener()" style="background:transparent; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">&times;</button>
+                </div>
+            </div>
+
+            <!-- BQL Console Input Ribbon -->
+            <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(6,182,212,0.25); border-radius:4px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="text-cyan text-bold font-mono" style="font-size:10px;">BLOOMBERG QUERY LANGUAGE (BQL) PROMPT:</span>
+                    <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                        <button class="chip-btn" style="font-size:9px;" onclick="window.terminalApp.bqlScreenerController.setSampleBql('BQL(\'MEMBERS(\\\'SPX\\\') WHERE ROE > 20 AND PE < 25\')')">ROE &gt; 20 &amp; PE &lt; 25</button>
+                        <button class="chip-btn" style="font-size:9px;" onclick="window.terminalApp.bqlScreenerController.setSampleBql('BQL(\'MEMBERS(\\\'TECH\\\') WHERE 1Y_RETURN > 30 AND DEBT_TO_EQUITY < 1.0\')')">Tech 1Y &gt; 30%</button>
+                        <button class="chip-btn" style="font-size:9px;" onclick="window.terminalApp.bqlScreenerController.setSampleBql('BQL(\'MEMBERS(\\\'SPX\\\') WHERE ALTMAN_Z_SCORE > 8.0 AND PE < 35\')')">High Z-Score</button>
+                    </div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <input id="eqsBqlInput" type="text" placeholder="Enter BQL query: e.g. BQL(&quot;MEMBERS('SPX') WHERE ROE > 20 AND PE < 25&quot;)"
+                           style="flex:1; background:var(--bg-base); border:1px solid var(--border-subtle); color:#4ade80; font-family:var(--font-mono); font-size:11px; padding:6px 10px; border-radius:4px;" autocomplete="off">
+                    <button onclick="window.terminalApp.bqlScreenerController.executeCustomBql(document.getElementById('eqsBqlInput').value)" class="fkey-btn active" style="padding:4px 14px; font-weight:700; cursor:pointer;">
+                        RUN BQL
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Controls Bar -->
+            <div style="display:flex; gap:8px; flex-wrap:wrap; background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px; padding:8px 10px; font-size:10.5px; align-items:center;">
+                <div>
+                    <label class="text-dim">Sector:</label>
+                    <select id="eqsFilterSector" onchange="window.terminalApp.bqlScreenerController.runFilterSearch()" class="theme-select" style="padding:2px 6px; font-size:10px;">
+                        <option value="ALL">All Sectors</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Communication Services">Communication Services</option>
+                        <option value="Consumer Cyclical">Consumer Cyclical</option>
+                        <option value="Consumer Defensive">Consumer Defensive</option>
+                        <option value="Energy">Energy</option>
+                        <option value="Financial Services">Financial Services</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Industrials">Industrials</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-dim">Min MCap ($B):</label>
+                    <input id="eqsFilterMcap" type="number" value="100" style="width:65px; background:var(--bg-base); border:1px solid var(--border-subtle); color:#fff; font-size:10px; padding:2px 4px; border-radius:2px;" onchange="window.terminalApp.bqlScreenerController.runFilterSearch()">
+                </div>
+                <div>
+                    <label class="text-dim">Max P/E:</label>
+                    <input id="eqsFilterPe" type="number" value="40" style="width:55px; background:var(--bg-base); border:1px solid var(--border-subtle); color:#fff; font-size:10px; padding:2px 4px; border-radius:2px;" onchange="window.terminalApp.bqlScreenerController.runFilterSearch()">
+                </div>
+                <div>
+                    <label class="text-dim">Max D/E:</label>
+                    <input id="eqsFilterDe" type="number" step="0.1" value="2.0" style="width:55px; background:var(--bg-base); border:1px solid var(--border-subtle); color:#fff; font-size:10px; padding:2px 4px; border-radius:2px;" onchange="window.terminalApp.bqlScreenerController.runFilterSearch()">
+                </div>
+                <div>
+                    <label class="text-dim">Min ROE (%):</label>
+                    <input id="eqsFilterRoe" type="number" value="15" style="width:55px; background:var(--bg-base); border:1px solid var(--border-subtle); color:#fff; font-size:10px; padding:2px 4px; border-radius:2px;" onchange="window.terminalApp.bqlScreenerController.runFilterSearch()">
+                </div>
+                <div>
+                    <label class="text-dim">Min 1Y Ret (%):</label>
+                    <input id="eqsFilterRet" type="number" value="0" style="width:55px; background:var(--bg-base); border:1px solid var(--border-subtle); color:#fff; font-size:10px; padding:2px 4px; border-radius:2px;" onchange="window.terminalApp.bqlScreenerController.runFilterSearch()">
+                </div>
+                <button onclick="window.terminalApp.bqlScreenerController.runFilterSearch()" class="fkey-btn" style="padding:2px 10px; cursor:pointer;">
+                    Apply Filters
+                </button>
+            </div>
+
+            <!-- Results Grid Table Scroll Container -->
+            <div style="flex:1; overflow-y:auto; border:1px solid var(--border-subtle); border-radius:4px; background:rgba(0,0,0,0.2);">
+                <table class="macro-table" style="font-size:10.5px; width:100%;">
+                    <thead>
+                        <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-card); position:sticky; top:0; background:var(--bg-surface);">
+                            <th onclick="window.terminalApp.bqlScreenerController.sortBy('symbol')" style="cursor:pointer;">Ticker ⇅</th>
+                            <th onclick="window.terminalApp.bqlScreenerController.sortBy('name')" style="text-align:left; cursor:pointer;">Security Name ⇅</th>
+                            <th onclick="window.terminalApp.bqlScreenerController.sortBy('sector')" style="cursor:pointer;">Sector ⇅</th>
+                            <th onclick="window.terminalApp.bqlScreenerController.sortBy('price')" style="cursor:pointer;">Price ($) ⇅</th>
+                            <th onclick="window.terminalApp.bqlScreenerController.sortBy('marketCap')" style="cursor:pointer;">Market Cap ⇅</th>
+                            <th onclick="window.terminalApp.bqlScreenerController.sortBy('peRatio')" style="cursor:pointer;">P/E ⇅</th>
+                            <th onclick="window.terminalApp.bqlScreenerController.sortBy('debtToEquity')" style="cursor:pointer;">D/E ⇅</th>
+                            <th onclick="window.terminalApp.bqlScreenerController.sortBy('roe')" style="cursor:pointer;">ROE (%) ⇅</th>
+                            <th onclick="window.terminalApp.bqlScreenerController.sortBy('return1Y')" style="cursor:pointer;">1Y Return ⇅</th>
+                            <th onclick="window.terminalApp.bqlScreenerController.sortBy('altmanZScore')" style="cursor:pointer;">Altman Z ⇅</th>
+                            <th>Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody id="eqsResultsBody">
+                        <!-- Populated dynamically by BQLScreenerController -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-subtle); padding-top:6px; font-size:10px; color:var(--text-dim);">
+                <span>Tip: Double-click or click any constituent row to immediately load that security across all 5 terminal panels.</span>
+                <button onclick="window.terminalApp.bqlScreenerController.closeScreener()" class="fkey-btn" style="padding:4px 14px; cursor:pointer;">Close Screener</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
     <!-- TERMINAL JAVASCRIPT MODULES                           -->
     <!-- ===================================================== -->
     <script src="js/mock_snapshot_cache.js"></script>
@@ -552,6 +719,8 @@
     <script src="js/maritime_map.js"></script>
     <script src="js/commodities_macro.js"></script>
     <script src="js/news_wire.js"></script>
+    <script src="js/askb_ai.js"></script>
+    <script src="js/bql_screener.js"></script>
     <script src="js/command_bar.js"></script>
     <script src="js/terminal_app.js"></script>
 

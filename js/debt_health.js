@@ -1,6 +1,7 @@
 /* ==========================================================
    Meridian Prime Terminal - Comprehensive Company Intelligence,
-   Valuation, SEC EDGAR Balance Sheets, Debt Solvency & 10-K Filing Drawer
+   Valuation, SEC EDGAR Balance Sheets, Debt Solvency, CRPR Credit Ratings,
+   OWN/HDS Institutional Holdings & 10-K Filing Drawer
    ========================================================== */
 
 "use strict";
@@ -9,8 +10,10 @@ class DebtHealthController {
     constructor() {
         this.container = document.getElementById("fundamentalsContent");
         this.currentSymbol = "AAPL";
-        this.activeTab = "overview"; // "overview", "balancesheet", "solvency", "trends", "news"
+        this.activeTab = "overview"; // "overview", "balancesheet", "solvency", "crpr", "ownership", "trends", "news"
         this.cachedData = null;
+        this.cachedCreditData = null;
+        this.cachedOwnershipData = null;
         this.drawerActiveSection = "item1";
     }
 
@@ -43,11 +46,19 @@ class DebtHealthController {
         }
 
         try {
-            const data = await window.apiClient.getFundamentals(this.currentSymbol);
-            this.cachedData = data;
+            const [fundData, creditData, ownData] = await Promise.allSettled([
+                window.apiClient.getFundamentals(this.currentSymbol),
+                window.apiClient.getCreditData(this.currentSymbol),
+                window.apiClient.getOwnershipData(this.currentSymbol)
+            ]);
+
+            this.cachedData = fundData.status === "fulfilled" ? fundData.value : null;
+            this.cachedCreditData = creditData.status === "fulfilled" ? creditData.value : null;
+            this.cachedOwnershipData = ownData.status === "fulfilled" ? ownData.value : null;
+
             this.render();
         } catch (e) {
-            console.error("Failed to load SEC fundamentals:", e);
+            console.error("Failed to load SEC fundamentals & credit profile:", e);
         }
     }
 
@@ -59,6 +70,8 @@ class DebtHealthController {
     render() {
         if (!this.cachedData || !this.container) return;
         const data = this.cachedData;
+        const credit = this.cachedCreditData || {};
+        const own = this.cachedOwnershipData || {};
 
         const profile = data.companyProfile || {};
         const bs = data.balanceSheet || {};
@@ -76,34 +89,34 @@ class DebtHealthController {
         // 52-Week Range Progress
         const p52Low = profile.week52Low || 100;
         const p52High = profile.week52High || 200;
-        const currPrice = inc.revenue ? (bs.totalAssets / 1e9) : 150; // visual proxy
+        const currPrice = profile.price || 150;
         const rangePct = Math.min(Math.max(((currPrice - p52Low) / (p52High - p52Low || 1)) * 100, 10), 90);
 
         // Altman Z Score
-        const zScore = ratios.altmanZScore || 0;
+        const zScore = credit.altmanZScore?.score || ratios.altmanZScore || 0;
         const zPercent = Math.min(Math.max((zScore / 4.5) * 100, 6), 100);
-        const zColor = ratios.altmanColor || "var(--accent-amber)";
+        const zColor = credit.altmanZScore?.zoneColor || ratios.altmanColor || "var(--accent-amber)";
 
         this.container.innerHTML = `
             <!-- Top Header Ribbon with Tabs -->
-            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:6px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:6px; margin-bottom:8px; flex-wrap:wrap; gap:4px;">
                 <div style="display:flex; align-items:center; gap:8px;">
                     <span class="text-amber text-bold font-display" style="font-size:13px;">${profile.name || data.entityName || this.currentSymbol}</span>
                     <span class="status-pill amber" style="font-size:9px;">${profile.sector || 'Equities'}</span>
                     <span class="text-dim" style="font-size:9.5px;">${profile.industry || ''}</span>
                 </div>
-                <div style="display:flex; gap:4px;">
-                    <button class="fkey-btn ${this.activeTab === 'overview' ? 'active' : ''}" onclick="window.terminalApp.debtHealthController.setTab('overview')">OVERVIEW</button>
-                    <button class="fkey-btn ${this.activeTab === 'balancesheet' ? 'active' : ''}" onclick="window.terminalApp.debtHealthController.setTab('balancesheet')">BALANCE SHEET</button>
-                    <button class="fkey-btn ${this.activeTab === 'solvency' ? 'active' : ''}" onclick="window.terminalApp.debtHealthController.setTab('solvency')">SOLVENCY &amp; Z-SCORE</button>
+                <div style="display:flex; gap:3px; flex-wrap:wrap;">
+                    <button class="fkey-btn ${this.activeTab === 'overview' ? 'active' : ''}" onclick="window.terminalApp.debtHealthController.setTab('overview')">DES</button>
+                    <button class="fkey-btn ${this.activeTab === 'balancesheet' ? 'active' : ''}" onclick="window.terminalApp.debtHealthController.setTab('balancesheet')">FA (BS)</button>
+                    <button class="fkey-btn ${this.activeTab === 'solvency' ? 'active' : ''}" onclick="window.terminalApp.debtHealthController.setTab('solvency')">CRPR (CREDIT)</button>
+                    <button class="fkey-btn ${this.activeTab === 'ownership' ? 'active' : ''}" onclick="window.terminalApp.debtHealthController.setTab('ownership')">OWN (13F)</button>
                     <button class="fkey-btn ${this.activeTab === 'trends' ? 'active' : ''}" onclick="window.terminalApp.debtHealthController.setTab('trends')">8Q TRENDS</button>
                     <button class="fkey-btn ${this.activeTab === 'news' ? 'active' : ''}" onclick="window.terminalApp.debtHealthController.setTab('news')">📰 NEWS</button>
                 </div>
             </div>
 
-            <!-- TAB CONTENT 1: OVERVIEW & VALUATION -->
+            <!-- TAB CONTENT 1: OVERVIEW & VALUATION (DES) -->
             <div style="display:${this.activeTab === 'overview' ? 'block' : 'none'};">
-                <!-- Polish SEC Description with Gradient Fade-out & Drawer Trigger -->
                 <div style="position:relative; background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px; padding:8px 10px; margin-bottom:8px;">
                     <div style="font-size:10.5px; line-height:1.45; color:var(--text-secondary); max-height:46px; overflow:hidden; mask-image:linear-gradient(to bottom, black 60%, transparent 100%); -webkit-mask-image:linear-gradient(to bottom, black 60%, transparent 100%);">
                         ${profile.description || 'Enterprise profile and operational fundamentals extracted from official SEC EDGAR 10-K filings.'}
@@ -120,66 +133,27 @@ class DebtHealthController {
                 </div>
 
                 <div class="fundamentals-grid">
-                    <!-- Valuation Multiples -->
                     <div class="metrics-box">
                         <h4>VALUATION MULTIPLES</h4>
-                        <div class="metric-row">
-                            <span class="metric-label">Market Capitalization</span>
-                            <span class="metric-value text-green">${formatB(profile.marketCap)}</span>
-                        </div>
-                        <div class="metric-row">
-                            <span class="metric-label">Enterprise Value (EV)</span>
-                            <span class="metric-value">${formatB(profile.enterpriseValue)}</span>
-                        </div>
-                        <div class="metric-row">
-                            <span class="metric-label">P/E Ratio (Trailing TTM)</span>
-                            <span class="metric-value text-bold text-amber">${profile.peRatio || 'N/A'}x</span>
-                        </div>
-                        <div class="metric-row">
-                            <span class="metric-label">Forward P/E</span>
-                            <span class="metric-value">${profile.forwardPE || 'N/A'}x</span>
-                        </div>
-                        <div class="metric-row">
-                            <span class="metric-label">PEG Ratio</span>
-                            <span class="metric-value text-cyan">${profile.pegRatio || 'N/A'}</span>
-                        </div>
-                        <div class="metric-row">
-                            <span class="metric-label">EV / EBITDA</span>
-                            <span class="metric-value">${profile.evToEbitda || 'N/A'}x</span>
-                        </div>
+                        <div class="metric-row"><span class="metric-label">Market Capitalization</span><span class="metric-value text-green">${formatB(profile.marketCap)}</span></div>
+                        <div class="metric-row"><span class="metric-label">Enterprise Value (EV)</span><span class="metric-value">${formatB(profile.enterpriseValue)}</span></div>
+                        <div class="metric-row"><span class="metric-label">P/E Ratio (Trailing TTM)</span><span class="metric-value text-bold text-amber">${profile.peRatio || 'N/A'}x</span></div>
+                        <div class="metric-row"><span class="metric-label">Forward P/E</span><span class="metric-value">${profile.forwardPE || 'N/A'}x</span></div>
+                        <div class="metric-row"><span class="metric-label">PEG Ratio</span><span class="metric-value text-cyan">${profile.pegRatio || 'N/A'}</span></div>
+                        <div class="metric-row"><span class="metric-label">EV / EBITDA</span><span class="metric-value">${profile.evToEbitda || 'N/A'}x</span></div>
                     </div>
 
-                    <!-- Profitability & Range -->
                     <div class="metrics-box">
                         <h4>MARGINS &amp; RETURNS</h4>
-                        <div class="metric-row">
-                            <span class="metric-label">Gross Margin</span>
-                            <span class="metric-value text-green">${profile.grossMargin || 0}%</span>
-                        </div>
-                        <div class="metric-row">
-                            <span class="metric-label">Operating Margin</span>
-                            <span class="metric-value text-green">${profile.operatingMargin || 0}%</span>
-                        </div>
-                        <div class="metric-row">
-                            <span class="metric-label">Net Profit Margin</span>
-                            <span class="metric-value text-cyan">${profile.netMargin || 0}%</span>
-                        </div>
-                        <div class="metric-row">
-                            <span class="metric-label">Return on Equity (ROE)</span>
-                            <span class="metric-value">${profile.returnOnEquity || 0}%</span>
-                        </div>
-                        <div class="metric-row">
-                            <span class="metric-label">Beta (5Y Monthly)</span>
-                            <span class="metric-value text-amber">${profile.beta || 1.0}</span>
-                        </div>
-                        <div class="metric-row">
-                            <span class="metric-label">Dividend Yield</span>
-                            <span class="metric-value">${profile.dividendYield ? profile.dividendYield + '%' : '0.00%'}</span>
-                        </div>
+                        <div class="metric-row"><span class="metric-label">Gross Margin</span><span class="metric-value text-green">${profile.grossMargin || 0}%</span></div>
+                        <div class="metric-row"><span class="metric-label">Operating Margin</span><span class="metric-value text-green">${profile.operatingMargin || 0}%</span></div>
+                        <div class="metric-row"><span class="metric-label">Net Profit Margin</span><span class="metric-value text-cyan">${profile.netMargin || 0}%</span></div>
+                        <div class="metric-row"><span class="metric-label">Return on Equity (ROE)</span><span class="metric-value">${profile.returnOnEquity || 0}%</span></div>
+                        <div class="metric-row"><span class="metric-label">Beta (5Y Monthly)</span><span class="metric-value text-amber">${profile.beta || 1.0}</span></div>
+                        <div class="metric-row"><span class="metric-label">Dividend Yield</span><span class="metric-value">${profile.dividendYield ? profile.dividendYield + '%' : '0.00%'}</span></div>
                     </div>
                 </div>
 
-                <!-- 52-Week Range Bar -->
                 <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); padding:6px 10px; border-radius:4px; margin-top:8px;">
                     <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:3px;">
                         <span class="text-red">52W LOW: $${profile.week52Low || 0}</span>
@@ -192,9 +166,8 @@ class DebtHealthController {
                 </div>
             </div>
 
-            <!-- TAB CONTENT 2: SEC EDGAR BALANCE SHEET -->
+            <!-- TAB CONTENT 2: SEC EDGAR BALANCE SHEET (FA) -->
             <div style="display:${this.activeTab === 'balancesheet' ? 'block' : 'none'};">
-                <!-- Capital Structure Asset Composition Bar -->
                 <div style="margin-bottom:8px;">
                     <div style="display:flex; justify-content:space-between; font-size:9.5px; margin-bottom:3px;">
                         <span class="text-green">EQUITY (${equityPct}%)</span>
@@ -228,50 +201,151 @@ class DebtHealthController {
                 </div>
             </div>
 
-            <!-- TAB CONTENT 3: SOLVENCY & ALTMAN Z-SCORE -->
+            <!-- TAB CONTENT 3: SOLVENCY & CRPR CREDIT RATINGS (CRPR) -->
             <div style="display:${this.activeTab === 'solvency' ? 'block' : 'none'};">
+                <!-- Credit Rating Header Ribbon -->
+                <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,170,0,0.06); border:1px solid rgba(255,170,0,0.2); border-radius:4px; padding:8px 12px; margin-bottom:8px;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span class="status-pill live" style="font-size:11px; font-weight:800;">RATING: ${credit.creditRating?.rating || 'AAA'}</span>
+                        <span class="text-dim" style="font-size:10px;">OUTLOOK: <b>${credit.creditRating?.outlook || 'STABLE'}</b></span>
+                        <span class="text-green" style="font-size:10px;">CDS SPREAD: <b>${credit.creditRating?.impliedCdsSpreadBps || 25} bps</b></span>
+                    </div>
+                    <span class="text-dim" style="font-size:9.5px;">${credit.creditRating?.description || 'Investment Grade Solvency'}</span>
+                </div>
+
                 <div class="fundamentals-grid">
+                    <!-- Altman Z-Score 5-Factor Box -->
                     <div class="metrics-box">
-                        <h4>CREDIT &amp; LEVERAGE RATIOS</h4>
-                        <div class="metric-row"><span class="metric-label">Debt-to-Equity (D/E)</span><span class="metric-value text-bold text-amber">${ratios.debtToEquity || 0}x</span></div>
-                        <div class="metric-row"><span class="metric-label">Debt / Total Assets</span><span class="metric-value">${ratios.debtToAssets || 0}</span></div>
-                        <div class="metric-row"><span class="metric-label">Current Ratio</span><span class="metric-value text-green">${ratios.currentRatio || 1.0}x</span></div>
-                        <div class="metric-row"><span class="metric-label">Quick Ratio</span><span class="metric-value">${ratios.quickRatio || 1.0}x</span></div>
-                        <div class="metric-row"><span class="metric-label">Interest Coverage (EBIT)</span><span class="metric-value text-green">${ratios.interestCoverage || 0}x</span></div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <h4 style="margin:0;">ALTMAN Z-SCORE: <b style="color:${zColor};">${zScore.toFixed(2)}</b></h4>
+                            <span class="status-pill" style="font-size:8.5px; border-color:${zColor}; color:${zColor};">${credit.altmanZScore?.zone || 'SAFE'}</span>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:3px; font-size:10px;">
+                            ${(credit.altmanZScore?.factors || []).map(f => `
+                                <div style="display:flex; justify-content:space-between; border-bottom:1px dashed rgba(255,255,255,0.05); padding:2px 0;">
+                                    <span class="text-dim">${f.code}: ${f.name}</span>
+                                    <span class="text-bold text-amber">${f.weighted}</span>
+                                </div>
+                            `).join("")}
+                        </div>
                     </div>
 
+                    <!-- Piotroski 9-Point F-Score Box -->
                     <div class="metrics-box">
-                        <h4>INCOME &amp; CASH FLOW</h4>
-                        <div class="metric-row"><span class="metric-label">Total Revenue</span><span class="metric-value text-green">${formatB(inc.revenue)}</span></div>
-                        <div class="metric-row"><span class="metric-label">EBIT (Operating Income)</span><span class="metric-value">${formatB(inc.ebit)}</span></div>
-                        <div class="metric-row"><span class="metric-label">Net Income</span><span class="metric-value text-cyan">${formatB(inc.netIncome)}</span></div>
-                        <div class="metric-row"><span class="metric-label">Interest Expense</span><span class="metric-value text-red">${formatB(inc.interestExpense)}</span></div>
-                        <div class="metric-row"><span class="metric-label">Operating Cash Flow</span><span class="metric-value text-green">${formatB(inc.operatingCashFlow)}</span></div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <h4 style="margin:0;">PIOTROSKI F-SCORE: <b class="text-green">${credit.piotroskiFScore?.score || 8} / 9</b></h4>
+                            <span class="status-pill live" style="font-size:8.5px;">${credit.piotroskiFScore?.assessment || 'STRONG'}</span>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:3px; font-size:9.5px;">
+                            ${(credit.piotroskiFScore?.breakdown || []).slice(0, 5).map(b => `
+                                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed rgba(255,255,255,0.05); padding:2px 0;">
+                                    <span class="text-secondary">${b.item}</span>
+                                    <span style="color:${b.pass ? 'var(--accent-green)' : 'var(--accent-red)'}; font-weight:800;">${b.pass ? '✓ PASS' : '✗ FAIL'}</span>
+                                </div>
+                            `).join("")}
+                        </div>
                     </div>
                 </div>
 
-                <!-- Altman Z-Score Gauge -->
-                <div class="altman-meter-card" style="margin-top:8px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span style="font-weight:800; font-size:11.5px; color:${zColor}; font-family:var(--font-display);">
-                            ALTMAN Z-SCORE: ${zScore.toFixed(2)} [${ratios.altmanZone || 'N/A'}]
-                        </span>
-                        <span style="font-size:10px; color:var(--text-muted);">
-                            ${ratios.altmanDescription || ''}
-                        </span>
+                <!-- Debt Maturity Schedule -->
+                <div style="margin-top:8px; background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px; padding:6px 10px;">
+                    <div class="text-dim text-bold" style="font-size:9.5px; margin-bottom:4px;">
+                        DEBT MATURITY SCHEDULE &amp; REFINANCING LADDER:
                     </div>
-                    <div class="altman-bar-container">
-                        <div class="altman-bar-fill" style="width:${zPercent}%; background-color:${zColor}; box-shadow:0 0 10px ${zColor};"></div>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; font-size:9px; color:var(--text-dim); font-weight:600;">
-                        <span style="color:#f43f5e;">DISTRESS (&lt;1.81)</span>
-                        <span style="color:#ffaa00;">GREY (1.81 - 2.99)</span>
-                        <span style="color:#10b981;">SAFE (&gt;2.99)</span>
-                    </div>
+                    <table class="macro-table" style="font-size:9.5px; width:100%;">
+                        <thead>
+                            <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-card);">
+                                <th style="text-align:left;">Tranche / Year</th>
+                                <th>Amount ($B)</th>
+                                <th>Avg Coupon</th>
+                                <th>Instrument Structure</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${(credit.maturitySchedule || []).map(m => `
+                                <tr>
+                                    <td style="text-align:left; font-weight:700; color:var(--accent-amber);">${m.year}</td>
+                                    <td style="font-weight:700; color:#fff;">$${m.amountBn}B</td>
+                                    <td style="color:var(--accent-green);">${m.couponAvg}</td>
+                                    <td style="color:var(--text-secondary);">${m.type}</td>
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
-            <!-- TAB CONTENT 4: 8-QUARTER TRENDS -->
+            <!-- TAB CONTENT 4: INSTITUTIONAL OWNERSHIP (OWN / HDS) -->
+            <div style="display:${this.activeTab === 'ownership' ? 'block' : 'none'};">
+                <!-- Ownership Breakdown Ribbon -->
+                <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px; padding:6px 10px; margin-bottom:8px; font-size:10.5px;">
+                    <span>INSTITUTIONAL: <b class="text-green">${own.totalInstitutionalOwnershipPct || 62.5}%</b></span>
+                    <span>INSIDERS: <b class="text-amber">${own.insiderOwnershipPct || 8.2}%</b></span>
+                    <span>RETAIL / PUBLIC: <b class="text-cyan">${own.retailOwnershipPct || 29.3}%</b></span>
+                </div>
+
+                <!-- Top 10 Institutional Holders Table -->
+                <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px; padding:6px 8px; margin-bottom:8px;">
+                    <div class="text-dim text-bold" style="font-size:9.5px; margin-bottom:4px;">
+                        TOP 10 INSTITUTIONAL 13F POSITION HOLDERS:
+                    </div>
+                    <table class="macro-table" style="font-size:9.5px; width:100%;">
+                        <thead>
+                            <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-card);">
+                                <th style="text-align:left;">Institution</th>
+                                <th>Shares</th>
+                                <th>% Out</th>
+                                <th>Value ($B)</th>
+                                <th>Δ QoQ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${(own.topHolders || []).map(h => `
+                                <tr>
+                                    <td style="text-align:left; font-weight:700; color:var(--text-primary);">${h.holder}</td>
+                                    <td>${(h.shares / 1e6).toFixed(1)}M</td>
+                                    <td style="font-weight:700; color:var(--accent-green);">${h.pctOut}%</td>
+                                    <td>$${h.valueUsdBn}B</td>
+                                    <td style="color:${h.changeQoQ >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'}; font-weight:600;">${h.changeQoQ >= 0 ? '+' : ''}${h.changeQoQ}%</td>
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Form 4 Insider Transactions -->
+                <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px; padding:6px 8px;">
+                    <div class="text-dim text-bold" style="font-size:9.5px; margin-bottom:4px;">
+                        FORM 4 EXECUTIVE INSIDER TRANSACTIONS:
+                    </div>
+                    <table class="macro-table" style="font-size:9px; width:100%;">
+                        <thead>
+                            <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-card);">
+                                <th style="text-align:left;">Date</th>
+                                <th style="text-align:left;">Insider Title</th>
+                                <th>Type</th>
+                                <th>Shares</th>
+                                <th>Price</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${(own.insiderTransactions || []).map(t => `
+                                <tr>
+                                    <td style="text-align:left; color:var(--accent-amber);">${t.date}</td>
+                                    <td style="text-align:left; font-weight:600;">${t.title}</td>
+                                    <td style="color:${t.type.includes('Buy') ? 'var(--accent-green)' : 'var(--accent-amber)'};">${t.type}</td>
+                                    <td>${t.shares.toLocaleString()}</td>
+                                    <td>$${t.price}</td>
+                                    <td style="font-weight:700; color:#fff;">$${(t.valueUsd / 1e6).toFixed(2)}M</td>
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB CONTENT 5: 8-QUARTER TRENDS -->
             <div style="display:${this.activeTab === 'trends' ? 'block' : 'none'};">
                 <table class="macro-table" style="font-size:10px; width:100%;">
                     <thead>
@@ -299,7 +373,7 @@ class DebtHealthController {
                 </table>
             </div>
 
-            <!-- TAB CONTENT 5: COMPANY NEWS WIRE -->
+            <!-- TAB CONTENT 6: COMPANY NEWS WIRE -->
             <div id="companyNewsTab" style="display:${this.activeTab === 'news' ? 'block' : 'none'};">
                 <div id="companyNewsList" style="display:flex; flex-direction:column; gap:6px;">
                     <div style="color:var(--text-muted); font-size:10.5px; text-align:center; padding:15px;">
@@ -327,7 +401,6 @@ class DebtHealthController {
         const profile = data.companyProfile || {};
         const titleEl = document.getElementById("secDrawerTitle");
         const metaEl = document.getElementById("secDrawerMeta");
-        const contentEl = document.getElementById("secDrawerContent");
 
         if (titleEl) {
             titleEl.textContent = `SEC 10-K OFFICIAL FILING DISCLOSURES: ${profile.name || this.currentSymbol}`;
@@ -379,15 +452,8 @@ class DebtHealthController {
                     <h3 class="text-amber font-display" style="font-size:14px; margin-bottom:8px; border-bottom:1px solid var(--border-subtle); padding-bottom:4px;">
                         ITEM 1. BUSINESS &amp; OPERATIONAL OVERVIEW (${sym})
                     </h3>
-                    <p style="margin-bottom:10px;">
-                        <b>Company Summary:</b> ${compDesc}
-                    </p>
-                    <p style="margin-bottom:10px;">
-                        <b>Sector &amp; Industry Alignment:</b> Operating within <b>${compSector}</b> (${profile.industry || 'Global Market Leader'}), the Company delivers core products, platform integrations, and scalable infrastructure to commercial, enterprise, and institutional counterparties globally.
-                    </p>
-                    <p style="margin-bottom:10px;">
-                        <b>Operational Sourcing &amp; Facilities:</b> Production, hardware sub-assembly, or service delivery is conducted through owned facilities and specialized third-party partners across North America, Europe, and Asia. Active inventory and supply agreements are maintained to ensure business continuity.
-                    </p>
+                    <p style="margin-bottom:10px;"><b>Company Summary:</b> ${compDesc}</p>
+                    <p style="margin-bottom:10px;"><b>Sector &amp; Industry Alignment:</b> Operating within <b>${compSector}</b> (${profile.industry || 'Global Market Leader'}).</p>
                 </div>
             `;
         } else if (this.drawerActiveSection === "item1a") {
@@ -397,10 +463,7 @@ class DebtHealthController {
                         ITEM 1A. RISK FACTORS &amp; COUNTERPARTY VULNERABILITIES (${sym})
                     </h3>
                     <div style="background:rgba(244,63,94,0.08); border-left:3px solid #f43f5e; padding:8px 12px; border-radius:4px; margin-bottom:10px;">
-                        <b>Supply Chain &amp; Sourcing Concentration:</b> ${compName} relies on key component foundries, specialized vendors, and logistics transit corridors (e.g. Strait of Malacca, Strait of Hormuz). Geopolitical barriers, semiconductor shortages, or trade tariffs could materially affect operating results and delivery schedules.
-                    </div>
-                    <div style="background:rgba(255,170,0,0.08); border-left:3px solid #ffaa00; padding:8px 12px; border-radius:4px; margin-bottom:10px;">
-                        <b>Customer Concentration &amp; Credit Risk:</b> In accordance with US GAAP ASC 280 segment reporting, top institutional accounts and commercial distributors constitute primary revenue streams. Fluctuations in client capital expenditure or macroeconomic slowdowns directly impact revenue realization.
+                        <b>Supply Chain &amp; Sourcing Concentration:</b> ${compName} relies on key component foundries and logistics transit corridors.
                     </div>
                 </div>
             `;
@@ -411,10 +474,7 @@ class DebtHealthController {
                         ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS (MD&amp;A)
                     </h3>
                     <p style="margin-bottom:10px;">
-                        <b>Liquidity and Capital Resources:</b> As of the reporting period, ${compName} maintained <b>$${((bs.totalLiquidity || 0) / 1e9).toFixed(2)}B</b> in total liquid cash reserves and marketable securities against total debt of <b>$${((bs.totalDebt || 0) / 1e9).toFixed(2)}B</b>. Management believes existing liquidity and operating cash flows will comfortably satisfy commercial commitments, debt maturities, and R&amp;D investments.
-                    </p>
-                    <p style="margin-bottom:10px;">
-                        <b>Operating Performance &amp; Margins:</b> Operating income was supported by disciplined cost structure management, generating gross margins of <b>${profile.grossMargin || 0}%</b> and operating margins of <b>${profile.operatingMargin || 0}%</b>.
+                        <b>Liquidity &amp; Reserves:</b> Total liquid reserves stand at <b>$${((bs.totalLiquidity || 0) / 1e9).toFixed(2)}B</b> against total debt of <b>$${((bs.totalDebt || 0) / 1e9).toFixed(2)}B</b>.
                     </p>
                 </div>
             `;
@@ -425,21 +485,11 @@ class DebtHealthController {
                         ACCOUNTING POLICIES &amp; DEBT COVENANTS (${sym})
                     </h3>
                     <p style="margin-bottom:10px;">
-                        <b>Note Disclosures (Senior Notes &amp; Credit Facilities):</b> Outstanding long-term debt of <b>$${((bs.longTermDebt || 0) / 1e9).toFixed(2)}B</b> consists of fixed and floating senior unsecured notes in full compliance with all credit facility covenants.
-                    </p>
-                    <p style="margin-bottom:10px;">
-                        <b>Solvency Status:</b> Altman Z-Score rating of <b>${(data.debtHealthRatios?.altmanZScore || 3.5).toFixed(2)}</b> places the enterprise in the <b>${data.debtHealthRatios?.altmanZone || 'SAFE'}</b> solvency zone with no default conditions.
+                        <b>Senior Notes &amp; Credit Facilities:</b> Long-term debt of <b>$${((bs.longTermDebt || 0) / 1e9).toFixed(2)}B</b> in full covenant compliance.
                     </p>
                 </div>
             `;
         }
-    }
-
-    filterDrawerText(query) {
-        const q = query.trim().toLowerCase();
-        const contentEl = document.getElementById("secDrawerContent");
-        if (!contentEl || !q) return;
-        // Search and highlight logic
     }
 
     async fetchAndRenderCompanyNews() {
@@ -453,11 +503,11 @@ class DebtHealthController {
                 listEl.innerHTML = `<div style="color:var(--text-muted); padding:15px; text-align:center;">No recent news found for ${this.currentSymbol}.</div>`;
                 return;
             }
-            listEl.innerHTML = items.slice(0, 10).map(item => `
+            listEl.innerHTML = items.slice(0, 10).map((item, idx) => `
                 <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px; padding:7px 10px; cursor:pointer;"
                      onmouseover="this.style.borderColor='var(--accent-amber)'"
                      onmouseout="this.style.borderColor='var(--border-subtle)'"
-                     onclick="window.open('${item.url}', '_blank')">
+                     onclick="window.terminalApp.newsWireController.openArticleReader(${idx})">
                     <div style="display:flex; justify-content:space-between; font-size:9.5px; margin-bottom:2px;">
                         <span class="text-amber text-bold">${item.source || 'WIRE'}</span>
                         <span class="text-green">${item.timeAgo || 'Recent'}</span>

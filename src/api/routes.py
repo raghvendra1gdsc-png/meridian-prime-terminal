@@ -18,6 +18,9 @@ from src.services.market_data import get_market_service
 from src.services.eia_commodities import get_eia_service
 from src.services.maritime_ais import get_maritime_service
 from src.services.news_feed import get_news_service
+from src.services.askb_agent import get_askb_service
+from src.services.bql_screener import get_bql_screener_service
+from src.services.credit_ownership import get_credit_ownership_service
 
 logger = logging.getLogger("terminal.api")
 router = APIRouter(prefix="/api")
@@ -380,6 +383,87 @@ async def get_company_news(symbol: str):
         "timestamp": int(time.time() * 1000),
         "news": items
     }
+
+
+@router.get("/news/summary")
+async def get_article_summary(headline: str = Query(..., min_length=3), summary: str = Query(""), symbol: Optional[str] = None):
+    """Generate AI 3-bullet takeaway summary for news modal."""
+    news_svc = get_news_service()
+    return news_svc.generate_article_summary(headline=headline, summary=summary, symbol=symbol)
+
+
+# ==========================================================
+# ASKB CONVERSATIONAL FINANCIAL AI AGENT
+# ==========================================================
+
+@router.post("/ai/askb")
+async def query_askb_agent(payload: dict):
+    """
+    Process conversational natural language prompt with multi-step structured analysis,
+    synthetic BQL query compilation, and Bloomberg terminal follow-up command suggestions.
+    """
+    prompt = payload.get("query", "").strip()
+    if not prompt:
+        raise HTTPException(status_code=400, detail="Query prompt cannot be empty")
+    context_sym = payload.get("context_symbol")
+    askb_svc = get_askb_service()
+    return await askb_svc.query(prompt, context_symbol=context_sym)
+
+
+# ==========================================================
+# INSTITUTIONAL SCREENER & BQL ENGINE (EQS / BQL)
+# ==========================================================
+
+@router.get("/screener/criteria")
+async def get_screener_criteria():
+    """Retrieve available screening filters, benchmark universes, and sectors."""
+    screener_svc = get_bql_screener_service()
+    return screener_svc.get_screening_criteria()
+
+
+@router.post("/screener/query")
+async def query_screener(payload: dict):
+    """Execute multi-factor screening across equity universe."""
+    screener_svc = get_bql_screener_service()
+    return screener_svc.filter_universe(payload)
+
+
+@router.post("/bql/execute")
+async def execute_bql_query(payload: dict):
+    """Parse and execute Bloomberg Query Language (BQL) expression."""
+    bql_expr = payload.get("bql", "").strip()
+    if not bql_expr:
+        raise HTTPException(status_code=400, detail="BQL expression cannot be empty")
+    screener_svc = get_bql_screener_service()
+    return screener_svc.execute_bql(bql_expr)
+
+
+# ==========================================================
+# INSTITUTIONAL CREDIT RATINGS & OWNERSHIP (CRPR / OWN)
+# ==========================================================
+
+@router.get("/credit/{symbol}")
+async def get_credit_profile(symbol: str):
+    """
+    Fetch complete CRPR Solvency & Credit Profile:
+    - 5-Factor Altman Z-Score
+    - 9-Point Piotroski F-Score
+    - Simulated Institutional Credit Rating (AAA to CCC-)
+    - Debt Maturity Ladder & CDS Spreads
+    """
+    cr_svc = get_credit_ownership_service()
+    return await cr_svc.get_credit_profile(symbol)
+
+
+@router.get("/ownership/{symbol}")
+async def get_ownership_profile(symbol: str):
+    """
+    Fetch complete OWN / HDS Ownership Profile:
+    - Top 10 Institutional 13F Holders (Vanguard, BlackRock, State Street, Berkshire, etc.)
+    - Form 4 Insider Executive Transactions
+    """
+    cr_svc = get_credit_ownership_service()
+    return await cr_svc.get_ownership_profile(symbol)
 
 
 # ==========================================================
