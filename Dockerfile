@@ -41,5 +41,5 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD curl -f http://localhost:${PORT}/api/health || exit 1
 
-# Start FastAPI / Uvicorn institutional terminal server
-CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "3000"]
+# Start FastAPI / Uvicorn institutional terminal server (dynamically binds to cloud host PORT)
+CMD ["sh", "-c", "uvicorn src.main:app --host 0.0.0.0 --port ${PORT:-3000}"]
