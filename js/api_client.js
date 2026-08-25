@@ -246,6 +246,14 @@ class TerminalApiClient {
         return this.fetchJson(`/api/ownership/${symbol}`);
     }
 
+    async getEarningsHistory(symbol) {
+        return this.fetchJson(`/api/fundamentals/earnings/${symbol}`);
+    }
+
+    async getOptionsChain(symbol, expirationDays = 30) {
+        return this.fetchJson(`/api/market/options/${symbol}?expiration_days=${expirationDays}`);
+    }
+
     /* ======================================================
        WEBSOCKET LIVE FEED
        ====================================================== */

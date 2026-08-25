@@ -167,45 +167,58 @@
                         <div id="tradingviewChart"></div>
                     </div>
 
-                    <!-- Level 2 Order Book Depth -->
+                    <!-- Level 2 Order Book & Options Greeks Split Section -->
                     <div class="orderbook-section">
-                        <div class="ob-header-stats">
-                            <span class="text-dim">LEVEL 2 ORDER BOOK</span>
-                            <span class="text-green text-bold">REAL-TIME</span>
+                        <div class="ob-header-stats" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:4px; margin-bottom:4px;">
+                            <div style="display:flex; gap:3px;">
+                                <button id="obTabBtnL2" class="fkey-btn active" onclick="window.terminalApp.orderBook.setView('l2')" style="font-size:9px; padding:2px 5px;">
+                                    L2 BOOK
+                                </button>
+                                <button id="obTabBtnOmon" class="fkey-btn" onclick="window.terminalApp.orderBook.setView('omon')" style="font-size:9px; padding:2px 5px; border-color:var(--accent-purple); color:var(--accent-purple);" title="Options Greeks & IV Monitor (OMON <GO>)">
+                                    ⚡ OMON (GREEKS)
+                                </button>
+                            </div>
+                            <span id="obImbalance" class="status-pill live" style="font-size:8.5px;">REAL-TIME</span>
                         </div>
 
-                        <!-- Asks (Red) -->
-                        <table class="ob-ladder-table">
-                            <thead>
-                                <tr>
-                                    <th style="text-align:left;">Ord</th>
-                                    <th>Size</th>
-                                    <th>Ask ($)</th>
-                                </tr>
-                            </thead>
-                            <tbody id="obAsksBody">
-                                <!-- Populated dynamically -->
-                            </tbody>
-                        </table>
+                        <!-- CONTAINER 1: LEVEL 2 ORDER BOOK LADDER -->
+                        <div id="obL2ViewContainer" style="display:block;">
+                            <!-- Asks (Red) -->
+                            <table class="ob-ladder-table">
+                                <thead>
+                                    <tr>
+                                        <th style="text-align:left;">Ord</th>
+                                        <th>Size</th>
+                                        <th>Ask ($)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="obAsksBody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
 
-                        <!-- Spread Mid Badge -->
-                        <div id="obSpreadBadge" class="ob-spread-badge">
-                            MID: $---.-- | SPREAD: $0.02 (0.6 bps)
+                            <!-- Spread Mid Badge -->
+                            <div id="obSpreadBadge" class="ob-spread-badge">
+                                MID: $---.-- | SPREAD: $0.02 (0.6 bps)
+                            </div>
+
+                            <!-- Bids (Green) -->
+                            <table class="ob-ladder-table">
+                                <thead>
+                                    <tr>
+                                        <th style="text-align:left;">Bid ($)</th>
+                                        <th>Size</th>
+                                        <th>Ord</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="obBidsBody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
                         </div>
 
-                        <!-- Bids (Green) -->
-                        <table class="ob-ladder-table">
-                            <thead>
-                                <tr>
-                                    <th style="text-align:left;">Bid ($)</th>
-                                    <th>Size</th>
-                                    <th>Ord</th>
-                                </tr>
-                            </thead>
-                            <tbody id="obBidsBody">
-                                <!-- Populated dynamically -->
-                            </tbody>
-                        </table>
+                        <!-- CONTAINER 2: OPTIONS GREEKS & IV MONITOR (OMON) -->
+                        <div id="obOmonViewContainer" style="display:none;"></div>
                     </div>
                 </div>
             </div>
@@ -404,6 +417,21 @@
                         <td><kbd class="terminal-kbd">&lt;TICKER&gt; DES &lt;GO&gt;</kbd></td>
                         <td>Security Description, Corporate Profile &amp; Valuation Multiples</td>
                         <td><span class="status-pill amber">Panel 2</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">YCRV &lt;GO&gt;</kbd></td>
+                        <td>U.S. Treasury Benchmark Yield Curve Matrix &amp; 2Y/10Y Inversion (1M to 30Y)</td>
+                        <td><span class="status-pill cyan">Panel 4</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">&lt;TICKER&gt; OMON &lt;GO&gt;</kbd></td>
+                        <td>Options Chain, Implied Volatility &amp; Black-Scholes Greeks (Delta/Gamma)</td>
+                        <td><span class="status-pill purple">Panel 1</span></td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="terminal-kbd">&lt;TICKER&gt; ERN &lt;GO&gt;</kbd></td>
+                        <td>8-Quarter Earnings Surprise History &amp; Consensus vs Actual Reported Beats</td>
+                        <td><span class="status-pill green">Panel 2</span></td>
                     </tr>
                     <tr>
                         <td><kbd class="terminal-kbd">&lt;TICKER&gt; FA &lt;GO&gt;</kbd></td>

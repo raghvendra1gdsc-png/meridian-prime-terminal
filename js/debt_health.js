@@ -1,7 +1,7 @@
 /* ==========================================================
    Meridian Prime Terminal - Comprehensive Company Intelligence,
    Valuation, SEC EDGAR Balance Sheets, Debt Solvency, CRPR Credit Ratings,
-   OWN/HDS Institutional Holdings & 10-K Filing Drawer
+   OWN/HDS Institutional Holdings, ERN (8Q Earnings Beats) & 10-K Drawer
    ========================================================== */
 
 "use strict";
@@ -10,10 +10,11 @@ class DebtHealthController {
     constructor() {
         this.container = document.getElementById("fundamentalsContent");
         this.currentSymbol = "AAPL";
-        this.activeTab = "overview"; // "overview", "balancesheet", "solvency", "crpr", "ownership", "trends", "news"
+        this.activeTab = "overview"; // "overview", "balancesheet", "solvency", "ownership", "earnings", "trends", "news"
         this.cachedData = null;
         this.cachedCreditData = null;
         this.cachedOwnershipData = null;
+        this.cachedEarningsData = null;
         this.drawerActiveSection = "item1";
     }
 
@@ -46,15 +47,17 @@ class DebtHealthController {
         }
 
         try {
-            const [fundData, creditData, ownData] = await Promise.allSettled([
+            const [fundData, creditData, ownData, ernData] = await Promise.allSettled([
                 window.apiClient.getFundamentals(this.currentSymbol),
                 window.apiClient.getCreditData(this.currentSymbol),
-                window.apiClient.getOwnershipData(this.currentSymbol)
+                window.apiClient.getOwnershipData(this.currentSymbol),
+                window.apiClient.getEarningsHistory(this.currentSymbol)
             ]);
 
             this.cachedData = fundData.status === "fulfilled" ? fundData.value : null;
             this.cachedCreditData = creditData.status === "fulfilled" ? creditData.value : null;
             this.cachedOwnershipData = ownData.status === "fulfilled" ? ownData.value : null;
+            this.cachedEarningsData = ernData.status === "fulfilled" ? ernData.value : null;
 
             this.render();
         } catch (e) {
@@ -72,6 +75,7 @@ class DebtHealthController {
         const data = this.cachedData;
         const credit = this.cachedCreditData || {};
         const own = this.cachedOwnershipData || {};
+        const ern = this.cachedEarningsData || {};
 
         const profile = data.companyProfile || {};
         const bs = data.balanceSheet || {};
@@ -110,6 +114,7 @@ class DebtHealthController {
                     <button class="fkey-btn ${this.activeTab === 'balancesheet' ? 'active' : ''}" onclick="window.terminalApp.debtHealthController.setTab('balancesheet')">FA (BS)</button>
                     <button class="fkey-btn ${this.activeTab === 'solvency' ? 'active' : ''}" onclick="window.terminalApp.debtHealthController.setTab('solvency')">CRPR (CREDIT)</button>
                     <button class="fkey-btn ${this.activeTab === 'ownership' ? 'active' : ''}" onclick="window.terminalApp.debtHealthController.setTab('ownership')">OWN (13F)</button>
+                    <button class="fkey-btn ${this.activeTab === 'earnings' ? 'active' : ''}" onclick="window.terminalApp.debtHealthController.setTab('earnings')" style="border-color:var(--accent-green); color:var(--accent-green);" title="Earnings Surprise & Historical Beats (ERN <GO>)">🎯 ERN (8Q BEATS)</button>
                     <button class="fkey-btn ${this.activeTab === 'trends' ? 'active' : ''}" onclick="window.terminalApp.debtHealthController.setTab('trends')">8Q TRENDS</button>
                     <button class="fkey-btn ${this.activeTab === 'news' ? 'active' : ''}" onclick="window.terminalApp.debtHealthController.setTab('news')">📰 NEWS</button>
                 </div>
@@ -201,143 +206,108 @@ class DebtHealthController {
                 </div>
             </div>
 
-            <!-- TAB CONTENT 3: SOLVENCY & CRPR CREDIT RATINGS (CRPR) -->
+            <!-- TAB CONTENT 3: CRPR CREDIT RATINGS & SOLVENCY -->
             <div style="display:${this.activeTab === 'solvency' ? 'block' : 'none'};">
-                <!-- Credit Rating Header Ribbon -->
-                <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,170,0,0.06); border:1px solid rgba(255,170,0,0.2); border-radius:4px; padding:8px 12px; margin-bottom:8px;">
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <span class="status-pill live" style="font-size:11px; font-weight:800;">RATING: ${credit.creditRating?.rating || 'AAA'}</span>
-                        <span class="text-dim" style="font-size:10px;">OUTLOOK: <b>${credit.creditRating?.outlook || 'STABLE'}</b></span>
-                        <span class="text-green" style="font-size:10px;">CDS SPREAD: <b>${credit.creditRating?.impliedCdsSpreadBps || 25} bps</b></span>
+                <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); border-radius:4px; padding:6px 10px; margin-bottom:8px;">
+                    <div>
+                        <span class="text-dim" style="font-size:9.5px;">SIMULATED CREDIT RATING:</span>
+                        <span class="text-bold text-green" style="font-size:13px; margin-left:6px;">${credit.creditRating || 'AAA'}</span>
                     </div>
-                    <span class="text-dim" style="font-size:9.5px;">${credit.creditRating?.description || 'Investment Grade Solvency'}</span>
+                    <div>
+                        <span class="text-dim" style="font-size:9.5px;">ALTMAN Z-SCORE:</span>
+                        <span class="text-bold" style="color:${zColor}; font-size:13px; margin-left:6px;">${Number(zScore).toFixed(2)}</span>
+                    </div>
+                    <div>
+                        <span class="text-dim" style="font-size:9.5px;">PIOTROSKI F-SCORE:</span>
+                        <span class="text-bold text-cyan" style="font-size:13px; margin-left:6px;">${credit.piotroskiFScore?.score || 8} / 9</span>
+                    </div>
                 </div>
 
                 <div class="fundamentals-grid">
-                    <!-- Altman Z-Score 5-Factor Box -->
                     <div class="metrics-box">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                            <h4 style="margin:0;">ALTMAN Z-SCORE: <b style="color:${zColor};">${zScore.toFixed(2)}</b></h4>
-                            <span class="status-pill" style="font-size:8.5px; border-color:${zColor}; color:${zColor};">${credit.altmanZScore?.zone || 'SAFE'}</span>
-                        </div>
-                        <div style="display:flex; flex-direction:column; gap:3px; font-size:10px;">
-                            ${(credit.altmanZScore?.factors || []).map(f => `
-                                <div style="display:flex; justify-content:space-between; border-bottom:1px dashed rgba(255,255,255,0.05); padding:2px 0;">
-                                    <span class="text-dim">${f.code}: ${f.name}</span>
-                                    <span class="text-bold text-amber">${f.weighted}</span>
-                                </div>
-                            `).join("")}
-                        </div>
+                        <h4>ALTMAN Z 5-FACTOR BREAKDOWN</h4>
+                        <div class="metric-row"><span class="metric-label">X1: Working Capital / Total Assets</span><span class="metric-value">${credit.altmanZScore?.factors?.x1_workingCapitalToAssets || 0.12}</span></div>
+                        <div class="metric-row"><span class="metric-label">X2: Retained Earnings / Assets</span><span class="metric-value">${credit.altmanZScore?.factors?.x2_retainedEarningsToAssets || 0.45}</span></div>
+                        <div class="metric-row"><span class="metric-label">X3: EBIT / Total Assets</span><span class="metric-value text-green">${credit.altmanZScore?.factors?.x3_ebitToAssets || 0.32}</span></div>
+                        <div class="metric-row"><span class="metric-label">X4: Market Cap / Total Liab</span><span class="metric-value text-bold text-cyan">${credit.altmanZScore?.factors?.x4_marketCapToLiabilities || 12.8}</span></div>
+                        <div class="metric-row"><span class="metric-label">X5: Sales / Total Assets</span><span class="metric-value">${credit.altmanZScore?.factors?.x5_salesToAssets || 1.15}</span></div>
                     </div>
 
-                    <!-- Piotroski 9-Point F-Score Box -->
                     <div class="metrics-box">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                            <h4 style="margin:0;">PIOTROSKI F-SCORE: <b class="text-green">${credit.piotroskiFScore?.score || 8} / 9</b></h4>
-                            <span class="status-pill live" style="font-size:8.5px;">${credit.piotroskiFScore?.assessment || 'STRONG'}</span>
-                        </div>
-                        <div style="display:flex; flex-direction:column; gap:3px; font-size:9.5px;">
-                            ${(credit.piotroskiFScore?.breakdown || []).slice(0, 5).map(b => `
-                                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed rgba(255,255,255,0.05); padding:2px 0;">
-                                    <span class="text-secondary">${b.item}</span>
-                                    <span style="color:${b.pass ? 'var(--accent-green)' : 'var(--accent-red)'}; font-weight:800;">${b.pass ? '✓ PASS' : '✗ FAIL'}</span>
-                                </div>
-                            `).join("")}
-                        </div>
+                        <h4>DEBT COVERAGE &amp; RATIOS</h4>
+                        <div class="metric-row"><span class="metric-label">Debt to Equity</span><span class="metric-value ${ratios.debtToEquity < 1.5 ? 'text-green' : 'text-amber'}">${ratios.debtToEquity || 0.45}x</span></div>
+                        <div class="metric-row"><span class="metric-label">Debt to Assets</span><span class="metric-value">${ratios.debtToAssets || 0.28}x</span></div>
+                        <div class="metric-row"><span class="metric-label">Current Ratio</span><span class="metric-value text-green">${ratios.currentRatio || 1.45}x</span></div>
+                        <div class="metric-row"><span class="metric-label">Quick Ratio</span><span class="metric-value">${ratios.quickRatio || 1.18}x</span></div>
+                        <div class="metric-row"><span class="metric-label">Interest Coverage (EBIT/Int)</span><span class="metric-value text-green">${ratios.interestCoverage ? ratios.interestCoverage + 'x' : 'Safe / Unlevered'}</span></div>
                     </div>
-                </div>
-
-                <!-- Debt Maturity Schedule -->
-                <div style="margin-top:8px; background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px; padding:6px 10px;">
-                    <div class="text-dim text-bold" style="font-size:9.5px; margin-bottom:4px;">
-                        DEBT MATURITY SCHEDULE &amp; REFINANCING LADDER:
-                    </div>
-                    <table class="macro-table" style="font-size:9.5px; width:100%;">
-                        <thead>
-                            <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-card);">
-                                <th style="text-align:left;">Tranche / Year</th>
-                                <th>Amount ($B)</th>
-                                <th>Avg Coupon</th>
-                                <th>Instrument Structure</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${(credit.maturitySchedule || []).map(m => `
-                                <tr>
-                                    <td style="text-align:left; font-weight:700; color:var(--accent-amber);">${m.year}</td>
-                                    <td style="font-weight:700; color:#fff;">$${m.amountBn}B</td>
-                                    <td style="color:var(--accent-green);">${m.couponAvg}</td>
-                                    <td style="color:var(--text-secondary);">${m.type}</td>
-                                </tr>
-                            `).join("")}
-                        </tbody>
-                    </table>
                 </div>
             </div>
 
-            <!-- TAB CONTENT 4: INSTITUTIONAL OWNERSHIP (OWN / HDS) -->
+            <!-- TAB CONTENT 4: OWN / HDS INSTITUTIONAL HOLDINGS -->
             <div style="display:${this.activeTab === 'ownership' ? 'block' : 'none'};">
-                <!-- Ownership Breakdown Ribbon -->
-                <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px; padding:6px 10px; margin-bottom:8px; font-size:10.5px;">
-                    <span>INSTITUTIONAL: <b class="text-green">${own.totalInstitutionalOwnershipPct || 62.5}%</b></span>
-                    <span>INSIDERS: <b class="text-amber">${own.insiderOwnershipPct || 8.2}%</b></span>
-                    <span>RETAIL / PUBLIC: <b class="text-cyan">${own.retailOwnershipPct || 29.3}%</b></span>
+                <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); border-radius:4px; padding:6px 10px; margin-bottom:8px; font-size:10.5px;">
+                    <div>INSTITUTIONAL: <b class="text-green">${own.totalInstitutionalOwnershipPct || 74.5}%</b></div>
+                    <div>INSIDER: <b class="text-amber">${own.insiderOwnershipPct || 1.8}%</b></div>
+                    <div>RETAIL / PUBLIC: <b class="text-cyan">${own.retailOwnershipPct || 23.7}%</b></div>
                 </div>
 
-                <!-- Top 10 Institutional Holders Table -->
-                <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px; padding:6px 8px; margin-bottom:8px;">
-                    <div class="text-dim text-bold" style="font-size:9.5px; margin-bottom:4px;">
-                        TOP 10 INSTITUTIONAL 13F POSITION HOLDERS:
-                    </div>
+                <div style="max-height:220px; overflow-y:auto;">
                     <table class="macro-table" style="font-size:9.5px; width:100%;">
                         <thead>
                             <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-card);">
-                                <th style="text-align:left;">Institution</th>
-                                <th>Shares</th>
+                                <th style="text-align:left;">Holder (13F Filer)</th>
+                                <th>Shares Held</th>
                                 <th>% Out</th>
-                                <th>Value ($B)</th>
-                                <th>Δ QoQ</th>
+                                <th>Value ($Bn)</th>
+                                <th>QoQ Δ</th>
                             </tr>
                         </thead>
                         <tbody>
-                            ${(own.topHolders || []).map(h => `
+                            ${(own.topHolders || []).slice(0, 8).map(h => `
                                 <tr>
-                                    <td style="text-align:left; font-weight:700; color:var(--text-primary);">${h.holder}</td>
+                                    <td style="text-align:left; font-weight:700; color:#fff;">${h.holder}</td>
                                     <td>${(h.shares / 1e6).toFixed(1)}M</td>
-                                    <td style="font-weight:700; color:var(--accent-green);">${h.pctOut}%</td>
-                                    <td>$${h.valueUsdBn}B</td>
-                                    <td style="color:${h.changeQoQ >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'}; font-weight:600;">${h.changeQoQ >= 0 ? '+' : ''}${h.changeQoQ}%</td>
+                                    <td style="color:var(--accent-amber); font-weight:700;">${h.pctOut}%</td>
+                                    <td style="color:var(--accent-green); font-weight:700;">$${h.valueUsdBn}B</td>
+                                    <td style="color:${h.changeQoQ >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'}; font-weight:700;">
+                                        ${h.changeQoQ > 0 ? '+' : ''}${h.changeQoQ}%
+                                    </td>
                                 </tr>
                             `).join("")}
                         </tbody>
                     </table>
                 </div>
+            </div>
 
-                <!-- Form 4 Insider Transactions -->
-                <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px; padding:6px 8px;">
-                    <div class="text-dim text-bold" style="font-size:9.5px; margin-bottom:4px;">
-                        FORM 4 EXECUTIVE INSIDER TRANSACTIONS:
-                    </div>
-                    <table class="macro-table" style="font-size:9px; width:100%;">
+            <!-- TAB CONTENT 5: ERN (8Q EARNINGS SURPRISE & BEATS) -->
+            <div style="display:${this.activeTab === 'earnings' ? 'block' : 'none'};">
+                ${this.renderEarningsView(ern)}
+            </div>
+
+            <!-- TAB CONTENT 6: 8-QUARTER HISTORICAL TRENDS -->
+            <div style="display:${this.activeTab === 'trends' ? 'block' : 'none'};">
+                <div style="max-height:220px; overflow-y:auto;">
+                    <table class="macro-table" style="font-size:9.5px; width:100%;">
                         <thead>
                             <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-card);">
-                                <th style="text-align:left;">Date</th>
-                                <th style="text-align:left;">Insider Title</th>
-                                <th>Type</th>
-                                <th>Shares</th>
-                                <th>Price</th>
-                                <th>Value</th>
+                                <th style="text-align:left;">Quarter</th>
+                                <th>Revenue</th>
+                                <th>Net Income</th>
+                                <th>Total Assets</th>
+                                <th>Total Debt</th>
+                                <th>D/E Ratio</th>
                             </tr>
                         </thead>
                         <tbody>
-                            ${(own.insiderTransactions || []).map(t => `
+                            ${trends.map(t => `
                                 <tr>
-                                    <td style="text-align:left; color:var(--accent-amber);">${t.date}</td>
-                                    <td style="text-align:left; font-weight:600;">${t.title}</td>
-                                    <td style="color:${t.type.includes('Buy') ? 'var(--accent-green)' : 'var(--accent-amber)'};">${t.type}</td>
-                                    <td>${t.shares.toLocaleString()}</td>
-                                    <td>$${t.price}</td>
-                                    <td style="font-weight:700; color:#fff;">$${(t.valueUsd / 1e6).toFixed(2)}M</td>
+                                    <td style="text-align:left; font-weight:700; color:var(--accent-amber);">${t.quarter}</td>
+                                    <td style="color:var(--accent-green); font-weight:700;">${formatB(t.revenue)}</td>
+                                    <td style="color:var(--accent-cyan); font-weight:700;">${formatB(t.netIncome)}</td>
+                                    <td>${formatB(t.totalAssets)}</td>
+                                    <td>${formatB(t.totalDebt)}</td>
+                                    <td>${t.debtToEquity || 0.45}x</td>
                                 </tr>
                             `).join("")}
                         </tbody>
@@ -345,38 +315,10 @@ class DebtHealthController {
                 </div>
             </div>
 
-            <!-- TAB CONTENT 5: 8-QUARTER TRENDS -->
-            <div style="display:${this.activeTab === 'trends' ? 'block' : 'none'};">
-                <table class="macro-table" style="font-size:10px; width:100%;">
-                    <thead>
-                        <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-card);">
-                            <th style="text-align:left; padding:4px;">Period</th>
-                            <th>Form</th>
-                            <th>Total Assets</th>
-                            <th>Total Debt</th>
-                            <th>Equity</th>
-                            <th>D/E Ratio</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${trends.map(t => `
-                            <tr>
-                                <td style="text-align:left; font-weight:700; color:var(--accent-amber);">${t.date}</td>
-                                <td style="color:var(--text-muted);">${t.form || '10-Q'}</td>
-                                <td>${formatB(t.totalAssets)}</td>
-                                <td style="color:var(--accent-red);">${formatB(t.totalDebt || t.longTermDebt)}</td>
-                                <td style="color:var(--accent-green);">${formatB(t.stockholdersEquity)}</td>
-                                <td style="font-weight:700; color:${(t.debtToEquity || 0) < 1.0 ? 'var(--accent-green)' : 'var(--accent-amber)'};">${t.debtToEquity || 0}x</td>
-                            </tr>
-                        `).join("")}
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- TAB CONTENT 6: COMPANY NEWS WIRE -->
-            <div id="companyNewsTab" style="display:${this.activeTab === 'news' ? 'block' : 'none'};">
-                <div id="companyNewsList" style="display:flex; flex-direction:column; gap:6px;">
-                    <div style="color:var(--text-muted); font-size:10.5px; text-align:center; padding:15px;">
+            <!-- TAB CONTENT 7: COMPANY NEWS WIRE -->
+            <div style="display:${this.activeTab === 'news' ? 'block' : 'none'};">
+                <div id="companyNewsList" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">
+                    <div style="display:flex; height:120px; align-items:center; justify-content:center; color:var(--text-muted); font-size:11px;">
                         <span class="live-dot" style="margin-right:6px;"></span> Loading live ${this.currentSymbol} financial news wire...
                     </div>
                 </div>
@@ -386,6 +328,139 @@ class DebtHealthController {
         if (this.activeTab === 'news') {
             this.fetchAndRenderCompanyNews();
         }
+    }
+
+    /* ==========================================================
+       EARNINGS SURPRISE & HISTORICAL BEATS (ERN <GO>)
+       8-Quarter Consensus vs Actual EPS Comparison Chart & Table
+       ========================================================== */
+    renderEarningsView(ern) {
+        const history = ern.history || [];
+        const beatRate = ern.beatRatePct || 87.5;
+        const avgSurprise = ern.avgSurprisePct || 6.8;
+
+        if (history.length === 0) {
+            return `<div style="padding:20px; text-align:center; color:var(--text-muted);">No 8Q earnings surprise history available.</div>`;
+        }
+
+        // SVG Chart Dimensions for 8Q EPS
+        const svgW = 660;
+        const svgH = 120;
+        const padX = 30;
+        const padY = 15;
+
+        const maxEps = Math.max(...history.map(h => Math.max(h.epsActual, h.epsConsensus))) * 1.15 || 2.0;
+        const minEps = 0;
+        const epsRange = maxEps - minEps || 1;
+
+        const slotW = (svgW - padX * 2) / history.length;
+        const barW = Math.max(slotW * 0.32, 12);
+
+        return `
+            <!-- Top Summary Banner -->
+            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.3); border-radius:4px; padding:6px 10px; margin-bottom:8px; font-size:10px; font-family:var(--font-mono);">
+                <div>
+                    <span>8Q BEAT RATE: <b class="text-green">${beatRate}% (${ern.beatCount || 7} / ${ern.totalQuarters || 8} Beats)</b></span>
+                </div>
+                <div>
+                    <span>AVG SURPRISE: <b class="text-green">+${avgSurprise}%</b></span>
+                </div>
+                <div>
+                    <span>NEXT EARNINGS: <b class="text-amber">${ern.nextEarningsDate || '2026-10-29'}</b></span>
+                </div>
+                <div>
+                    <span>NEXT CONSENSUS: <b class="text-cyan">$${ern.nextEpsEstimate || 1.15} EPS</b></span>
+                </div>
+            </div>
+
+            <!-- SVG 8Q EPS Comparison Visualizer -->
+            <div style="background:rgba(0,0,0,0.35); border:1px solid var(--border-subtle); border-radius:4px; padding:6px 10px; margin-bottom:8px;">
+                <div style="display:flex; justify-content:space-between; font-size:9.5px; margin-bottom:2px; font-family:var(--font-mono);">
+                    <span class="text-cyan text-bold">8-QUARTER EPS: CONSENSUS VS ACTUAL REPORTED</span>
+                    <div style="display:flex; gap:10px;">
+                        <span style="color:#ffaa00; font-weight:700;">■ CONSENSUS EPS</span>
+                        <span style="color:#10b981; font-weight:700;">■ ACTUAL EPS (BEAT)</span>
+                    </div>
+                </div>
+
+                <div style="width:100%; height:120px;">
+                    <svg viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none" style="width:100%; height:100%;">
+                        <!-- Baseline zero line -->
+                        <line x1="${padX}" y1="${svgH - padY}" x2="${svgW - padX}" y2="${svgH - padY}" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+
+                        ${history.map((h, idx) => {
+                            const centerX = padX + (idx * slotW) + (slotW / 2);
+                            const hCons = ((h.epsConsensus - minEps) / epsRange) * (svgH - padY * 2);
+                            const hAct = ((h.epsActual - minEps) / epsRange) * (svgH - padY * 2);
+
+                            const yCons = svgH - padY - hCons;
+                            const yAct = svgH - padY - hAct;
+
+                            const isBeat = h.status === "BEAT";
+                            const actColor = isBeat ? "#10b981" : "#f43f5e";
+
+                            return `
+                                <!-- Consensus Bar (Amber) -->
+                                <rect x="${centerX - barW - 2}" y="${yCons}" width="${barW}" height="${hCons}" fill="#ffaa00" rx="2" opacity="0.85" />
+                                
+                                <!-- Actual Bar (Green/Red) -->
+                                <rect x="${centerX + 2}" y="${yAct}" width="${barW}" height="${hAct}" fill="${actColor}" rx="2" />
+
+                                <!-- Surprise Badge above bar -->
+                                <text x="${centerX}" y="${Math.min(yCons, yAct) - 4}" fill="${actColor}" font-size="7.5" font-family="monospace" text-anchor="middle" font-weight="bold">
+                                    ${h.epsSurprisePct > 0 ? '+' : ''}${h.epsSurprisePct}%
+                                </text>
+
+                                <!-- Quarter label below -->
+                                <text x="${centerX}" y="${svgH - 2}" fill="#94a3b8" font-size="8" font-family="monospace" text-anchor="middle">
+                                    ${h.quarter.slice(0, 2)}'${h.quarter.slice(-2)}
+                                </text>
+                            `;
+                        }).join("")}
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 8Q Detailed Earnings History Table -->
+            <div style="max-height:160px; overflow-y:auto;">
+                <table class="macro-table" style="font-size:9px; width:100%;">
+                    <thead>
+                        <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-card);">
+                            <th style="text-align:left;">Quarter</th>
+                            <th>Report Date</th>
+                            <th>Consensus EPS</th>
+                            <th>Actual EPS</th>
+                            <th>Surprise ($ / %)</th>
+                            <th>Rev Actual ($B)</th>
+                            <th>Status</th>
+                            <th>1D Reaction</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${history.map(h => `
+                            <tr>
+                                <td style="text-align:left; font-weight:700; color:var(--accent-amber);">${h.quarter}</td>
+                                <td style="color:var(--text-dim);">${h.reportDate}</td>
+                                <td>$${h.epsConsensus.toFixed(2)}</td>
+                                <td style="font-weight:800; color:#fff;">$${h.epsActual.toFixed(2)}</td>
+                                <td style="font-weight:700; color:${h.epsSurprise >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'};">
+                                    ${h.epsSurprise > 0 ? '+' : ''}$${h.epsSurprise.toFixed(2)} (${h.epsSurprisePct > 0 ? '+' : ''}${h.epsSurprisePct}%)
+                                </td>
+                                <td style="color:var(--accent-cyan); font-weight:700;">$${h.revActualBn}B</td>
+                                <td>
+                                    <span class="status-pill ${h.status === 'BEAT' ? 'live' : 'danger'}" style="font-size:8px; padding:1px 4px;">
+                                        ${h.status}
+                                    </span>
+                                </td>
+                                <td style="font-weight:700; color:${h.priceReaction1D >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'};">
+                                    ${h.priceReaction1D > 0 ? '+' : ''}${h.priceReaction1D}%
+                                </td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+        `;
     }
 
     /* ======================================================

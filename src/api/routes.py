@@ -466,6 +466,33 @@ async def get_ownership_profile(symbol: str):
     return await cr_svc.get_ownership_profile(symbol)
 
 
+@router.get("/fundamentals/earnings/{symbol}")
+async def get_earnings_history(symbol: str):
+    """
+    Fetch 8-Quarter (8Q) Earnings Surprise & Historical Beats (ERN):
+    - Consensus vs Actual Reported EPS
+    - EPS Surprise ($ & %)
+    - Revenue Estimates vs Actuals
+    - Post-Earnings 1D Price Reactions
+    """
+    cr_svc = get_credit_ownership_service()
+    return await cr_svc.get_earnings_history(symbol)
+
+
+# ==========================================================
+# OPTIONS GREEKS & IMPLIED VOLATILITY MONITOR (OMON)
+# ==========================================================
+
+@router.get("/market/options/{symbol}")
+async def get_options_chain(symbol: str, expiration_days: int = Query(30, ge=7, le=365)):
+    """
+    Fetch complete Options Chain, Greeks (Delta, Gamma, Theta, Vega),
+    Put/Call Open Interest Ratio (PCR), and 25-Delta Skew (OMON).
+    """
+    mkt_svc = get_market_service()
+    return await mkt_svc.get_options_chain(symbol, expiration_days=expiration_days)
+
+
 # ==========================================================
 # WEBSOCKET STREAMING HUB
 # ==========================================================

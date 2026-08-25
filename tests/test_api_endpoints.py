@@ -129,3 +129,48 @@ async def test_news_summary_endpoint():
         data = response.json()
         assert "takeaways" in data
         assert len(data["takeaways"]) == 3
+
+
+@pytest.mark.asyncio
+async def test_options_chain_endpoint():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.get("/api/market/options/AAPL?expiration_days=30")
+        assert response.status_code == 200
+        data = response.json()
+        assert data["symbol"] == "AAPL"
+        assert "chain" in data
+        assert len(data["chain"]) > 0
+        assert "atmIV" in data
+        assert "putCallRatio" in data
+        assert "call" in data["chain"][0]
+        assert "delta" in data["chain"][0]["call"]
+
+
+@pytest.mark.asyncio
+async def test_earnings_history_endpoint():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.get("/api/fundamentals/earnings/AAPL")
+        assert response.status_code == 200
+        data = response.json()
+        assert data["symbol"] == "AAPL"
+        assert "history" in data
+        assert len(data["history"]) == 8
+        assert "beatRatePct" in data
+        assert "avgSurprisePct" in data
+
+
+@pytest.mark.asyncio
+async def test_yield_curve_matrix_in_commodities():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.get("/api/commodities")
+        assert response.status_code == 200
+        data = response.json()
+        assert "yieldCurve" in data
+        yc = data["yieldCurve"]
+        assert "tenors" in yc
+        assert len(yc["tenors"]) == 11
+        assert "historicalCurves" in yc
+        assert "spread10Y2YBps" in yc

@@ -1,9 +1,9 @@
 /* ==========================================================
    Meridian Prime Terminal - Command Bar & Bloomberg Parser
    Supports: <TICKER> US <Equity> DES, <TICKER> US <Equity> SPLC,
-   <TICKER> US <Equity> GP, <TICKER> CRPR, <TICKER> OWN, <TICKER> N,
-   COMP <GO>, ASKB <QUERY>, EQS, BQL, AIS, EIA, TOP, CONFIG, HELP
-   with interactive live Bloomberg-syntax autocomplete & hotkeys.
+   <TICKER> US <Equity> GP, <TICKER> CRPR, <TICKER> OWN, <TICKER> ERN,
+   <TICKER> OMON, YCRV <GO>, COMP <GO>, ASKB <QUERY>, EQS, BQL,
+   AIS, EIA, TOP, CONFIG, HELP with live autocomplete & hotkeys.
    ========================================================== */
 
 "use strict";
@@ -12,6 +12,9 @@ const BLOOMBERG_MNEMONICS = [
     { cmd: "ASKB", syntax: "ASKB <QUERY>", desc: "Bloomberg Conversational AI Market Assistant (e.g. ASKB Why did NVDA surge?)" },
     { cmd: "EQS", syntax: "EQS <GO>", desc: "Institutional Equity & Multi-Factor Screener" },
     { cmd: "BQL", syntax: "BQL <GO>", desc: "Bloomberg Query Language (BQL) Execution Console" },
+    { cmd: "YCRV", syntax: "YCRV <GO>", desc: "U.S. Treasury Benchmark Yield Curve Matrix & 2Y/10Y Inversion" },
+    { cmd: "OMON", syntax: "OMON <GO>", desc: "Options Chain, Implied Volatility & Black-Scholes Greeks (Delta/Gamma)" },
+    { cmd: "ERN", syntax: "ERN <GO>", desc: "8-Quarter Earnings Surprise History & Consensus vs Actual Beats" },
     { cmd: "COMP", syntax: "COMP <GO>", desc: "Multi-Asset Benchmark Overlay (SPY / QQQ relative %)" },
     { cmd: "CRPR", syntax: "CRPR <GO>", desc: "Credit Profile, Altman Z-Score & Piotroski F-Score" },
     { cmd: "OWN", syntax: "OWN <GO>", desc: "Institutional 13F Holdings & Form 4 Insider Trades" },
@@ -169,6 +172,16 @@ class TerminalCommandBar {
                     exec: t.symbol
                 });
                 matches.push({
+                    text: `${t.symbol} ${t.sec} ERN <GO>`,
+                    desc: `${t.symbol} 8Q Earnings Beats & Consensus vs Actual EPS`,
+                    exec: `${t.symbol} ERN`
+                });
+                matches.push({
+                    text: `${t.symbol} ${t.sec} OMON <GO>`,
+                    desc: `${t.symbol} Options Chain, Implied Vol & Greeks Matrix`,
+                    exec: `${t.symbol} OMON`
+                });
+                matches.push({
                     text: `${t.symbol} ${t.sec} SPLC <GO>`,
                     desc: `${t.symbol} Supply Chain Network DAG & Risk Blast Radius`,
                     exec: `${t.symbol} SPLC`
@@ -193,11 +206,6 @@ class TerminalCommandBar {
                     desc: `${t.symbol} Relative % Performance vs SPY/QQQ Benchmark`,
                     exec: `${t.symbol} COMP`
                 });
-                matches.push({
-                    text: `${t.symbol} ${t.sec} DES <GO>`,
-                    desc: `${t.symbol} Corporate Overview & Valuation Multiples`,
-                    exec: `${t.symbol} DES`
-                });
             }
         });
 
@@ -220,6 +228,18 @@ class TerminalCommandBar {
             <div style="padding:4px 10px; font-size:9.5px; color:var(--text-dim); border-bottom:1px solid rgba(255,255,255,0.06); font-weight:700;">
                 BLOOMBERG PROFESSIONAL COMMANDS &amp; ASSETS (TYPE OR CLICK):
             </div>
+            <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('YCRV')">
+                <span class="text-cyan text-bold">📈 YCRV &lt;GO&gt;</span>
+                <span class="text-dim" style="font-size:10px;">Dynamic U.S. Treasury Yield Curve Matrix (1M to 30Y)</span>
+            </div>
+            <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('OMON')">
+                <span class="text-purple text-bold">⚡ OMON &lt;GO&gt;</span>
+                <span class="text-dim" style="font-size:10px;">Options Chain, Implied Volatility &amp; Greeks Monitor</span>
+            </div>
+            <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('ERN')">
+                <span class="text-green text-bold">🎯 ERN &lt;GO&gt;</span>
+                <span class="text-dim" style="font-size:10px;">8-Quarter Earnings Surprise &amp; Historical Beats</span>
+            </div>
             <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('ASKB')">
                 <span class="text-amber text-bold">✨ ASKB &lt;GO&gt;</span>
                 <span class="text-dim" style="font-size:10px;">Conversational AI Agent (e.g. ASKB Why did NVDA surge?)</span>
@@ -231,22 +251,6 @@ class TerminalCommandBar {
             <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('NVDA SPLC')">
                 <span class="text-green text-bold">NVDA US &lt;Equity&gt; SPLC &lt;GO&gt;</span>
                 <span class="text-dim" style="font-size:10px;">NVIDIA Supply Chain DAG &amp; Disruption Shock Simulation</span>
-            </div>
-            <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('AAPL CRPR')">
-                <span class="text-cyan text-bold">AAPL US &lt;Equity&gt; CRPR &lt;GO&gt;</span>
-                <span class="text-dim" style="font-size:10px;">Apple Credit Solvency, Altman Z &amp; Piotroski F</span>
-            </div>
-            <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('COMP')">
-                <span class="text-purple text-bold">COMP &lt;GO&gt;</span>
-                <span class="text-dim" style="font-size:10px;">Multi-Asset Benchmark Performance Overlay (SPY / QQQ)</span>
-            </div>
-            <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('AIS')">
-                <span class="text-cyan text-bold">AIS &lt;GO&gt;</span>
-                <span class="text-dim" style="font-size:10px;">Real-Time Maritime AIS Commodity Tanker Map</span>
-            </div>
-            <div class="command-autocomplete-item" onclick="window.terminalApp.commandBar.selectAutocomplete('TOP')">
-                <span class="text-green text-bold">TOP &lt;GO&gt;</span>
-                <span class="text-dim" style="font-size:10px;">Live Breaking Financial News Wire Stream</span>
             </div>
         `;
         this.autocompleteDropdown.style.display = "block";
@@ -272,14 +276,14 @@ class TerminalCommandBar {
 
         console.log(`[COMMAND] Executing Bloomberg Command: "${cleanRaw}"`);
 
-        // Check for ASKB natural language query (e.g. "ASKB Why did JPM move today?")
+        // Check for ASKB natural language query
         if (cleanRaw.toUpperCase().startsWith("ASKB")) {
             const query = cleanRaw.replace(/^ASKB/i, "").trim();
             window.terminalApp.askbController.openAssistant(query);
             return;
         }
 
-        // Check for BQL direct expression (e.g. BQL("MEMBERS('SPX') WHERE ROE > 20"))
+        // Check for BQL direct expression
         if (cleanRaw.toUpperCase().startsWith("BQL")) {
             window.terminalApp.bqlScreenerController.openScreener(cleanRaw);
             return;
@@ -316,7 +320,28 @@ class TerminalCommandBar {
             return;
         }
 
-        // 3. NEWS / TOP / WIRE
+        // 3. YCRV (Yield Curve) Mnemonic
+        if (p1 === "YCRV" || p1 === "CURVE" || p1 === "YIELD" || p1 === "YIELDS") {
+            window.terminalApp.commoditiesController.setTab("yieldcurve");
+            return;
+        }
+
+        // 4. OMON (Options Greeks & IV Monitor) Mnemonic
+        if (p1 === "OMON" || p1 === "OPT" || p1 === "OPTIONS" || p1 === "GREEKS") {
+            if (p2) window.terminalApp.setSymbol(p2);
+            window.terminalApp.orderBook.setView("omon");
+            return;
+        }
+
+        // 5. ERN (Earnings Surprise) Mnemonic
+        if (p1 === "ERN" || p1 === "EARNINGS" || p1 === "BEATS") {
+            if (p2) window.terminalApp.setSymbol(p2);
+            window.terminalApp.debtHealthController.setTab("earnings");
+            window.terminalApp.toggleMaximizePanel("panelFundamentals");
+            return;
+        }
+
+        // 6. NEWS / TOP / WIRE
         if (p1 === "NEWS" || p1 === "TOP" || p1 === "WIRE" || p1 === "READ") {
             if (p2) {
                 window.terminalApp.setSymbol(p2);
@@ -327,26 +352,26 @@ class TerminalCommandBar {
             return;
         }
 
-        // 4. AIS / MARITIME / SHIP / MAP
+        // 7. AIS / MARITIME / SHIP / MAP
         if (p1 === "AIS" || p1 === "SHIP" || p1 === "MAP" || p1 === "MARITIME") {
             window.terminalApp.commoditiesController.setTab("maritime");
             return;
         }
 
-        // 5. EIA / WTI / MACRO
+        // 8. EIA / WTI / MACRO
         if (p1 === "EIA" || p1 === "WTI" || p1 === "MACRO") {
             window.terminalApp.commoditiesController.setTab("energy");
             return;
         }
 
-        // 6. RESET / RESTORE / ESC
+        // 9. RESET / RESTORE / ESC
         if (p1 === "RESET" || p1 === "RESTORE") {
             window.terminalApp.restorePanels();
             return;
         }
 
-        // 7. Compound Bloomberg syntax: "<TICKER> <MNEMONIC>" or "<MNEMONIC> <TICKER>"
-        const isKnownMnemonic = (str) => ["DES", "FA", "BS", "SPLC", "GP", "CHART", "DEBT", "SOLV", "CRPR", "CREDIT", "OWN", "HDS", "COMP", "NEWS", "N", "CN", "QUOTE"].includes(str);
+        // 10. Compound Bloomberg syntax: "<TICKER> <MNEMONIC>" or "<MNEMONIC> <TICKER>"
+        const isKnownMnemonic = (str) => ["DES", "FA", "BS", "SPLC", "GP", "CHART", "DEBT", "SOLV", "CRPR", "CREDIT", "OWN", "HDS", "COMP", "NEWS", "N", "CN", "QUOTE", "ERN", "OMON", "YCRV"].includes(str);
         
         let ticker = null;
         let mnemonic = null;
@@ -382,6 +407,13 @@ class TerminalCommandBar {
             } else if (mnemonic === "OWN" || mnemonic === "HDS") {
                 window.terminalApp.debtHealthController.setTab("ownership");
                 window.terminalApp.toggleMaximizePanel("panelFundamentals");
+            } else if (mnemonic === "ERN") {
+                window.terminalApp.debtHealthController.setTab("earnings");
+                window.terminalApp.toggleMaximizePanel("panelFundamentals");
+            } else if (mnemonic === "OMON") {
+                window.terminalApp.orderBook.setView("omon");
+            } else if (mnemonic === "YCRV") {
+                window.terminalApp.commoditiesController.setTab("yieldcurve");
             } else if (mnemonic === "NEWS" || mnemonic === "N" || mnemonic === "CN") {
                 window.terminalApp.debtHealthController.setTab("news");
                 window.terminalApp.toggleMaximizePanel("panelFundamentals");
@@ -391,7 +423,7 @@ class TerminalCommandBar {
             return;
         }
 
-        // 8. Single token: Mnemonic or Ticker
+        // 11. Single token: Mnemonic or Ticker
         if (p1 === "SPLC") {
             window.terminalApp.toggleMaximizePanel("panelSupplyChain");
             return;
@@ -406,6 +438,18 @@ class TerminalCommandBar {
         }
         if (p1 === "OWN" || p1 === "HDS") {
             window.terminalApp.debtHealthController.setTab("ownership");
+            return;
+        }
+        if (p1 === "ERN") {
+            window.terminalApp.debtHealthController.setTab("earnings");
+            return;
+        }
+        if (p1 === "OMON") {
+            window.terminalApp.orderBook.setView("omon");
+            return;
+        }
+        if (p1 === "YCRV") {
+            window.terminalApp.commoditiesController.setTab("yieldcurve");
             return;
         }
         if (p1 === "COMP") {
