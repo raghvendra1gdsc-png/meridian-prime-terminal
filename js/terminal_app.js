@@ -42,6 +42,7 @@ class MeridianTerminalApp {
         this.newsWireController = new NewsWireController();
         this.askbController = new ASKBController();
         this.bqlScreenerController = new BQLScreenerController();
+        this.buffettController = new BuffettLibraryController();
         this.commandBar = new TerminalCommandBar();
 
         // 2. Connect Live WebSocket Feed

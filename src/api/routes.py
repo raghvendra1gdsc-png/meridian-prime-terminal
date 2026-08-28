@@ -21,6 +21,7 @@ from src.services.news_feed import get_news_service
 from src.services.askb_agent import get_askb_service
 from src.services.bql_screener import get_bql_screener_service
 from src.services.credit_ownership import get_credit_ownership_service
+from src.services.buffett_library import get_buffett_service
 
 logger = logging.getLogger("terminal.api")
 router = APIRouter(prefix="/api")
@@ -491,6 +492,73 @@ async def get_options_chain(symbol: str, expiration_days: int = Query(30, ge=7, 
     """
     mkt_svc = get_market_service()
     return await mkt_svc.get_options_chain(symbol, expiration_days=expiration_days)
+
+
+# ==========================================================
+# VALUE INVESTING, BUFFETT LIBRARY & LEADERSHIP GOVERNANCE
+# ==========================================================
+
+@router.get("/equity/{symbol}/buffett")
+async def get_buffett_analysis(symbol: str):
+    """
+    Fetch Warren Buffett Value Investing Scorecard:
+    - Economic Moat & Pricing Power
+    - Owner Earnings & Free Cash Flow Machine
+    - Capital Allocation (ROIC vs WACC)
+    - Margin of Safety & Intrinsic Value Models (DCF, 10-Cap, Graham Number)
+    """
+    buf_svc = get_buffett_service()
+    return await buf_svc.get_buffett_analysis(symbol)
+
+
+@router.get("/equity/{symbol}/leadership")
+async def get_leadership_governance(symbol: str):
+    """
+    Fetch Executive Leadership & Governance (MGMT):
+    - CEO & CFO Profile, Tenure & Compensation
+    - Board of Directors Roster & Committee Independence
+    - Insider Skin-in-the-Game & Form 4 Transactions
+    - Tracked Superinvestor 13F Holdings (Buffett, Burry, Li Lu, Pabrai, Dalio)
+    """
+    buf_svc = get_buffett_service()
+    return await buf_svc.get_leadership_governance(symbol)
+
+
+@router.get("/equity/{symbol}/thesis")
+async def get_investment_thesis(symbol: str):
+    """
+    Fetch Institutional Decision Framework (THESIS):
+    - Bull Thesis Catalysts (Why Buy)
+    - Bear Thesis Risks & Headwinds (Why Hesitate)
+    - 'What Changed?' 5-Point Sell Checklist
+    """
+    buf_svc = get_buffett_service()
+    return await buf_svc.get_investment_thesis(symbol)
+
+
+@router.get("/etf/{symbol}/breakdown")
+async def get_etf_breakdown(symbol: str):
+    """
+    Fetch ETF & Mutual Fund Deep-Dive (ETF / FUND):
+    - Top 10 Portfolio Holdings & Weights
+    - Sector & Asset Class Breakdown
+    - Expense Ratio, AUM & NAV Tracking
+    """
+    buf_svc = get_buffett_service()
+    return await buf_svc.get_etf_breakdown(symbol)
+
+
+@router.get("/broker/handoff")
+async def get_broker_handoff(symbol: str = Query("AAPL")):
+    """
+    Fetch 1-Click Direct Broker Handoff Deep Links:
+    - Zerodha Kite Web / Mobile search
+    - Interactive Brokers (IBKR) direct trading portal
+    - Charles Schwab & Fidelity Order Tickets
+    - INDmoney & Groww US Stock portals
+    """
+    buf_svc = get_buffett_service()
+    return await buf_svc.get_broker_handoff_routes(symbol)
 
 
 # ==========================================================

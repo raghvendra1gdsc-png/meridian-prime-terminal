@@ -119,15 +119,136 @@ class TerminalApiClient {
                 maturitySchedule: []
             };
         }
-        if (endpoint.includes("/api/ownership/")) {
-            const sym = endpoint.split("/").pop().toUpperCase();
+        if (endpoint.includes("/api/equity/") && endpoint.includes("/buffett")) {
+            const sym = endpoint.split("/")[3].toUpperCase();
             return {
                 symbol: sym,
-                totalInstitutionalOwnershipPct: 62.8,
-                insiderOwnershipPct: 8.5,
-                retailOwnershipPct: 28.7,
-                topHolders: [],
-                insiderTransactions: []
+                companyName: `${sym} Inc.`,
+                sector: "Technology",
+                buffettScore: 88,
+                moatRating: "WIDE MOAT",
+                moatBadgeColor: "var(--accent-green)",
+                moatPillars: [
+                    { pillar: "Pricing Power", rating: "STRONG", desc: "44.5% Gross Margins reflect durable pricing power." },
+                    { pillar: "Capital Efficiency (ROIC)", rating: "EXCEPTIONAL", desc: "ROIC of 58.2% exceeds cost of capital by 49.7%." },
+                    { pillar: "Cash Flow Machine", rating: "HIGH CONVERSION", desc: "Converts 108% of accounting Net Income to Free Cash Flow." },
+                    { pillar: "Financial Fortitude", rating: "BULLETPROOF", desc: "Interest coverage > 25x provides extreme downturn resilience." }
+                ],
+                ownerEarnings: {
+                    ownerEarningsUsd: 104000000000,
+                    reportedNetIncomeUsd: 96000000000,
+                    operatingCashFlowUsd: 116000000000,
+                    freeCashFlowUsd: 108000000000,
+                    fcfYieldPct: 3.45,
+                    treasury10YBenchmark: 4.25,
+                    fcfHurdleSpread: -0.80
+                },
+                capitalAllocation: {
+                    roicPct: 58.2,
+                    waccPct: 8.5,
+                    roicSpread: 49.7,
+                    roePct: 145.0,
+                    reinvestmentRate: 9.5,
+                    scorecard: {
+                        shareBuybackAccretion: "HIGH VALUE ACCRETIVE",
+                        dividendSustainability: "ULTRA SAFE",
+                        debtPaydownDiscipline: "EXCELLENT",
+                        maDiscipline: "ORGANIC R&D FOCUS"
+                    }
+                },
+                valuation: {
+                    dcfFairValue: 245.50,
+                    marginOfSafetyPct: 8.5,
+                    marginOfSafetyVerdict: "FAIR VALUE",
+                    tenCapRate: 7.8,
+                    tenCapVerdict: "ADEQUATE",
+                    grahamNumber: 68.40,
+                    peRatio: 33.5
+                }
+            };
+        }
+        if (endpoint.includes("/api/equity/") && endpoint.includes("/leadership")) {
+            const sym = endpoint.split("/")[3].toUpperCase();
+            return {
+                symbol: sym,
+                ceo: { name: "Tim Cook", title: "CEO & Director", tenureYears: 13, age: 63, prior: "COO Apple", totalCompUsd: 63200000, stockHeldUsd: 740000000 },
+                cfo: { name: "Luca Maestri", title: "Senior VP & CFO", tenureYears: 10, age: 60, prior: "CFO Xerox", totalCompUsd: 26900000, stockHeldUsd: 150000000 },
+                boardOfDirectors: [
+                    { name: "Arthur D. Levinson", role: "Independent Chairman", affiliation: "Former CEO Genentech", tenure: "24 yrs", independence: "Independent" },
+                    { name: "Al Gore", role: "Director", affiliation: "Former US Vice President", tenure: "21 yrs", independence: "Independent" },
+                    { name: "Andrea Jung", role: "Director", affiliation: "CEO Grameen America", tenure: "16 yrs", independence: "Independent" }
+                ],
+                skinInTheGame: {
+                    insiderOwnershipPct: 0.07,
+                    insiderValueUsd: 2450000000,
+                    recentBuysCount6M: 0,
+                    recentSalesCount6M: 8,
+                    verdict: "High operational alignment with disciplined equity-based compensation."
+                },
+                superinvestorHoldings: [
+                    { investorName: "Warren Buffett & Charlie Munger Legacy", fundName: "Berkshire Hathaway Inc.", shares: 300000000, valueUsd: 68400000000, pctPortfolio: 28.5, action: "TRIMMED", changePct: -5.0, philosophy: "Durable Competitive Moats & Margin of Safety" },
+                    { investorName: "Li Lu", fundName: "Himalaya Capital", shares: 1200000, valueUsd: 273600000, pctPortfolio: 12.5, action: "HELD", changePct: 0.0, philosophy: "High-Quality Compounders" }
+                ],
+                superinvestorCount: 2,
+                superinvestorVerdict: "Held by 2 Tracked Superinvestor Funds"
+            };
+        }
+        if (endpoint.includes("/api/equity/") && endpoint.includes("/thesis")) {
+            const sym = endpoint.split("/")[3].toUpperCase();
+            return {
+                symbol: sym,
+                companyName: `${sym} Inc.`,
+                bullThesis: [
+                    { title: "Ecosystem Switching Costs", desc: "Over 2.2 Billion active devices driving expanding high-margin Services revenue." },
+                    { title: "Aggressive Share Cannibalization", desc: "Over $100B/year in share repurchases retiring 3% of float annually." },
+                    { title: "Pricing Power in Premium Tier", desc: "Consistently expanding blended ASP across flagship product launches." }
+                ],
+                bearThesis: [
+                    { title: "Valuation Multiple Premium", desc: "P/E of 33x is elevated vs historical 10-year mean of 24x." },
+                    { title: "Regulatory Antitrust Pressure", desc: "DOJ and EU Digital Markets Act targeting App Store commissions." },
+                    { title: "Regional Competition", desc: "Intensifying smartphone competition in Greater China." }
+                ],
+                sellChecklist: [
+                    { trigger: "Moat Deterioration", condition: "Gross margin drops below 40% for 2 consecutive quarters", status: "CLEAR (Moat Intact)", triggered: false },
+                    { trigger: "Capital Misallocation", condition: "Destructive large debt-funded acquisition outside core competency", status: "CLEAR", triggered: false },
+                    { trigger: "Excessive Debt Leverage", condition: "Debt-to-Equity exceeds 2.5x with interest coverage < 4x", status: "CLEAR", triggered: false },
+                    { trigger: "Executive Exodus", condition: "Sudden unannounced departure of CEO/CFO without succession", status: "STABLE", triggered: false },
+                    { trigger: "Extreme Speculative Euphoria", condition: "FCF yield drops below 2.0% while revenue growth slows < 4%", status: "CLEAR", triggered: false }
+                ],
+                overallConvictionScore: 8.6
+            };
+        }
+        if (endpoint.includes("/api/etf/")) {
+            const sym = endpoint.split("/")[3].toUpperCase();
+            return {
+                symbol: sym,
+                name: `${sym} - SPDR S&P 500 ETF Trust`,
+                category: "Large Cap Blend (US Equities)",
+                issuer: "State Street Global Advisors",
+                expenseRatio: 0.0945,
+                aumUsd: 580000000000,
+                dividendYield: 1.22,
+                topHoldings: [
+                    { symbol: "MSFT", name: "Microsoft Corporation", weightPct: 7.15, sector: "Technology" },
+                    { symbol: "AAPL", name: "Apple Inc.", weightPct: 6.85, sector: "Technology" },
+                    { symbol: "NVDA", name: "NVIDIA Corporation", weightPct: 6.40, sector: "Technology" },
+                    { symbol: "AMZN", name: "Amazon.com, Inc.", weightPct: 3.75, sector: "Consumer Cyclical" },
+                    { symbol: "META", name: "Meta Platforms, Inc.", weightPct: 2.55, sector: "Communication Services" }
+                ],
+                sectorBreakdown: { "Technology": 31.8, "Financials": 13.2, "Healthcare": 11.6, "Consumer Cyclical": 10.2 }
+            };
+        }
+        if (endpoint.includes("/api/broker/handoff")) {
+            return {
+                symbol: "AAPL",
+                brokers: [
+                    { broker: "Zerodha Kite", icon: "🪁", category: "Global & Indian Traders", url: "https://kite.zerodha.com/" },
+                    { broker: "Interactive Brokers", icon: "🌐", category: "Direct US Equities & ETFs", url: "https://www.interactivebrokers.com/portal/#/trade?ticker=AAPL" },
+                    { broker: "Charles Schwab", icon: "🟢", category: "US Commission-Free", url: "https://client.schwab.com/app/trade/tom/#/trade?symbol=AAPL" },
+                    { broker: "Fidelity", icon: "🏛️", category: "US Fractional Shares", url: "https://digital.fidelity.com/ftgw/digital/trade-equity/index?sym=AAPL" },
+                    { broker: "INDmoney", icon: "⚡", category: "US Stocks in INR/USD", url: "https://www.indmoney.com/us-stocks/aapl" },
+                    { broker: "Groww", icon: "🌱", category: "Mutual Funds & Stocks", url: "https://groww.in/search?q=AAPL" }
+                ]
             };
         }
         return {};
@@ -252,6 +373,26 @@ class TerminalApiClient {
 
     async getOptionsChain(symbol, expirationDays = 30) {
         return this.fetchJson(`/api/market/options/${symbol}?expiration_days=${expirationDays}`);
+    }
+
+    async getBuffettAnalysis(symbol) {
+        return this.fetchJson(`/api/equity/${symbol}/buffett`);
+    }
+
+    async getLeadershipAnalysis(symbol) {
+        return this.fetchJson(`/api/equity/${symbol}/leadership`);
+    }
+
+    async getInvestmentThesis(symbol) {
+        return this.fetchJson(`/api/equity/${symbol}/thesis`);
+    }
+
+    async getEtfBreakdown(symbol) {
+        return this.fetchJson(`/api/etf/${symbol}/breakdown`);
+    }
+
+    async getBrokerHandoff(symbol = "AAPL") {
+        return this.fetchJson(`/api/broker/handoff?symbol=${symbol}`);
     }
 
     /* ======================================================

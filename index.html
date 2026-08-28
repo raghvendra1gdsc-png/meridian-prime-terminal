@@ -58,6 +58,12 @@
             <span id="statusEia" class="status-pill cyan">EIA: LIVE</span>
             <span id="statusWs" class="status-pill live">WS: LIVE</span>
             <span id="statusLatency" class="status-pill live">15ms</span>
+            <button onclick="window.terminalApp.buffettController.openLibrary('buffett')" class="fkey-btn" style="border-color:var(--accent-purple); color:var(--accent-purple); font-weight:800; cursor:pointer;" title="Warren Buffett Value Scorecard, Moat & Due-Diligence (BUFFETT <GO>)">
+                🏛️ VALUE LIBRARY
+            </button>
+            <button onclick="window.terminalApp.buffettController.openBrokerTrade()" class="fkey-btn active" style="border-color:#ff5722; color:#fff; background:#ff5722; font-weight:800; cursor:pointer;" title="Execute Trade via Zerodha, IBKR, Schwab, INDmoney (TRADE <GO>)">
+                🚀 TRADE (BROKER)
+            </button>
             <button onclick="window.terminalApp.askbController.openAssistant()" class="fkey-btn" style="border-color:var(--accent-amber); color:var(--accent-amber); font-weight:800; cursor:pointer;" title="Bloomberg Conversational AI Market Assistant (ASKB <GO>)">
                 ✨ ASKB AI
             </button>
@@ -739,6 +745,91 @@
     </div>
 
     <!-- ===================================================== -->
+    <!-- [10] WARREN BUFFETT DUE DILIGENCE & VALUE LIBRARY     -->
+    <!-- ===================================================== -->
+    <div id="buffettModal" class="modal-overlay" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center;">
+        <div class="modal-content" style="width:90vw; max-width:1150px; height:85vh; background:var(--bg-surface); border:1px solid var(--border-card); border-radius:6px; display:flex; flex-direction:column; padding:16px; box-shadow:0 12px 40px rgba(0,0,0,0.9); overflow:hidden;">
+            
+            <!-- Modal Header -->
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:8px; margin-bottom:10px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:18px;">🏛️</span>
+                    <div>
+                        <span class="text-bold text-amber font-mono" style="font-size:13px;">WARREN BUFFETT DUE-DILIGENCE &amp; VALUE LIBRARY</span>
+                        <span id="bufActiveSymbolTag" class="status-pill live" style="margin-left:8px; font-weight:800;">AAPL</span>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <div style="display:flex; gap:4px;">
+                        <button id="bufTabBtn_buffett" class="fkey-btn active" onclick="window.terminalApp.buffettController.switchTab('buffett')">
+                            🏛️ BUFFETT &amp; MOAT
+                        </button>
+                        <button id="bufTabBtn_leadership" class="fkey-btn" onclick="window.terminalApp.buffettController.switchTab('leadership')">
+                            👔 LEADERSHIP &amp; 13F
+                        </button>
+                        <button id="bufTabBtn_thesis" class="fkey-btn" onclick="window.terminalApp.buffettController.switchTab('thesis')">
+                            ⚖️ THESIS &amp; SELL RADAR
+                        </button>
+                        <button id="bufTabBtn_etf" class="fkey-btn" onclick="window.terminalApp.buffettController.switchTab('etf')">
+                            📦 ETF &amp; FUNDS
+                        </button>
+                    </div>
+                    <button onclick="window.terminalApp.buffettController.closeLibrary()" class="fkey-btn" style="border-color:var(--text-muted); color:var(--text-primary); font-weight:700; cursor:pointer;">
+                        ✕ CLOSE
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Panes Container -->
+            <div style="flex:1; overflow-y:auto; padding-right:4px;">
+                <div id="bufPane_buffett" style="display:block;">
+                    <div id="bufBuffettContent"></div>
+                </div>
+                <div id="bufPane_leadership" style="display:none;">
+                    <div id="bufLeadershipContent"></div>
+                </div>
+                <div id="bufPane_thesis" style="display:none;">
+                    <div id="bufThesisContent"></div>
+                </div>
+                <div id="bufPane_etf" style="display:none;">
+                    <div id="bufEtfContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- [11] 1-CLICK BROKER EXECUTION GATEWAY (TRADE <GO>)    -->
+    <!-- ===================================================== -->
+    <div id="brokerTradeModal" class="modal-overlay" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.85); z-index:10000; justify-content:center; align-items:center;">
+        <div class="modal-content" style="width:85vw; max-width:860px; max-height:85vh; background:var(--bg-surface); border:1px solid #ff5722; border-radius:6px; display:flex; flex-direction:column; padding:18px; box-shadow:0 12px 40px rgba(0,0,0,0.9); overflow-y:auto;">
+            
+            <!-- Trade Modal Header -->
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:8px; margin-bottom:12px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:20px;">🚀</span>
+                    <div>
+                        <div class="text-bold font-mono" style="font-size:13px; color:#ff5722;">EXECUTE TRADE VIA YOUR BROKERAGE (TRADE &lt;GO&gt;)</div>
+                        <div class="text-dim" style="font-size:10px;">Select your preferred trading platform to execute for <span id="tradeSymbolTag" class="text-bold text-amber font-mono">AAPL</span></div>
+                    </div>
+                </div>
+                <button onclick="window.terminalApp.buffettController.closeBrokerTrade()" class="fkey-btn" style="border-color:var(--text-muted); color:var(--text-primary); font-weight:700; cursor:pointer;">
+                    ✕ CLOSE
+                </button>
+            </div>
+
+            <!-- Broker Routing Cards -->
+            <div id="brokerTradeCardsContainer"></div>
+
+            <!-- Disclaimer Notice -->
+            <div style="margin-top:14px; border-top:1px solid var(--border-subtle); padding-top:8px; font-size:9.5px; color:var(--text-dim); text-align:center;">
+                🛡️ Meridian Prime is an independent financial intelligence terminal. We do not hold custody of funds or execute trades directly. You will be redirected to your authenticated broker.
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
     <!-- TERMINAL JAVASCRIPT MODULES                           -->
     <!-- ===================================================== -->
     <script src="js/mock_snapshot_cache.js"></script>
@@ -753,6 +844,7 @@
     <script src="js/news_wire.js"></script>
     <script src="js/askb_ai.js"></script>
     <script src="js/bql_screener.js"></script>
+    <script src="js/buffett_library.js"></script>
     <script src="js/command_bar.js"></script>
     <script src="js/terminal_app.js"></script>
 

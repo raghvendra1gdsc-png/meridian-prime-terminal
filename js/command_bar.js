@@ -9,6 +9,14 @@
 "use strict";
 
 const BLOOMBERG_MNEMONICS = [
+    { cmd: "BUFFETT", syntax: "BUFFETT <GO>", desc: "Warren Buffett Value Scorecard, Moat Rating, Owner Earnings & DCF" },
+    { cmd: "MOAT", syntax: "MOAT <GO>", desc: "Economic Moat Assessment & 10-Year Pricing Power Analysis" },
+    { cmd: "MGMT", syntax: "MGMT <GO>", desc: "Board Governance, CEO/CFO Compensation & Insider Skin-in-the-game" },
+    { cmd: "13F", syntax: "13F <GO>", desc: "Superinvestor 13F Portfolios (Buffett, Burry, Li Lu, Dalio, Pabrai)" },
+    { cmd: "THESIS", syntax: "THESIS <GO>", desc: "Institutional Bull vs Bear Thesis Matrix & Growth Vectors" },
+    { cmd: "SELL", syntax: "SELL <GO>", desc: "'What Changed?' 5-Point Structural Sell Signal Checklist" },
+    { cmd: "ETF", syntax: "ETF <GO>", desc: "ETF & Mutual Fund Deep-Dive, Top 10 Holdings & Expense Ratios" },
+    { cmd: "TRADE", syntax: "TRADE <GO>", desc: "1-Click Direct Broker Handoff (Zerodha Kite, IBKR, Schwab, INDmoney, Groww)" },
     { cmd: "ASKB", syntax: "ASKB <QUERY>", desc: "Bloomberg Conversational AI Market Assistant (e.g. ASKB Why did NVDA surge?)" },
     { cmd: "EQS", syntax: "EQS <GO>", desc: "Institutional Equity & Multi-Factor Screener" },
     { cmd: "BQL", syntax: "BQL <GO>", desc: "Bloomberg Query Language (BQL) Execution Console" },
@@ -364,14 +372,49 @@ class TerminalCommandBar {
             return;
         }
 
-        // 9. RESET / RESTORE / ESC
+        // 9. BUFFETT & MOAT VALUE SCORECARD
+        if (p1 === "BUFFETT" || p1 === "MOAT" || p1 === "VAL" || p1 === "DCF") {
+            if (p2) window.terminalApp.setSymbol(p2);
+            window.terminalApp.buffettController.openLibrary("buffett", p2 || window.terminalApp.currentSymbol);
+            return;
+        }
+
+        // 10. MGMT, GOV & 13F SUPERINVESTORS
+        if (p1 === "MGMT" || p1 === "GOV" || p1 === "13F" || p1 === "BOARD") {
+            if (p2) window.terminalApp.setSymbol(p2);
+            window.terminalApp.buffettController.openLibrary("leadership", p2 || window.terminalApp.currentSymbol);
+            return;
+        }
+
+        // 11. THESIS & SELL SIGNALS
+        if (p1 === "THESIS" || p1 === "SELL" || p1 === "BULL" || p1 === "BEAR") {
+            if (p2) window.terminalApp.setSymbol(p2);
+            window.terminalApp.buffettController.openLibrary("thesis", p2 || window.terminalApp.currentSymbol);
+            return;
+        }
+
+        // 12. ETF & FUNDS
+        if (p1 === "ETF" || p1 === "FUND" || p1 === "FUNDS") {
+            if (p2) window.terminalApp.setSymbol(p2);
+            window.terminalApp.buffettController.openLibrary("etf", p2 || window.terminalApp.currentSymbol);
+            return;
+        }
+
+        // 13. TRADE ON BROKER (ZERODHA, IBKR, SCHWAB, INDMONEY, GROWW)
+        if (p1 === "TRADE" || p1 === "BROKER" || p1 === "BUY" || p1 === "ZERODHA" || p1 === "IBKR") {
+            if (p2) window.terminalApp.setSymbol(p2);
+            window.terminalApp.buffettController.openBrokerTrade(p2 || window.terminalApp.currentSymbol);
+            return;
+        }
+
+        // 14. RESET / RESTORE / ESC
         if (p1 === "RESET" || p1 === "RESTORE") {
             window.terminalApp.restorePanels();
             return;
         }
 
-        // 10. Compound Bloomberg syntax: "<TICKER> <MNEMONIC>" or "<MNEMONIC> <TICKER>"
-        const isKnownMnemonic = (str) => ["DES", "FA", "BS", "SPLC", "GP", "CHART", "DEBT", "SOLV", "CRPR", "CREDIT", "OWN", "HDS", "COMP", "NEWS", "N", "CN", "QUOTE", "ERN", "OMON", "YCRV"].includes(str);
+        // 15. Compound Bloomberg syntax: "<TICKER> <MNEMONIC>" or "<MNEMONIC> <TICKER>"
+        const isKnownMnemonic = (str) => ["DES", "FA", "BS", "SPLC", "GP", "CHART", "DEBT", "SOLV", "CRPR", "CREDIT", "OWN", "HDS", "COMP", "NEWS", "N", "CN", "QUOTE", "ERN", "OMON", "YCRV", "BUFFETT", "MOAT", "VAL", "DCF", "MGMT", "GOV", "13F", "THESIS", "SELL", "ETF", "FUND", "TRADE", "BROKER", "BUY"].includes(str);
         
         let ticker = null;
         let mnemonic = null;
@@ -389,7 +432,17 @@ class TerminalCommandBar {
         if (ticker && mnemonic) {
             window.terminalApp.setSymbol(ticker);
 
-            if (mnemonic === "DES") {
+            if (mnemonic === "BUFFETT" || mnemonic === "MOAT" || mnemonic === "VAL" || mnemonic === "DCF") {
+                window.terminalApp.buffettController.openLibrary("buffett", ticker);
+            } else if (mnemonic === "MGMT" || mnemonic === "GOV" || mnemonic === "13F") {
+                window.terminalApp.buffettController.openLibrary("leadership", ticker);
+            } else if (mnemonic === "THESIS" || mnemonic === "SELL") {
+                window.terminalApp.buffettController.openLibrary("thesis", ticker);
+            } else if (mnemonic === "ETF" || mnemonic === "FUND") {
+                window.terminalApp.buffettController.openLibrary("etf", ticker);
+            } else if (mnemonic === "TRADE" || mnemonic === "BROKER" || mnemonic === "BUY") {
+                window.terminalApp.buffettController.openBrokerTrade(ticker);
+            } else if (mnemonic === "DES") {
                 window.terminalApp.debtHealthController.setTab("overview");
                 window.terminalApp.toggleMaximizePanel("panelFundamentals");
             } else if (mnemonic === "FA" || mnemonic === "BS") {
