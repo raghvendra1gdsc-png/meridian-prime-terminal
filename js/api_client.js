@@ -169,22 +169,39 @@ class TerminalApiClient {
         }
         if (endpoint.includes("/api/equity/") && endpoint.includes("/leadership")) {
             const sym = endpoint.split("/")[3].toUpperCase();
+            const isNvda = sym === "NVDA";
             return {
                 symbol: sym,
-                ceo: { name: "Tim Cook", title: "CEO & Director", tenureYears: 13, age: 63, prior: "COO Apple", totalCompUsd: 63200000, stockHeldUsd: 740000000 },
-                cfo: { name: "Luca Maestri", title: "Senior VP & CFO", tenureYears: 10, age: 60, prior: "CFO Xerox", totalCompUsd: 26900000, stockHeldUsd: 150000000 },
+                companyName: `${sym} Inc.`,
+                officers: [
+                    { name: isNvda ? "Mr. Jen-Hsun Huang" : "Mr. Timothy D. Cook", title: isNvda ? "Co-Founder, CEO & Director" : "CEO & Director", category: "CEO", age: isNvda ? 61 : 64, totalPayUsd: isNvda ? 34200000 : 16759518, exercisedOptionsUsd: 0, sharesHeld: isNvda ? 86500000 : 3280000, stockHeldUsd: isNvda ? 112000000000 : 745000000 },
+                    { name: isNvda ? "Ms. Colette M. Kress" : "Mr. Kevan Parekh", title: isNvda ? "Executive VP & CFO" : "Senior VP & CFO", category: "CFO", age: isNvda ? 57 : 53, totalPayUsd: isNvda ? 13400000 : 4034174, exercisedOptionsUsd: 0, sharesHeld: isNvda ? 3200000 : 480000, stockHeldUsd: isNvda ? 416000000 : 109000000 },
+                    { name: isNvda ? "Ms. Debora Shoquist" : "Mr. Jeff Williams", title: isNvda ? "Executive VP of Operations" : "Chief Operating Officer", category: "COO", age: isNvda ? 69 : 61, totalPayUsd: isNvda ? 8900000 : 26900000, exercisedOptionsUsd: 0, sharesHeld: isNvda ? 1800000 : 650000, stockHeldUsd: isNvda ? 234000000 : 148000000 },
+                    { name: isNvda ? "Mr. Timothy S. Teter J.D." : "Ms. Katherine L. Adams", title: isNvda ? "Executive VP, General Counsel & Secretary" : "SVP, General Counsel & Secretary", category: "VP", age: 58, totalPayUsd: isNvda ? 8200000 : 26900000, exercisedOptionsUsd: 0, sharesHeld: 420000, stockHeldUsd: isNvda ? 54600000 : 95500000 },
+                    { name: isNvda ? "Mr. Ajay K. Puri" : "Ms. Deirdre O'Brien", title: isNvda ? "Executive VP of Worldwide Field Operations" : "Senior VP of Retail", category: "VP", age: 59, totalPayUsd: isNvda ? 8500000 : 26900000, exercisedOptionsUsd: 0, sharesHeld: 380000, stockHeldUsd: isNvda ? 49400000 : 86500000 }
+                ],
+                chairperson: { name: isNvda ? "Jen-Hsun Huang" : "Arthur D. Levinson, Ph.D.", title: isNvda ? "Executive Chairman" : "Independent Chairman of the Board", affiliation: isNvda ? "Founder NVIDIA" : "Former CEO Genentech", tenure: isNvda ? "31 yrs" : "24 yrs", independence: isNvda ? "Executive" : "Independent" },
                 boardOfDirectors: [
                     { name: "Arthur D. Levinson", role: "Independent Chairman", affiliation: "Former CEO Genentech", tenure: "24 yrs", independence: "Independent" },
                     { name: "Al Gore", role: "Director", affiliation: "Former US Vice President", tenure: "21 yrs", independence: "Independent" },
-                    { name: "Andrea Jung", role: "Director", affiliation: "CEO Grameen America", tenure: "16 yrs", independence: "Independent" }
+                    { name: "Andrea Jung", role: "Director", affiliation: "CEO Grameen America", tenure: "16 yrs", independence: "Independent" },
+                    { name: "Alex Gorsky", role: "Director", affiliation: "Former CEO Johnson & Johnson", tenure: "3 yrs", independence: "Independent" }
                 ],
                 skinInTheGame: {
-                    insiderOwnershipPct: 0.07,
-                    insiderValueUsd: 2450000000,
-                    recentBuysCount6M: 0,
-                    recentSalesCount6M: 8,
-                    verdict: "High operational alignment with disciplined equity-based compensation."
+                    insiderOwnershipPct: isNvda ? 4.15 : 1.65,
+                    insiderValueUsd: isNvda ? 112700000000 : 56000000000,
+                    totalOfficerHoldingsUsd: isNvda ? 112700000000 : 1184000000,
+                    sharesHeldByOfficers: isNvda ? 92220000 : 5210000,
+                    recentBuysCount6M: 1,
+                    recentSalesCount6M: 6,
+                    clusterBuySignal: false,
+                    verdict: "High operational alignment with major personal equity holdings."
                 },
+                insiderTransactions: [
+                    { date: "2026-08-15", insider: isNvda ? "Jen-Hsun Huang" : "Timothy D. Cook", title: "Chief Executive Officer", type: "Sale (Rule 10b5-1)", shares: 50000, price: isNvda ? 128.50 : 228.10, valueUsd: isNvda ? 6425000 : 11405000, sharesRemaining: isNvda ? 86500000 : 3280000 },
+                    { date: "2026-08-02", insider: isNvda ? "Colette M. Kress" : "Kevan Parekh", title: "CFO", type: "Option Exercise & Hold", shares: 25000, price: isNvda ? 85.00 : 165.00, valueUsd: isNvda ? 2125000 : 4125000, sharesRemaining: isNvda ? 3200000 : 480000 },
+                    { date: "2026-07-28", insider: isNvda ? "Timothy S. Teter" : "Katherine L. Adams", title: "General Counsel", type: "Sale (Rule 10b5-1)", shares: 12000, price: isNvda ? 124.00 : 225.40, valueUsd: isNvda ? 1488000 : 2704800, sharesRemaining: 420000 }
+                ],
                 superinvestorHoldings: [
                     { investorName: "Warren Buffett & Charlie Munger Legacy", fundName: "Berkshire Hathaway Inc.", shares: 300000000, valueUsd: 68400000000, pctPortfolio: 28.5, action: "TRIMMED", changePct: -5.0, philosophy: "Durable Competitive Moats & Margin of Safety" },
                     { investorName: "Li Lu", fundName: "Himalaya Capital", shares: 1200000, valueUsd: 273600000, pctPortfolio: 12.5, action: "HELD", changePct: 0.0, philosophy: "High-Quality Compounders" }

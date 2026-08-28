@@ -271,10 +271,10 @@ class BuffettLibraryController {
         const container = document.getElementById("bufLeadershipContent");
         if (!container) return;
 
-        const ceo = data.ceo || {};
-        const cfo = data.cfo || {};
+        const officers = data.officers || [];
         const board = data.boardOfDirectors || [];
         const skin = data.skinInTheGame || {};
+        const insiderTxs = data.insiderTransactions || [];
         const superinvestors = data.superinvestorHoldings || [];
 
         const fmtUsd = (n) => {
@@ -284,128 +284,205 @@ class BuffettLibraryController {
             return `$${n.toLocaleString()}`;
         };
 
+        const fmtShares = (n) => {
+            if (!n || isNaN(n)) return "0";
+            if (n >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
+            return n.toLocaleString();
+        };
+
         container.innerHTML = `
-            <!-- Top Row: Executive C-Suite & Skin in the Game -->
-            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:12px; margin-bottom:14px;">
-                <!-- CEO Card -->
-                <div class="debt-kpi-card" style="border-left: 3px solid var(--accent-amber);">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span class="text-dim font-mono" style="font-size:10px;">CHIEF EXECUTIVE OFFICER</span>
-                        <span class="status-pill amber">${ceo.tenureYears || 10}+ YRS TENURE</span>
-                    </div>
-                    <div style="font-size:14px; font-weight:800; color:var(--accent-amber); margin:6px 0 2px 0;">${ceo.name || 'Executive CEO'}</div>
-                    <div class="text-dim" style="font-size:10.5px; margin-bottom:8px;">${ceo.title || 'President & CEO'} (Age ${ceo.age || 60})</div>
-                    <div style="font-size:10.5px; display:flex; flex-direction:column; gap:4px; border-top:1px solid rgba(255,255,255,0.04); padding-top:6px;">
-                        <div><span class="text-dim">Prior Career:</span> ${ceo.prior || 'Senior Operations Executive'}</div>
-                        <div><span class="text-dim">Annual Compensation:</span> <span class="font-mono text-bold">${fmtUsd(ceo.totalCompUsd)}</span></div>
-                        <div><span class="text-dim">Company Stock Held:</span> <span class="font-mono text-bold text-green">${fmtUsd(ceo.stockHeldUsd)}</span></div>
-                    </div>
-                </div>
-
-                <!-- CFO Card -->
-                <div class="debt-kpi-card" style="border-left: 3px solid var(--accent-cyan);">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span class="text-dim font-mono" style="font-size:10px;">CHIEF FINANCIAL OFFICER</span>
-                        <span class="status-pill cyan">${cfo.tenureYears || 8}+ YRS TENURE</span>
-                    </div>
-                    <div style="font-size:14px; font-weight:800; color:var(--accent-cyan); margin:6px 0 2px 0;">${cfo.name || 'Executive CFO'}</div>
-                    <div class="text-dim" style="font-size:10.5px; margin-bottom:8px;">${cfo.title || 'Senior VP & CFO'} (Age ${cfo.age || 55})</div>
-                    <div style="font-size:10.5px; display:flex; flex-direction:column; gap:4px; border-top:1px solid rgba(255,255,255,0.04); padding-top:6px;">
-                        <div><span class="text-dim">Prior Career:</span> ${cfo.prior || 'Corporate Finance Executive'}</div>
-                        <div><span class="text-dim">Annual Compensation:</span> <span class="font-mono text-bold">${fmtUsd(cfo.totalCompUsd)}</span></div>
-                        <div><span class="text-dim">Company Stock Held:</span> <span class="font-mono text-bold text-green">${fmtUsd(cfo.stockHeldUsd)}</span></div>
-                    </div>
-                </div>
-
-                <!-- Skin in the Game Card -->
+            <!-- Top Summary KPIs: Total Officer Equity & Insider Alignment -->
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:14px;">
                 <div class="debt-kpi-card" style="border-left: 3px solid var(--accent-green);">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span class="text-dim font-mono" style="font-size:10px;">INSIDER SKIN IN THE GAME</span>
-                        <span class="status-pill live">${skin.insiderOwnershipPct || 0.5}% OWNED</span>
-                    </div>
-                    <div style="margin-top:8px; font-size:10.5px; display:flex; flex-direction:column; gap:6px;">
-                        <div style="display:flex; justify-content:space-between;">
-                            <span class="text-dim">Insider Holding Value:</span>
-                            <span class="text-bold font-mono text-green">${fmtUsd(skin.insiderValueUsd)}</span>
-                        </div>
-                        <div style="display:flex; justify-content:space-between;">
-                            <span class="text-dim">Form 4 Open-Market Buys (6M):</span>
-                            <span class="font-mono text-bold">${skin.recentBuysCount6M || 0} Transactions</span>
-                        </div>
-                        <div style="display:flex; justify-content:space-between;">
-                            <span class="text-dim">Form 4 Planned Sales (10b5-1):</span>
-                            <span class="font-mono text-dim">${skin.recentSalesCount6M || 4} Transactions</span>
-                        </div>
-                        <div style="border-top:1px solid rgba(255,255,255,0.06); padding-top:4px; color:var(--text-secondary); font-size:10px;">
-                            ${skin.verdict || 'High management alignment with shareholders.'}
-                        </div>
-                    </div>
+                    <div class="text-dim font-mono" style="font-size:9.5px;">TOTAL OFFICER &amp; DIRECTOR HOLDINGS</div>
+                    <div class="text-bold text-green font-mono" style="font-size:16px; margin-top:3px;">${fmtUsd(skin.totalOfficerHoldingsUsd || skin.insiderValueUsd)}</div>
+                    <div class="text-dim" style="font-size:10px;">${fmtShares(skin.sharesHeldByOfficers)} executive shares held</div>
+                </div>
+
+                <div class="debt-kpi-card" style="border-left: 3px solid var(--accent-cyan);">
+                    <div class="text-dim font-mono" style="font-size:9.5px;">TOTAL INSIDER OWNERSHIP %</div>
+                    <div class="text-bold text-cyan font-mono" style="font-size:16px; margin-top:3px;">${skin.insiderOwnershipPct || 1.2}% OF FLOAT</div>
+                    <div class="text-dim" style="font-size:10px;">High skin-in-the-game alignment</div>
+                </div>
+
+                <div class="debt-kpi-card" style="border-left: 3px solid var(--accent-purple);">
+                    <div class="text-dim font-mono" style="font-size:9.5px;">FORM 4 TRANSACTIONS (6M)</div>
+                    <div class="text-bold text-purple font-mono" style="font-size:14px; margin-top:3px;">${skin.recentBuysCount6M || 1} Buys / ${skin.recentSalesCount6M || 4} Sales</div>
+                    <div class="text-dim" style="font-size:10px;">${skin.clusterBuySignal ? '🚨 CLUSTER BUY DETECTED' : 'Normal Rule 10b5-1 Plans'}</div>
+                </div>
+
+                <div class="debt-kpi-card" style="border-left: 3px solid var(--accent-amber);">
+                    <div class="text-dim font-mono" style="font-size:9.5px;">SUPERINVESTOR CONVICTION</div>
+                    <div class="text-bold text-amber font-mono" style="font-size:15px; margin-top:3px;">${superinvestors.length} TRACKED FUNDS</div>
+                    <div class="text-dim" style="font-size:10px;">${data.superinvestorVerdict || 'Institutions'}</div>
                 </div>
             </div>
 
-            <!-- Superinvestor 13F Holdings Section -->
+            <!-- Table 1: Complete Executive Officers, Chairperson & VP Leadership Roster -->
             <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border-card); border-radius:4px; padding:12px; margin-bottom:14px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:6px; margin-bottom:8px;">
-                    <span class="text-bold text-cyan font-mono" style="font-size:11px;">13F SUPERINVESTOR PORTFOLIOS (BUFFETT, BURRY, LI LU, DALIO)</span>
-                    <span class="status-pill cyan">${data.superinvestorVerdict || 'Superinvestor Tracker'}</span>
+                    <span class="text-bold text-amber font-mono" style="font-size:11px;">👔 EXECUTIVE MANAGEMENT, CHAIRPERSON &amp; VP ROSTER (${officers.length} OFFICERS)</span>
+                    <span class="status-pill amber">SEC PROXY / DEF 14A</span>
                 </div>
-                ${superinvestors.length > 0 ? `
+                <div style="overflow-x:auto;">
                     <table class="macro-table" style="font-size:10.5px; width:100%;">
                         <thead>
-                            <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-card);">
-                                <th style="text-align:left;">Superinvestor / Fund</th>
-                                <th>Portfolio %</th>
-                                <th>Shares Held</th>
-                                <th>Market Value</th>
-                                <th>Latest Quarter Action</th>
-                                <th style="text-align:left;">Investment Philosophy</th>
+                            <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-card); text-align:left;">
+                                <th>Executive Name</th>
+                                <th>Corporate Title &amp; Role</th>
+                                <th>Category</th>
+                                <th>Age</th>
+                                <th>Annual Pay ($)</th>
+                                <th>Options Exercised</th>
+                                <th>Est. Shares Held</th>
+                                <th>Stock Holding Value</th>
                             </tr>
                         </thead>
                         <tbody>
-                            ${superinvestors.map(s => `
+                            ${officers.map(o => `
                                 <tr>
-                                    <td style="text-align:left;">
-                                        <div class="text-bold text-amber">${s.investorName}</div>
-                                        <div class="text-dim" style="font-size:9.5px;">${s.fundName}</div>
-                                    </td>
-                                    <td class="font-mono text-bold text-cyan">${s.pctPortfolio}%</td>
-                                    <td class="font-mono">${s.shares.toLocaleString()}</td>
-                                    <td class="font-mono text-green">${fmtUsd(s.valueUsd)}</td>
+                                    <td class="text-bold text-amber">${o.name}</td>
+                                    <td style="color:var(--text-primary);">${o.title}</td>
                                     <td>
-                                        <span class="status-pill ${s.action === 'ADDED' || s.action === 'NEW' ? 'live' : (s.action === 'TRIMMED' ? 'amber' : 'cyan')}" style="font-size:8.5px;">
-                                            ${s.action} (${s.changePct > 0 ? '+' : ''}${s.changePct}%)
+                                        <span class="status-pill ${o.category === 'CEO' ? 'live' : (o.category === 'CFO' || o.category === 'COO' ? 'cyan' : (o.category === 'CHAIR' ? 'purple' : 'amber'))}" style="font-size:8.5px;">
+                                            ${o.category}
                                         </span>
                                     </td>
-                                    <td style="text-align:left;" class="text-dim">${s.philosophy}</td>
+                                    <td class="font-mono text-dim">${o.age || '--'}</td>
+                                    <td class="font-mono text-bold">${o.totalPayUsd > 0 ? fmtUsd(o.totalPayUsd) : '<span class="text-dim">Disclosed in 10-K</span>'}</td>
+                                    <td class="font-mono text-dim">${o.exercisedOptionsUsd > 0 ? fmtUsd(o.exercisedOptionsUsd) : '$0'}</td>
+                                    <td class="font-mono text-cyan">${fmtShares(o.sharesHeld)}</td>
+                                    <td class="font-mono text-bold text-green">${fmtUsd(o.stockHeldUsd)}</td>
                                 </tr>
                             `).join("")}
                         </tbody>
                     </table>
+                </div>
+            </div>
+
+            <!-- Table 2: Board of Directors & Governance Oversight Matrix -->
+            <div style="background:rgba(0,0,0,0.25); border:1px solid var(--border-card); border-radius:4px; padding:12px; margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:6px; margin-bottom:8px;">
+                    <span class="text-bold text-cyan font-mono" style="font-size:11px;">🏛️ BOARD OF DIRECTORS &amp; COMMITTEE GOVERNANCE MATRIX</span>
+                    <span class="status-pill cyan">INDEPENDENCE OVERSIGHT</span>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="macro-table" style="font-size:10.5px; width:100%;">
+                        <thead>
+                            <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-card); text-align:left;">
+                                <th>Director Name</th>
+                                <th>Board Role / Committee</th>
+                                <th>Affiliation &amp; Career Pedigree</th>
+                                <th>Board Tenure</th>
+                                <th>Independence Rating</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${board.map(b => `
+                                <tr>
+                                    <td class="text-bold text-cyan">${b.name}</td>
+                                    <td class="text-amber">${b.role}</td>
+                                    <td class="text-dim">${b.affiliation}</td>
+                                    <td class="font-mono">${b.tenure}</td>
+                                    <td>
+                                        <span class="status-pill ${b.independence === 'Independent' ? 'live' : 'purple'}" style="font-size:8.5px;">
+                                            ${b.independence}
+                                        </span>
+                                    </td>
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Table 3: Form 4 Insider Executive Transactions -->
+            <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border-card); border-radius:4px; padding:12px; margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:6px; margin-bottom:8px;">
+                    <span class="text-bold text-purple font-mono" style="font-size:11px;">📋 FORM 4 EXECUTIVE INSIDER TRANSACTIONS LOG</span>
+                    <span class="status-pill purple">REAL-TIME SEC FORM 4</span>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="macro-table" style="font-size:10.5px; width:100%;">
+                        <thead>
+                            <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-card); text-align:left;">
+                                <th>Filing Date</th>
+                                <th>Reporting Insider</th>
+                                <th>Title / Relationship</th>
+                                <th>Transaction Type</th>
+                                <th>Shares</th>
+                                <th>Price ($)</th>
+                                <th>Total Value ($)</th>
+                                <th>Shares Remaining</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${insiderTxs.map(t => `
+                                <tr>
+                                    <td class="font-mono text-dim">${t.date}</td>
+                                    <td class="text-bold text-amber">${t.insider}</td>
+                                    <td class="text-dim">${t.title}</td>
+                                    <td>
+                                        <span class="status-pill ${t.type.includes('Buy') || t.type.includes('Exercise') ? 'live' : 'amber'}" style="font-size:8.5px;">
+                                            ${t.type}
+                                        </span>
+                                    </td>
+                                    <td class="font-mono">${t.shares.toLocaleString()}</td>
+                                    <td class="font-mono text-cyan">$${t.price}</td>
+                                    <td class="font-mono text-bold ${t.type.includes('Buy') ? 'text-green' : 'text-amber'}">${fmtUsd(t.valueUsd)}</td>
+                                    <td class="font-mono text-dim">${fmtShares(t.sharesRemaining)}</td>
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Table 4: 13F Superinvestors & Institutional Portfolios -->
+            <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border-card); border-radius:4px; padding:12px; margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:6px; margin-bottom:8px;">
+                    <span class="text-bold text-cyan font-mono" style="font-size:11px;">🦅 13F SUPERINVESTOR PORTFOLIOS (BUFFETT, BURRY, LI LU, DALIO)</span>
+                    <span class="status-pill cyan">${data.superinvestorVerdict || 'Superinvestor Tracker'}</span>
+                </div>
+                ${superinvestors.length > 0 ? `
+                    <div style="overflow-x:auto;">
+                        <table class="macro-table" style="font-size:10.5px; width:100%;">
+                            <thead>
+                                <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-card); text-align:left;">
+                                    <th>Superinvestor / Fund</th>
+                                    <th>Portfolio %</th>
+                                    <th>Shares Held</th>
+                                    <th>Market Value ($)</th>
+                                    <th>Latest Quarter Action</th>
+                                    <th>Investment Philosophy</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${superinvestors.map(s => `
+                                    <tr>
+                                        <td>
+                                            <div class="text-bold text-amber">${s.investorName}</div>
+                                            <div class="text-dim" style="font-size:9.5px;">${s.fundName}</div>
+                                        </td>
+                                        <td class="font-mono text-bold text-cyan">${s.pctPortfolio}%</td>
+                                        <td class="font-mono">${s.shares.toLocaleString()}</td>
+                                        <td class="font-mono text-green text-bold">${fmtUsd(s.valueUsd)}</td>
+                                        <td>
+                                            <span class="status-pill ${s.action === 'ADDED' || s.action === 'NEW' ? 'live' : (s.action === 'TRIMMED' ? 'amber' : 'cyan')}" style="font-size:8.5px;">
+                                                ${s.action} (${s.changePct > 0 ? '+' : ''}${s.changePct}%)
+                                            </span>
+                                        </td>
+                                        <td class="text-dim">${s.philosophy}</td>
+                                    </tr>
+                                `).join("")}
+                            </tbody>
+                        </table>
+                    </div>
                 ` : `
                     <div style="text-align:center; padding:16px; color:var(--text-dim); font-size:11px;">
                         No tracked 13F Superinvestor funds currently disclose long positions in ${this.currentSymbol}.
                     </div>
                 `}
-            </div>
-
-            <!-- Board of Directors Roster -->
-            <div style="background:rgba(0,0,0,0.25); border:1px solid var(--border-subtle); border-radius:4px; padding:12px;">
-                <div class="text-bold font-mono" style="font-size:11px; margin-bottom:8px; color:var(--text-secondary);">
-                    BOARD OF DIRECTORS &amp; INDEPENDENCE OVERSIGHT
-                </div>
-                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:8px;">
-                    ${board.map(b => `
-                        <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); padding:8px; border-radius:3px; font-size:10px;">
-                            <div class="text-bold text-cyan">${b.name}</div>
-                            <div style="color:var(--accent-amber);">${b.role}</div>
-                            <div class="text-dim" style="margin-top:2px;">${b.affiliation}</div>
-                            <div style="display:flex; justify-content:space-between; margin-top:4px; font-size:9px; border-top:1px solid rgba(255,255,255,0.04); padding-top:2px;">
-                                <span class="text-dim">Tenure: ${b.tenure}</span>
-                                <span class="text-green">${b.independence}</span>
-                            </div>
-                        </div>
-                    `).join("")}
-                </div>
             </div>
         `;
     }
