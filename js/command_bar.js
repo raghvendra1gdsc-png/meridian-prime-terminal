@@ -373,9 +373,44 @@ class TerminalCommandBar {
         }
 
         // 9. BUFFETT & MOAT VALUE SCORECARD
-        if (p1 === "BUFFETT" || p1 === "MOAT" || p1 === "VAL" || p1 === "DCF") {
+        if (p1 === "BUFFETT" || p1 === "MOAT") {
             if (p2) window.terminalApp.setSymbol(p2);
             window.terminalApp.buffettController.openLibrary("buffett", p2 || window.terminalApp.currentSymbol);
+            return;
+        }
+
+        // 9b. ANALYSTS & PRICE TARGET CORRIDOR (ANR)
+        if (p1 === "ANR" || p1 === "TARGET" || p1 === "ANALYST" || p1 === "ANALYSTS") {
+            if (p2) window.terminalApp.setSymbol(p2);
+            window.terminalApp.buffettController.openLibrary("analysts", p2 || window.terminalApp.currentSymbol);
+            return;
+        }
+
+        // 9c. 6-FACTOR RADAR (RADAR)
+        if (p1 === "RADAR" || p1 === "FACTOR" || p1 === "SPIDER") {
+            if (p2) window.terminalApp.setSymbol(p2);
+            window.terminalApp.buffettController.openLibrary("radar", p2 || window.terminalApp.currentSymbol);
+            return;
+        }
+
+        // 9d. INTERACTIVE DCF MATRIX (DCF / VAL)
+        if (p1 === "DCF" || p1 === "VAL" || p1 === "MATRIX") {
+            if (p2) window.terminalApp.setSymbol(p2);
+            window.terminalApp.buffettController.openLibrary("dcf", p2 || window.terminalApp.currentSymbol);
+            return;
+        }
+
+        // 9e. BLOOMBERG AI VOICE BRIEFING (BRIEF / VOICE)
+        if (p1 === "BRIEF" || p1 === "VOICE" || p1 === "AUDIO") {
+            if (p2) window.terminalApp.setSymbol(p2);
+            window.terminalApp.buffettController.playVoiceBriefing(p2 || window.terminalApp.currentSymbol);
+            return;
+        }
+
+        // 9f. INSTITUTIONAL PDF MEMO / PRINT (PDF / MEMO)
+        if (p1 === "PDF" || p1 === "MEMO" || p1 === "PRINT") {
+            if (p2) window.terminalApp.setSymbol(p2);
+            window.terminalApp.buffettController.generatePdfMemo(p2 || window.terminalApp.currentSymbol);
             return;
         }
 
@@ -414,7 +449,7 @@ class TerminalCommandBar {
         }
 
         // 15. Compound Bloomberg syntax: "<TICKER> <MNEMONIC>" or "<MNEMONIC> <TICKER>"
-        const isKnownMnemonic = (str) => ["DES", "FA", "BS", "SPLC", "GP", "CHART", "DEBT", "SOLV", "CRPR", "CREDIT", "OWN", "HDS", "COMP", "NEWS", "N", "CN", "QUOTE", "ERN", "OMON", "YCRV", "BUFFETT", "MOAT", "VAL", "DCF", "MGMT", "GOV", "13F", "THESIS", "SELL", "ETF", "FUND", "TRADE", "BROKER", "BUY"].includes(str);
+        const isKnownMnemonic = (str) => ["DES", "FA", "BS", "SPLC", "GP", "CHART", "DEBT", "SOLV", "CRPR", "CREDIT", "OWN", "HDS", "COMP", "NEWS", "N", "CN", "QUOTE", "ERN", "OMON", "YCRV", "BUFFETT", "MOAT", "ANR", "TARGET", "RADAR", "FACTOR", "VAL", "DCF", "BRIEF", "VOICE", "PDF", "MEMO", "MGMT", "GOV", "13F", "THESIS", "SELL", "ETF", "FUND", "TRADE", "BROKER", "BUY"].includes(str);
         
         let ticker = null;
         let mnemonic = null;
@@ -432,8 +467,18 @@ class TerminalCommandBar {
         if (ticker && mnemonic) {
             window.terminalApp.setSymbol(ticker);
 
-            if (mnemonic === "BUFFETT" || mnemonic === "MOAT" || mnemonic === "VAL" || mnemonic === "DCF") {
+            if (mnemonic === "BUFFETT" || mnemonic === "MOAT") {
                 window.terminalApp.buffettController.openLibrary("buffett", ticker);
+            } else if (mnemonic === "ANR" || mnemonic === "TARGET") {
+                window.terminalApp.buffettController.openLibrary("analysts", ticker);
+            } else if (mnemonic === "RADAR" || mnemonic === "FACTOR") {
+                window.terminalApp.buffettController.openLibrary("radar", ticker);
+            } else if (mnemonic === "DCF" || mnemonic === "VAL") {
+                window.terminalApp.buffettController.openLibrary("dcf", ticker);
+            } else if (mnemonic === "BRIEF" || mnemonic === "VOICE") {
+                window.terminalApp.buffettController.playVoiceBriefing(ticker);
+            } else if (mnemonic === "PDF" || mnemonic === "MEMO") {
+                window.terminalApp.buffettController.generatePdfMemo(ticker);
             } else if (mnemonic === "MGMT" || mnemonic === "GOV" || mnemonic === "13F") {
                 window.terminalApp.buffettController.openLibrary("leadership", ticker);
             } else if (mnemonic === "THESIS" || mnemonic === "SELL") {

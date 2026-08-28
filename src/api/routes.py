@@ -548,6 +548,43 @@ async def get_etf_breakdown(symbol: str):
     return await buf_svc.get_etf_breakdown(symbol)
 
 
+@router.get("/equity/{symbol}/analysts")
+async def get_analyst_consensus(symbol: str):
+    """
+    Fetch Wall Street Analyst Consensus & Price Target Corridor (ANR <GO>):
+    - Buy / Hold / Sell rating distribution
+    - Street High, Mean, and Low target price corridor
+    - Investment bank upgrade/downgrade history
+    """
+    buf_svc = get_buffett_service()
+    return await buf_svc.get_analyst_consensus(symbol)
+
+
+@router.get("/equity/{symbol}/radar")
+async def get_factor_radar(symbol: str):
+    """
+    Fetch 6-Dimensional Institutional Factor Radar (RADAR <GO>):
+    - Valuation, Growth, Moat/Profitability, Solvency, Quality, Momentum
+    """
+    buf_svc = get_buffett_service()
+    return await buf_svc.get_factor_radar(symbol)
+
+
+@router.get("/equity/{symbol}/dcf-matrix")
+async def get_dcf_matrix(
+    symbol: str,
+    wacc: float = Query(8.5, ge=4.0, le=20.0),
+    growth: float = Query(8.0, ge=-10.0, le=50.0),
+    margin: Optional[float] = Query(None)
+):
+    """
+    Fetch Interactive 5x5 DCF Sensitivity Grid (VAL / DCF <GO>):
+    - Real-time 5x5 WACC vs Terminal Growth valuation matrix
+    """
+    buf_svc = get_buffett_service()
+    return await buf_svc.generate_dcf_sensitivity_matrix(symbol, base_wacc=wacc, base_growth=growth, target_margin=margin)
+
+
 @router.get("/broker/handoff")
 async def get_broker_handoff(symbol: str = Query("AAPL")):
     """

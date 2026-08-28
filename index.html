@@ -58,6 +58,12 @@
             <span id="statusEia" class="status-pill cyan">EIA: LIVE</span>
             <span id="statusWs" class="status-pill live">WS: LIVE</span>
             <span id="statusLatency" class="status-pill live">15ms</span>
+            <button onclick="window.terminalApp.buffettController.playVoiceBriefing()" class="fkey-btn" style="border-color:#e040fb; color:#e040fb; font-weight:800; cursor:pointer;" title="Bloomberg AI Voice Executive Briefing (BRIEF <GO>)">
+                🎙️ BRIEF
+            </button>
+            <button onclick="window.terminalApp.buffettController.generatePdfMemo()" class="fkey-btn" style="border-color:#00e5ff; color:#00e5ff; font-weight:800; cursor:pointer;" title="Generate Institutional Investment Committee Memo / PDF (PDF <GO>)">
+                📄 PDF MEMO
+            </button>
             <button onclick="window.terminalApp.buffettController.openLibrary('buffett')" class="fkey-btn" style="border-color:var(--accent-purple); color:var(--accent-purple); font-weight:800; cursor:pointer;" title="Warren Buffett Value Scorecard, Moat & Due-Diligence (BUFFETT <GO>)">
                 🏛️ VALUE LIBRARY
             </button>
@@ -760,24 +766,41 @@
                     </div>
                 </div>
 
-                <div style="display:flex; gap:6px; align-items:center;">
-                    <div style="display:flex; gap:4px;">
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                    <div style="display:flex; gap:4px; flex-wrap:wrap;">
                         <button id="bufTabBtn_buffett" class="fkey-btn active" onclick="window.terminalApp.buffettController.switchTab('buffett')">
                             🏛️ BUFFETT &amp; MOAT
+                        </button>
+                        <button id="bufTabBtn_analysts" class="fkey-btn" onclick="window.terminalApp.buffettController.switchTab('analysts')">
+                            🎯 ANALYSTS (ANR)
+                        </button>
+                        <button id="bufTabBtn_radar" class="fkey-btn" onclick="window.terminalApp.buffettController.switchTab('radar')">
+                            🕸️ FACTOR RADAR
+                        </button>
+                        <button id="bufTabBtn_dcf" class="fkey-btn" onclick="window.terminalApp.buffettController.switchTab('dcf')">
+                            🧮 DCF MATRIX
                         </button>
                         <button id="bufTabBtn_leadership" class="fkey-btn" onclick="window.terminalApp.buffettController.switchTab('leadership')">
                             👔 LEADERSHIP &amp; 13F
                         </button>
                         <button id="bufTabBtn_thesis" class="fkey-btn" onclick="window.terminalApp.buffettController.switchTab('thesis')">
-                            ⚖️ THESIS &amp; SELL RADAR
+                            ⚖️ THESIS &amp; SELL
                         </button>
                         <button id="bufTabBtn_etf" class="fkey-btn" onclick="window.terminalApp.buffettController.switchTab('etf')">
                             📦 ETF &amp; FUNDS
                         </button>
                     </div>
-                    <button onclick="window.terminalApp.buffettController.closeLibrary()" class="fkey-btn" style="border-color:var(--text-muted); color:var(--text-primary); font-weight:700; cursor:pointer;">
-                        ✕ CLOSE
-                    </button>
+                    <div style="display:flex; gap:4px;">
+                        <button onclick="window.terminalApp.buffettController.playVoiceBriefing()" class="fkey-btn" style="border-color:#e040fb; color:#e040fb; font-weight:800; cursor:pointer;" title="Bloomberg AI Voice Executive Briefing">
+                            🎙️ BRIEF
+                        </button>
+                        <button onclick="window.terminalApp.buffettController.generatePdfMemo()" class="fkey-btn" style="border-color:#00e5ff; color:#00e5ff; font-weight:800; cursor:pointer;" title="Generate Institutional Investment Memo / PDF">
+                            📄 MEMO
+                        </button>
+                        <button onclick="window.terminalApp.buffettController.closeLibrary()" class="fkey-btn" style="border-color:var(--text-muted); color:var(--text-primary); font-weight:700; cursor:pointer;">
+                            ✕ CLOSE
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -785,6 +808,15 @@
             <div style="flex:1; overflow-y:auto; padding-right:4px;">
                 <div id="bufPane_buffett" style="display:block;">
                     <div id="bufBuffettContent"></div>
+                </div>
+                <div id="bufPane_analysts" style="display:none;">
+                    <div id="bufAnalystsContent"></div>
+                </div>
+                <div id="bufPane_radar" style="display:none;">
+                    <div id="bufRadarContent"></div>
+                </div>
+                <div id="bufPane_dcf" style="display:none;">
+                    <div id="bufDcfContent"></div>
                 </div>
                 <div id="bufPane_leadership" style="display:none;">
                     <div id="bufLeadershipContent"></div>

@@ -268,6 +268,83 @@ class TerminalApiClient {
                 ]
             };
         }
+        if (endpoint.includes("/api/equity/") && endpoint.includes("/analysts")) {
+            const sym = endpoint.split("/")[3].toUpperCase();
+            return {
+                symbol: sym,
+                companyName: `${sym} Inc.`,
+                currentPrice: 226.50,
+                targetCorridor: {
+                    targetHigh: 300.00,
+                    targetMean: 254.20,
+                    targetLow: 185.00,
+                    upsidePct: 12.2,
+                    downsidePct: -18.3,
+                    maxUpsidePct: 32.5
+                },
+                ratingsBreakdown: {
+                    strongBuy: 18,
+                    buy: 14,
+                    hold: 6,
+                    underperform: 1,
+                    sell: 0,
+                    totalAnalysts: 39,
+                    buyPct: 82.1,
+                    consensusVerdict: "STRONG BUY"
+                },
+                upgradesDowngrades: [
+                    { date: "2026-08-18", firm: "Morgan Stanley", action: "Reiterated Overweight", fromRating: "Overweight", toRating: "Overweight", target: 275.00 },
+                    { date: "2026-08-10", firm: "Goldman Sachs", action: "Upgraded to Conviction Buy", fromRating: "Buy", toRating: "Conviction Buy", target: 300.00 },
+                    { date: "2026-07-28", firm: "JPMorgan Chase", action: "Raised Target Price", fromRating: "Overweight", toRating: "Overweight", target: 265.00 },
+                    { date: "2026-07-15", firm: "Evercore ISI", action: "Reiterated Outperform", fromRating: "Outperform", toRating: "Outperform", target: 260.00 }
+                ]
+            };
+        }
+        if (endpoint.includes("/api/equity/") && endpoint.includes("/radar")) {
+            const sym = endpoint.split("/")[3].toUpperCase();
+            return {
+                symbol: sym,
+                companyName: `${sym} Inc.`,
+                overallFactorScore: 84.5,
+                overallVerdict: "TOP DECILE COMPOUNDER",
+                factors: [
+                    { factor: "Valuation", score: 62.0, benchmark: 50.0, grade: "B", description: "P/E, EV/EBITDA, and FCF Yield relative to sector" },
+                    { factor: "Growth", score: 88.0, benchmark: 50.0, grade: "A+", description: "3-Year Revenue CAGR and EPS expansion" },
+                    { factor: "Moat / Profitability", score: 96.0, benchmark: 50.0, grade: "A+", description: "Economic ROIC spread and Gross Margin resilience" },
+                    { factor: "Solvency & Solvency Buffer", score: 89.0, benchmark: 50.0, grade: "A+", description: "Altman Z-Score and Debt-to-Equity coverage" },
+                    { factor: "Earnings Quality", score: 91.0, benchmark: 50.0, grade: "A+", description: "Cash conversion efficiency and low accruals" },
+                    { factor: "Momentum & Sentiment", score: 81.0, benchmark: 50.0, grade: "A", description: "RSI-14 and 52-Week High price proximity" }
+                ]
+            };
+        }
+        if (endpoint.includes("/api/equity/") && endpoint.includes("/dcf-matrix")) {
+            const sym = endpoint.split("/")[3].toUpperCase();
+            const waccSteps = [7.0, 7.8, 8.5, 9.3, 10.0];
+            const growthSteps = [2.0, 2.5, 3.0, 3.5, 4.0];
+            const basePrice = 226.50;
+            const matrix = waccSteps.map(w => {
+                return growthSteps.map(g => {
+                    const fv = Math.round((basePrice * (1.2 - (w - 8.5) * 0.08 + (g - 3.0) * 0.05)) * 100) / 100;
+                    const up = Math.round(((fv - basePrice) / basePrice) * 1000) / 10;
+                    return {
+                        wacc: w,
+                        terminalGrowth: g,
+                        fairValue: fv,
+                        upsidePct: up,
+                        verdict: up >= 15 ? "UNDERVALUED" : (up <= -15 ? "OVERVALUED" : "FAIR VALUE")
+                    };
+                });
+            });
+            return {
+                symbol: sym,
+                currentPrice: basePrice,
+                baseWacc: 8.5,
+                baseGrowth: 8.0,
+                waccHeaders: waccSteps,
+                growthHeaders: growthSteps,
+                matrix: matrix
+            };
+        }
         return {};
     }
 
@@ -410,6 +487,22 @@ class TerminalApiClient {
 
     async getBrokerHandoff(symbol = "AAPL") {
         return this.fetchJson(`/api/broker/handoff?symbol=${symbol}`);
+    }
+
+    async getAnalystConsensus(symbol) {
+        return this.fetchJson(`/api/equity/${symbol}/analysts`);
+    }
+
+    async getFactorRadar(symbol) {
+        return this.fetchJson(`/api/equity/${symbol}/radar`);
+    }
+
+    async getDcfMatrix(symbol, wacc = 8.5, growth = 8.0, margin = null) {
+        let url = `/api/equity/${symbol}/dcf-matrix?wacc=${wacc}&growth=${growth}`;
+        if (margin !== null && margin !== undefined) {
+            url += `&margin=${margin}`;
+        }
+        return this.fetchJson(url);
     }
 
     /* ======================================================

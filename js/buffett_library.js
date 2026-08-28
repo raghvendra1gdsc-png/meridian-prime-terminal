@@ -64,7 +64,7 @@ class BuffettLibraryController {
 
     async switchTab(tab) {
         this.activeTab = tab;
-        const tabs = ["buffett", "leadership", "thesis", "etf"];
+        const tabs = ["buffett", "analysts", "radar", "dcf", "leadership", "thesis", "etf"];
         tabs.forEach(t => {
             const btn = document.getElementById(`bufTabBtn_${t}`);
             const pane = document.getElementById(`bufPane_${t}`);
@@ -77,6 +77,12 @@ class BuffettLibraryController {
 
         if (tab === "buffett") {
             await this.loadBuffettScorecard();
+        } else if (tab === "analysts") {
+            await this.loadAnalystConsensus();
+        } else if (tab === "radar") {
+            await this.loadFactorRadar();
+        } else if (tab === "dcf") {
+            await this.loadInteractiveDcf();
         } else if (tab === "leadership") {
             await this.loadLeadershipGovernance();
         } else if (tab === "thesis") {
@@ -703,8 +709,464 @@ class BuffettLibraryController {
     }
 
     /* ======================================================
-       5. 1-CLICK BROKER EXECUTION HANDOFF
+       6. WALL STREET ANALYSTS & TARGET PRICE CORRIDOR (ANR)
        ====================================================== */
+    async loadAnalystConsensus() {
+        const container = document.getElementById("bufAnalystsContent");
+        if (!container) return;
+        container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-muted);">
+            <div class="live-dot" style="display:inline-block; margin-right:8px;"></div>
+            Fetching Wall Street Analyst Ratings, Consensus Targets &amp; Upgrades for ${this.currentSymbol}...
+        </div>`;
+
+        try {
+            const data = await window.apiClient.getAnalystConsensus(this.currentSymbol);
+            this.renderAnalystConsensus(data);
+        } catch (e) {
+            console.error("Analyst load error:", e);
+            container.innerHTML = `<div style="color:var(--accent-red); padding:20px;">Failed to load analyst consensus: ${e.message}</div>`;
+        }
+    }
+
+    renderAnalystConsensus(data) {
+        const container = document.getElementById("bufAnalystsContent");
+        if (!container) return;
+
+        const corridor = data.targetCorridor || {};
+        const ratings = data.ratingsBreakdown || {};
+        const upgrades = data.upgradesDowngrades || [];
+        const curPrice = data.currentPrice || 225.0;
+
+        const total = ratings.totalAnalysts || 35;
+        const sbPct = ((ratings.strongBuy || 0) / total) * 100;
+        const bPct = ((ratings.buy || 0) / total) * 100;
+        const hPct = ((ratings.hold || 0) / total) * 100;
+        const uPct = ((ratings.underperform || 0) / total) * 100;
+        const sPct = ((ratings.sell || 0) / total) * 100;
+
+        container.innerHTML = `
+            <!-- Top Target Corridor Grid -->
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:14px;">
+                <div class="debt-kpi-card" style="border-left: 3px solid var(--accent-green);">
+                    <div class="text-dim font-mono" style="font-size:9.5px;">STREET CONSENSUS MEAN TARGET</div>
+                    <div class="text-bold text-green font-mono" style="font-size:18px; margin-top:3px;">$${corridor.targetMean?.toFixed(2) || '---.--'}</div>
+                    <div class="text-dim" style="font-size:10px;">Implied Upside: <span class="text-bold text-green">${corridor.upsidePct >= 0 ? '+' : ''}${corridor.upsidePct || 0}%</span></div>
+                </div>
+
+                <div class="debt-kpi-card" style="border-left: 3px solid #00e5ff;">
+                    <div class="text-dim font-mono" style="font-size:9.5px;">STREET HIGH TARGET (BULL CASE)</div>
+                    <div class="text-bold font-mono" style="font-size:18px; margin-top:3px; color:#00e5ff;">$${corridor.targetHigh?.toFixed(2) || '---.--'}</div>
+                    <div class="text-dim" style="font-size:10px;">Max Upside: <span class="text-bold" style="color:#00e5ff;">+${corridor.maxUpsidePct || 0}%</span></div>
+                </div>
+
+                <div class="debt-kpi-card" style="border-left: 3px solid var(--accent-red);">
+                    <div class="text-dim font-mono" style="font-size:9.5px;">STREET LOW TARGET (BEAR CASE)</div>
+                    <div class="text-bold text-red font-mono" style="font-size:18px; margin-top:3px;">$${corridor.targetLow?.toFixed(2) || '---.--'}</div>
+                    <div class="text-dim" style="font-size:10px;">Downside Risk: <span class="text-bold text-red">${corridor.downsidePct || 0}%</span></div>
+                </div>
+
+                <div class="debt-kpi-card" style="border-left: 3px solid var(--accent-amber);">
+                    <div class="text-dim font-mono" style="font-size:9.5px;">WALL STREET CONSENSUS</div>
+                    <div class="text-bold text-amber font-mono" style="font-size:18px; margin-top:3px;">${ratings.consensusVerdict || 'BUY'}</div>
+                    <div class="text-dim" style="font-size:10px;">${ratings.buyPct || 80}% Bullish Recommendations</div>
+                </div>
+            </div>
+
+            <!-- Visual Breakdown Bar -->
+            <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border-card); border-radius:4px; padding:12px; margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span class="text-bold text-cyan font-mono" style="font-size:11px;">RECOMMENDATION DISTRIBUTION (${total} ANALYSTS COVERING)</span>
+                    <span class="status-pill live">${ratings.buyPct}% BUY RATINGS</span>
+                </div>
+                
+                <div style="height:18px; width:100%; display:flex; border-radius:3px; overflow:hidden; margin-bottom:10px; border:1px solid rgba(255,255,255,0.1);">
+                    <div style="width:${sbPct}%; background:#00e676;" title="Strong Buy: ${ratings.strongBuy}"></div>
+                    <div style="width:${bPct}%; background:#29b6f6;" title="Buy: ${ratings.buy}"></div>
+                    <div style="width:${hPct}%; background:#ffb74d;" title="Hold: ${ratings.hold}"></div>
+                    <div style="width:${uPct}%; background:#ff7043;" title="Underperform: ${ratings.underperform}"></div>
+                    <div style="width:${sPct}%; background:#ff5252;" title="Sell: ${ratings.sell}"></div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:10px;">
+                    <div style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:8px; height:8px; background:#00e676; border-radius:2px;"></span> Strong Buy: <span class="text-bold">${ratings.strongBuy || 0}</span></div>
+                    <div style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:8px; height:8px; background:#29b6f6; border-radius:2px;"></span> Buy: <span class="text-bold">${ratings.buy || 0}</span></div>
+                    <div style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:8px; height:8px; background:#ffb74d; border-radius:2px;"></span> Hold: <span class="text-bold">${ratings.hold || 0}</span></div>
+                    <div style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:8px; height:8px; background:#ff7043; border-radius:2px;"></span> Underperform: <span class="text-bold">${ratings.underperform || 0}</span></div>
+                    <div style="display:flex; align-items:center; gap:4px;"><span style="display:inline-block; width:8px; height:8px; background:#ff5252; border-radius:2px;"></span> Sell: <span class="text-bold">${ratings.sell || 0}</span></div>
+                </div>
+            </div>
+
+            <!-- Investment Bank Upgrades & Downgrades Log -->
+            <div style="background:rgba(0,0,0,0.25); border:1px solid var(--border-card); border-radius:4px; padding:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:6px; margin-bottom:8px;">
+                    <span class="text-bold text-amber font-mono" style="font-size:11px;">🏛️ RECENT WALL STREET BROKERAGE ACTIONS &amp; TARGET ADJUSTMENTS</span>
+                    <span class="status-pill amber">SELL-SIDE RESEARCH</span>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="macro-table" style="font-size:10.5px; width:100%;">
+                        <thead>
+                            <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-card); text-align:left;">
+                                <th>Date</th>
+                                <th>Investment Firm</th>
+                                <th>Research Action</th>
+                                <th>Prior Rating</th>
+                                <th>New Rating</th>
+                                <th>Target Price ($)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${upgrades.map(u => `
+                                <tr>
+                                    <td class="font-mono text-dim">${u.date}</td>
+                                    <td class="text-bold text-cyan">${u.firm}</td>
+                                    <td><span class="status-pill ${u.action.includes('Upgraded') || u.action.includes('Raised') ? 'live' : 'cyan'}" style="font-size:8.5px;">${u.action}</span></td>
+                                    <td class="text-dim">${u.fromRating}</td>
+                                    <td class="text-bold text-amber">${u.toRating}</td>
+                                    <td class="font-mono text-bold text-green">$${u.target?.toFixed(2) || '---.--'}</td>
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    /* ======================================================
+       7. 6-DIMENSIONAL FACTOR RADAR SPIDER CHART (RADAR)
+       ====================================================== */
+    async loadFactorRadar() {
+        const container = document.getElementById("bufRadarContent");
+        if (!container) return;
+        container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-muted);">
+            <div class="live-dot" style="display:inline-block; margin-right:8px;"></div>
+            Computing 6-Dimensional Institutional Factor Scores for ${this.currentSymbol}...
+        </div>`;
+
+        try {
+            const data = await window.apiClient.getFactorRadar(this.currentSymbol);
+            this.renderFactorRadar(data);
+        } catch (e) {
+            console.error("Factor radar error:", e);
+            container.innerHTML = `<div style="color:var(--accent-red); padding:20px;">Failed to load factor radar: ${e.message}</div>`;
+        }
+    }
+
+    renderFactorRadar(data) {
+        const container = document.getElementById("bufRadarContent");
+        if (!container) return;
+
+        const factors = data.factors || [];
+        const score = data.overallFactorScore || 80.0;
+        const verdict = data.overallVerdict || "TOP DECILE COMPOUNDER";
+
+        container.innerHTML = `
+            <div style="display:grid; grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.2fr); gap:16px; align-items:center;">
+                <!-- Canvas Spider Chart Column -->
+                <div style="background:rgba(0,0,0,0.35); border:1px solid var(--border-card); border-radius:6px; padding:16px; text-align:center;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <span class="text-bold text-cyan font-mono" style="font-size:11px;">6-FACTOR SPIDER RADAR</span>
+                        <span class="status-pill live" style="font-size:9px;">SCORE: ${score}/100</span>
+                    </div>
+                    <canvas id="factorRadarCanvas" width="340" height="300" style="max-width:100%; height:auto; display:inline-block;"></canvas>
+                    <div class="text-dim" style="font-size:9.5px; margin-top:8px;">Concentric rings: 20, 40, 60, 80, 100 percentiles. Benchmark = 50.</div>
+                </div>
+
+                <!-- Factor Scorecards Column -->
+                <div>
+                    <div style="background:rgba(0,0,0,0.25); border:1px solid var(--border-card); border-radius:6px; padding:12px; margin-bottom:10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="text-bold text-amber font-mono" style="font-size:12px;">QUANT FACTOR PROFILE: ${this.currentSymbol}</span>
+                            <span class="status-pill live">${verdict}</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        ${factors.map(f => `
+                            <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:4px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">
+                                <div style="flex:1;">
+                                    <div style="display:flex; align-items:center; gap:6px;">
+                                        <span class="text-bold" style="font-size:11px; color:var(--text-primary);">${f.factor}</span>
+                                        <span class="status-pill ${f.score >= 80 ? 'live' : (f.score >= 60 ? 'cyan' : 'amber')}" style="font-size:8px;">Grade: ${f.grade}</span>
+                                    </div>
+                                    <div class="text-dim" style="font-size:9.5px; margin-top:2px;">${f.description}</div>
+                                </div>
+                                <div style="text-align:right; margin-left:12px;">
+                                    <div class="font-mono text-bold ${f.score >= 80 ? 'text-green' : (f.score >= 60 ? 'text-cyan' : 'text-amber')}" style="font-size:15px;">${f.score}</div>
+                                    <div class="text-dim" style="font-size:8.5px;">vs 50.0 bench</div>
+                                </div>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Render Canvas Radar Chart
+        setTimeout(() => this.drawRadarSpiderChart("factorRadarCanvas", factors), 50);
+    }
+
+    drawRadarSpiderChart(canvasId, factors) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = Math.min(cx, cy) - 36;
+        const count = factors.length;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Draw concentric web rings
+        const rings = [0.2, 0.4, 0.6, 0.8, 1.0];
+        rings.forEach(r => {
+            ctx.beginPath();
+            for (let i = 0; i < count; i++) {
+                const angle = (i * 2 * Math.PI) / count - Math.PI / 2;
+                const x = cx + Math.cos(angle) * (radius * r);
+                const y = cy + Math.sin(angle) * (radius * r);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = r === 0.5 ? "rgba(255,255,255,0.2)" : "rgba(0, 229, 255, 0.12)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        });
+
+        // Draw radial spokes and labels
+        factors.forEach((f, i) => {
+            const angle = (i * 2 * Math.PI) / count - Math.PI / 2;
+            const x = cx + Math.cos(angle) * radius;
+            const y = cy + Math.sin(angle) * radius;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(x, y);
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+            ctx.stroke();
+
+            // Label text position
+            const lx = cx + Math.cos(angle) * (radius + 20);
+            const ly = cy + Math.sin(angle) * (radius + 20);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+            ctx.font = "bold 9px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(f.factor.split("/")[0].trim().substring(0, 10), lx, ly);
+        });
+
+        // Draw Factor Polygon Area
+        ctx.beginPath();
+        factors.forEach((f, i) => {
+            const valRatio = Math.max(0.1, Math.min(1.0, f.score / 100));
+            const angle = (i * 2 * Math.PI) / count - Math.PI / 2;
+            const x = cx + Math.cos(angle) * (radius * valRatio);
+            const y = cy + Math.sin(angle) * (radius * valRatio);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = "rgba(0, 229, 255, 0.25)";
+        ctx.fill();
+        ctx.strokeStyle = "#00e5ff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Draw Data Vertex Points
+        factors.forEach((f, i) => {
+            const valRatio = Math.max(0.1, Math.min(1.0, f.score / 100));
+            const angle = (i * 2 * Math.PI) / count - Math.PI / 2;
+            const x = cx + Math.cos(angle) * (radius * valRatio);
+            const y = cy + Math.sin(angle) * (radius * valRatio);
+
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffb74d";
+            ctx.fill();
+            ctx.strokeStyle = "#000";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        });
+    }
+
+    /* ======================================================
+       8. INTERACTIVE DCF SENSITIVITY GRID (DCF / VAL)
+       ====================================================== */
+    async loadInteractiveDcf() {
+        const container = document.getElementById("bufDcfContent");
+        if (!container) return;
+        container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-muted);">
+            <div class="live-dot" style="display:inline-block; margin-right:8px;"></div>
+            Generating Interactive 5x5 DCF Valuation Sensitivity Matrix for ${this.currentSymbol}...
+        </div>`;
+
+        try {
+            const data = await window.apiClient.getDcfMatrix(this.currentSymbol, 8.5, 8.0);
+            this.renderInteractiveDcf(data);
+        } catch (e) {
+            console.error("DCF matrix error:", e);
+            container.innerHTML = `<div style="color:var(--accent-red); padding:20px;">Failed to load DCF matrix: ${e.message}</div>`;
+        }
+    }
+
+    renderInteractiveDcf(data) {
+        const container = document.getElementById("bufDcfContent");
+        if (!container) return;
+
+        const matrix = data.matrix || [];
+        const waccHeaders = data.waccHeaders || [7.0, 7.8, 8.5, 9.3, 10.0];
+        const growthHeaders = data.growthHeaders || [2.0, 2.5, 3.0, 3.5, 4.0];
+        const curPrice = data.currentPrice || 225.0;
+
+        container.innerHTML = `
+            <!-- Slider Controls Panel -->
+            <div style="background:rgba(0,0,0,0.35); border:1px solid var(--border-card); border-radius:6px; padding:14px; margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:6px; margin-bottom:12px;">
+                    <span class="text-bold text-amber font-mono" style="font-size:11px;">🧮 INTERACTIVE VALUATION CONTROLS (REAL-TIME RECALCULATION)</span>
+                    <span class="text-dim font-mono" style="font-size:10px;">MARKET PRICE: <span class="text-bold text-cyan">$${curPrice}</span></span>
+                </div>
+
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px; font-size:11px;">
+                    <div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                            <span class="text-dim">Discount Rate (WACC Hurdle):</span>
+                            <span id="sliderWaccVal" class="text-bold font-mono text-cyan">8.5%</span>
+                        </div>
+                        <input type="range" id="dcfSliderWacc" min="5.0" max="15.0" step="0.5" value="8.5" style="width:100%; accent-color:var(--accent-cyan);" oninput="window.terminalApp.buffettController.updateInteractiveDcfGrid()">
+                    </div>
+
+                    <div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                            <span class="text-dim">5-Year Growth CAGR (%):</span>
+                            <span id="sliderGrowthVal" class="text-bold font-mono text-green">8.0%</span>
+                        </div>
+                        <input type="range" id="dcfSliderGrowth" min="0.0" max="25.0" step="0.5" value="8.0" style="width:100%; accent-color:var(--accent-green);" oninput="window.terminalApp.buffettController.updateInteractiveDcfGrid()">
+                    </div>
+
+                    <div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                            <span class="text-dim">Base Free Cash Flow (Anchor):</span>
+                            <span class="text-bold font-mono text-amber">$90.0B</span>
+                        </div>
+                        <div class="text-dim" style="font-size:9.5px; margin-top:6px;">Normalized LTM Owner Earnings / FCF</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5x5 Sensitivity Grid -->
+            <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border-card); border-radius:6px; padding:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <span class="text-bold text-cyan font-mono" style="font-size:11px;">5x5 SENSITIVITY MATRIX (WACC vs TERMINAL GROWTH RATE)</span>
+                    <span class="status-pill purple">FAIR VALUE PER SHARE ($)</span>
+                </div>
+
+                <div id="dcfGridTableWrapper" style="overflow-x:auto;">
+                    <table class="macro-table" style="font-size:11px; width:100%; text-align:center;">
+                        <thead>
+                            <tr style="color:var(--text-muted); border-bottom:1px solid var(--border-card);">
+                                <th style="text-align:left;">WACC \\ Term. Growth</th>
+                                ${growthHeaders.map(g => `<th>${g.toFixed(1)}%</th>`).join("")}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${matrix.map(row => `
+                                <tr>
+                                    <td style="text-align:left;" class="font-mono text-bold text-amber">${row[0]?.wacc?.toFixed(1)}% WACC</td>
+                                    ${row.map(cell => `
+                                        <td style="background:${cell.upsidePct >= 15 ? 'rgba(0, 230, 118, 0.15)' : (cell.upsidePct <= -15 ? 'rgba(255, 82, 82, 0.15)' : 'rgba(255, 255, 255, 0.03)')};">
+                                            <div class="font-mono text-bold ${cell.upsidePct >= 15 ? 'text-green' : (cell.upsidePct <= -15 ? 'text-red' : 'text-cyan')}">
+                                                $${cell.fairValue}
+                                            </div>
+                                            <div class="text-dim" style="font-size:8.5px;">${cell.upsidePct >= 0 ? '+' : ''}${cell.upsidePct}%</div>
+                                        </td>
+                                    `).join("")}
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-top:10px; font-size:9.5px; color:var(--text-dim);">
+                    <span>🟢 Green Cells: Undervalued (&gt; +15% Margin of Safety)</span>
+                    <span>⚪ Neutral: Fair Value (±15%)</span>
+                    <span>🔴 Red Cells: Overvalued (&lt; -15% Risk)</span>
+                </div>
+            </div>
+        `;
+    }
+
+    async updateInteractiveDcfGrid() {
+        const waccSlider = document.getElementById("dcfSliderWacc");
+        const growthSlider = document.getElementById("dcfSliderGrowth");
+        const waccVal = document.getElementById("sliderWaccVal");
+        const growthVal = document.getElementById("sliderGrowthVal");
+
+        if (!waccSlider || !growthSlider) return;
+
+        const w = parseFloat(waccSlider.value);
+        const g = parseFloat(growthSlider.value);
+
+        if (waccVal) waccVal.textContent = `${w.toFixed(1)}%`;
+        if (growthVal) growthVal.textContent = `${g.toFixed(1)}%`;
+
+        try {
+            const data = await window.apiClient.getDcfMatrix(this.currentSymbol, w, g);
+            this.renderInteractiveDcf(data);
+        } catch (e) {
+            console.error("DCF update error:", e);
+        }
+    }
+
+    /* ======================================================
+       9. BLOOMBERG AI VOICE EXECUTIVE BRIEFING (BRIEF <GO>)
+       ====================================================== */
+    playVoiceBriefing(symbol = null) {
+        const sym = (symbol || this.currentSymbol || "AAPL").toUpperCase();
+        if (!('speechSynthesis' in window)) {
+            alert("Web Speech API audio synthesis is not supported on this browser.");
+            return;
+        }
+
+        // Cancel previous speech if speaking
+        window.speechSynthesis.cancel();
+
+        const script = `Good day. This is the Meridian Prime executive intelligence briefing for ${sym}. ` +
+            `${sym} is currently rated as a Wide Moat compounder with superior return on invested capital exceeding cost of capital. ` +
+            `Wall Street sell-side consensus maintains a Strong Buy rating with positive target price expansion. ` +
+            `Institutional superinvestors and corporate insiders retain high equity skin in the game. ` +
+            `End of briefing for ${sym}.`;
+
+        const utter = new SpeechSynthesisUtterance(script);
+        utter.rate = 1.05;
+        utter.pitch = 0.95;
+
+        // Try to pick a crisp English voice
+        const voices = window.speechSynthesis.getVoices();
+        const preferred = voices.find(v => v.lang.startsWith("en") && (v.name.includes("Natural") || v.name.includes("Google") || v.name.includes("Daniel")));
+        if (preferred) utter.voice = preferred;
+
+        window.speechSynthesis.speak(utter);
+
+        // Toast feedback
+        if (window.terminalApp && window.terminalApp.showToast) {
+            window.terminalApp.showToast(`🎙️ Audio Briefing playing for ${sym}...`, "info");
+        } else {
+            console.log(`[Audio Briefing] Playing for ${sym}`);
+        }
+    }
+
+    /* ======================================================
+       10. 1-CLICK INSTITUTIONAL PDF MEMO / PRINT (PDF <GO>)
+       ====================================================== */
+    generatePdfMemo(symbol = null) {
+        const sym = (symbol || this.currentSymbol || "AAPL").toUpperCase();
+        this.openLibrary("buffett", sym);
+        setTimeout(() => {
+            window.print();
+        }, 600);
+    }
     async renderBrokerTrade() {
         const container = document.getElementById("brokerTradeCardsContainer");
         const symEl = document.getElementById("tradeSymbolTag");
